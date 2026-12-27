@@ -76,15 +76,22 @@ def parse_gcc_gcov_json(gcov_bin: str, gcno_path: Path, repo_root: Path, file_st
             )
             for fn in fentry.get("functions", []):
                 fname = fn["name"]
+                if "__copy_" in fname or "__def_init_" in fname or "__vtab_" in fname:
+                    continue
                 cnt = fn.get("execution_count", 0)
                 entry["funcs"][fname] = entry["funcs"].get(fname, 0) + cnt
+            is_fortran = rel_str.endswith(".f90")
             for ln in fentry.get("lines", []):
+                lfn = ln.get("function_name", "")
+                if "__copy_" in lfn or "__def_init_" in lfn or "__vtab_" in lfn:
+                    continue
                 lno = ln["line_number"]
                 cnt = ln.get("count", 0)
                 entry["lines"][lno] = entry["lines"].get(lno, 0) + cnt
-                for bidx, br in enumerate(ln.get("branches", [])):
-                    key = (lno, bidx)
-                    entry["branches"][key] = entry["branches"].get(key, 0) + br.get("count", 0)
+                if not is_fortran:
+                    for bidx, br in enumerate(ln.get("branches", [])):
+                        key = (lno, bidx)
+                        entry["branches"][key] = entry["branches"].get(key, 0) + br.get("count", 0)
 
 
 def parse_llvm_gcov_file(llvm_cov: str, gcno_path: Path, repo_root: Path, file_stats: dict):

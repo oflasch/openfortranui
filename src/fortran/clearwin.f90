@@ -1,0 +1,247 @@
+module clearwin
+    use iso_c_binding, only: c_int32_t, c_int64_t, c_funptr, c_funloc, c_char
+    implicit none
+    private
+
+    integer(c_int64_t), parameter :: OFUI_CB_MAGIC = int(z'4F46554943424B31', c_int64_t)
+    integer(c_int32_t), parameter :: OFUI_CB_SIG_NOARG = 0_c_int32_t
+    integer(c_int32_t), parameter :: OFUI_CB_SIG_INT   = 1_c_int32_t
+
+    type, bind(c), public :: cw_callback_t
+        integer(c_int64_t) :: magic
+        integer(c_int32_t) :: sig
+        integer(c_int32_t) :: reserved
+        type(c_funptr)     :: fn_ptr
+    end type cw_callback_t
+
+    abstract interface
+        integer(c_int32_t) function cw_cb_noarg_i() bind(c)
+            import c_int32_t
+        end function cw_cb_noarg_i
+
+        integer(c_int32_t) function cw_cb_int_i(val) bind(c)
+            import c_int32_t
+            integer(c_int32_t), value :: val
+        end function cw_cb_int_i
+    end interface
+
+    public :: cw_cb, cw_cb_int
+    public :: winio$, winio
+    public :: winop$, winop
+    public :: window_update$, window_update
+    public :: clearwin_info$, clearwin_info
+    public :: clearwin_string$, clearwin_string
+
+    interface
+        integer(c_int32_t) function c_ofui_cfi_winio(fmt, &
+            a01, a02, a03, a04, a05, a06, a07, a08, &
+            a09, a10, a11, a12, a13, a14, a15, a16, &
+            a17, a18, a19, a20, a21, a22, a23, a24, &
+            a25, a26, a27, a28, a29, a30, a31, a32, &
+            a33, a34, a35, a36, a37, a38, a39, a40, &
+            a41, a42, a43, a44, a45, a46, a47, a48, &
+            a49, a50, a51, a52, a53, a54, a55, a56, &
+            a57, a58, a59, a60, a61, a62, a63, a64) bind(c, name='ofui_cfi_winio')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: fmt
+            type(*), dimension(..), optional :: &
+                a01, a02, a03, a04, a05, a06, a07, a08, &
+                a09, a10, a11, a12, a13, a14, a15, a16, &
+                a17, a18, a19, a20, a21, a22, a23, a24, &
+                a25, a26, a27, a28, a29, a30, a31, a32, &
+                a33, a34, a35, a36, a37, a38, a39, a40, &
+                a41, a42, a43, a44, a45, a46, a47, a48, &
+                a49, a50, a51, a52, a53, a54, a55, a56, &
+                a57, a58, a59, a60, a61, a62, a63, a64
+        end function c_ofui_cfi_winio
+
+        subroutine c_ofui_cfi_winop(fmt, &
+            a01, a02, a03, a04, a05, a06, a07, a08, &
+            a09, a10, a11, a12, a13, a14, a15, a16, &
+            a17, a18, a19, a20, a21, a22, a23, a24, &
+            a25, a26, a27, a28, a29, a30, a31, a32, &
+            a33, a34, a35, a36, a37, a38, a39, a40, &
+            a41, a42, a43, a44, a45, a46, a47, a48, &
+            a49, a50, a51, a52, a53, a54, a55, a56, &
+            a57, a58, a59, a60, a61, a62, a63, a64) bind(c, name='ofui_cfi_winop')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: fmt
+            type(*), dimension(..), optional :: &
+                a01, a02, a03, a04, a05, a06, a07, a08, &
+                a09, a10, a11, a12, a13, a14, a15, a16, &
+                a17, a18, a19, a20, a21, a22, a23, a24, &
+                a25, a26, a27, a28, a29, a30, a31, a32, &
+                a33, a34, a35, a36, a37, a38, a39, a40, &
+                a41, a42, a43, a44, a45, a46, a47, a48, &
+                a49, a50, a51, a52, a53, a54, a55, a56, &
+                a57, a58, a59, a60, a61, a62, a63, a64
+        end subroutine c_ofui_cfi_winop
+
+        subroutine window_update$(target_var) bind(c, name='ofui_cfi_window_update')
+            type(*), dimension(..), optional :: target_var
+        end subroutine window_update$
+
+        subroutine window_update(target_var) bind(c, name='ofui_cfi_window_update')
+            type(*), dimension(..), optional :: target_var
+        end subroutine window_update
+
+        integer(c_int32_t) function clearwin_info$(key) bind(c, name='ofui_cfi_clearwin_info')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: key
+        end function clearwin_info$
+
+        integer(c_int32_t) function clearwin_info(key) bind(c, name='ofui_cfi_clearwin_info')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: key
+        end function clearwin_info
+
+        subroutine clearwin_string$(key, out_str) bind(c, name='ofui_cfi_clearwin_string')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: key
+            character(len=*, kind=c_char), intent(out) :: out_str
+        end subroutine clearwin_string$
+
+        subroutine clearwin_string(key, out_str) bind(c, name='ofui_cfi_clearwin_string')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: key
+            character(len=*, kind=c_char), intent(out) :: out_str
+        end subroutine clearwin_string
+    end interface
+
+contains
+    type(cw_callback_t) function cw_cb(fn)
+        procedure(cw_cb_noarg_i) :: fn
+        cw_cb%magic = OFUI_CB_MAGIC
+        cw_cb%sig = OFUI_CB_SIG_NOARG
+        cw_cb%reserved = 0_c_int32_t
+        cw_cb%fn_ptr = c_funloc(fn)
+    end function cw_cb
+
+    type(cw_callback_t) function cw_cb_int(fn)
+        procedure(cw_cb_int_i) :: fn
+        cw_cb_int%magic = OFUI_CB_MAGIC
+        cw_cb_int%sig = OFUI_CB_SIG_INT
+        cw_cb_int%reserved = 0_c_int32_t
+        cw_cb_int%fn_ptr = c_funloc(fn)
+    end function cw_cb_int
+
+    integer function winio$(fmt, &
+        a01, a02, a03, a04, a05, a06, a07, a08, &
+        a09, a10, a11, a12, a13, a14, a15, a16, &
+        a17, a18, a19, a20, a21, a22, a23, a24, &
+        a25, a26, a27, a28, a29, a30, a31, a32, &
+        a33, a34, a35, a36, a37, a38, a39, a40, &
+        a41, a42, a43, a44, a45, a46, a47, a48, &
+        a49, a50, a51, a52, a53, a54, a55, a56, &
+        a57, a58, a59, a60, a61, a62, a63, a64)
+        character(len=*), intent(in) :: fmt
+        type(*), dimension(..), optional :: &
+            a01, a02, a03, a04, a05, a06, a07, a08, &
+            a09, a10, a11, a12, a13, a14, a15, a16, &
+            a17, a18, a19, a20, a21, a22, a23, a24, &
+            a25, a26, a27, a28, a29, a30, a31, a32, &
+            a33, a34, a35, a36, a37, a38, a39, a40, &
+            a41, a42, a43, a44, a45, a46, a47, a48, &
+            a49, a50, a51, a52, a53, a54, a55, a56, &
+            a57, a58, a59, a60, a61, a62, a63, a64
+        winio$ = int(c_ofui_cfi_winio(fmt, &
+            a01, a02, a03, a04, a05, a06, a07, a08, &
+            a09, a10, a11, a12, a13, a14, a15, a16, &
+            a17, a18, a19, a20, a21, a22, a23, a24, &
+            a25, a26, a27, a28, a29, a30, a31, a32, &
+            a33, a34, a35, a36, a37, a38, a39, a40, &
+            a41, a42, a43, a44, a45, a46, a47, a48, &
+            a49, a50, a51, a52, a53, a54, a55, a56, &
+            a57, a58, a59, a60, a61, a62, a63, a64))
+    end function winio$
+
+    integer function winio(fmt, &
+        a01, a02, a03, a04, a05, a06, a07, a08, &
+        a09, a10, a11, a12, a13, a14, a15, a16, &
+        a17, a18, a19, a20, a21, a22, a23, a24, &
+        a25, a26, a27, a28, a29, a30, a31, a32, &
+        a33, a34, a35, a36, a37, a38, a39, a40, &
+        a41, a42, a43, a44, a45, a46, a47, a48, &
+        a49, a50, a51, a52, a53, a54, a55, a56, &
+        a57, a58, a59, a60, a61, a62, a63, a64)
+        character(len=*), intent(in) :: fmt
+        type(*), dimension(..), optional :: &
+            a01, a02, a03, a04, a05, a06, a07, a08, &
+            a09, a10, a11, a12, a13, a14, a15, a16, &
+            a17, a18, a19, a20, a21, a22, a23, a24, &
+            a25, a26, a27, a28, a29, a30, a31, a32, &
+            a33, a34, a35, a36, a37, a38, a39, a40, &
+            a41, a42, a43, a44, a45, a46, a47, a48, &
+            a49, a50, a51, a52, a53, a54, a55, a56, &
+            a57, a58, a59, a60, a61, a62, a63, a64
+        winio = int(c_ofui_cfi_winio(fmt, &
+            a01, a02, a03, a04, a05, a06, a07, a08, &
+            a09, a10, a11, a12, a13, a14, a15, a16, &
+            a17, a18, a19, a20, a21, a22, a23, a24, &
+            a25, a26, a27, a28, a29, a30, a31, a32, &
+            a33, a34, a35, a36, a37, a38, a39, a40, &
+            a41, a42, a43, a44, a45, a46, a47, a48, &
+            a49, a50, a51, a52, a53, a54, a55, a56, &
+            a57, a58, a59, a60, a61, a62, a63, a64))
+    end function winio
+
+    subroutine winop$(fmt, &
+        a01, a02, a03, a04, a05, a06, a07, a08, &
+        a09, a10, a11, a12, a13, a14, a15, a16, &
+        a17, a18, a19, a20, a21, a22, a23, a24, &
+        a25, a26, a27, a28, a29, a30, a31, a32, &
+        a33, a34, a35, a36, a37, a38, a39, a40, &
+        a41, a42, a43, a44, a45, a46, a47, a48, &
+        a49, a50, a51, a52, a53, a54, a55, a56, &
+        a57, a58, a59, a60, a61, a62, a63, a64)
+        character(len=*), intent(in) :: fmt
+        type(*), dimension(..), optional :: &
+            a01, a02, a03, a04, a05, a06, a07, a08, &
+            a09, a10, a11, a12, a13, a14, a15, a16, &
+            a17, a18, a19, a20, a21, a22, a23, a24, &
+            a25, a26, a27, a28, a29, a30, a31, a32, &
+            a33, a34, a35, a36, a37, a38, a39, a40, &
+            a41, a42, a43, a44, a45, a46, a47, a48, &
+            a49, a50, a51, a52, a53, a54, a55, a56, &
+            a57, a58, a59, a60, a61, a62, a63, a64
+        call c_ofui_cfi_winop(fmt, &
+            a01, a02, a03, a04, a05, a06, a07, a08, &
+            a09, a10, a11, a12, a13, a14, a15, a16, &
+            a17, a18, a19, a20, a21, a22, a23, a24, &
+            a25, a26, a27, a28, a29, a30, a31, a32, &
+            a33, a34, a35, a36, a37, a38, a39, a40, &
+            a41, a42, a43, a44, a45, a46, a47, a48, &
+            a49, a50, a51, a52, a53, a54, a55, a56, &
+            a57, a58, a59, a60, a61, a62, a63, a64)
+    end subroutine winop$
+
+    subroutine winop(fmt, &
+        a01, a02, a03, a04, a05, a06, a07, a08, &
+        a09, a10, a11, a12, a13, a14, a15, a16, &
+        a17, a18, a19, a20, a21, a22, a23, a24, &
+        a25, a26, a27, a28, a29, a30, a31, a32, &
+        a33, a34, a35, a36, a37, a38, a39, a40, &
+        a41, a42, a43, a44, a45, a46, a47, a48, &
+        a49, a50, a51, a52, a53, a54, a55, a56, &
+        a57, a58, a59, a60, a61, a62, a63, a64)
+        character(len=*), intent(in) :: fmt
+        type(*), dimension(..), optional :: &
+            a01, a02, a03, a04, a05, a06, a07, a08, &
+            a09, a10, a11, a12, a13, a14, a15, a16, &
+            a17, a18, a19, a20, a21, a22, a23, a24, &
+            a25, a26, a27, a28, a29, a30, a31, a32, &
+            a33, a34, a35, a36, a37, a38, a39, a40, &
+            a41, a42, a43, a44, a45, a46, a47, a48, &
+            a49, a50, a51, a52, a53, a54, a55, a56, &
+            a57, a58, a59, a60, a61, a62, a63, a64
+        call c_ofui_cfi_winop(fmt, &
+            a01, a02, a03, a04, a05, a06, a07, a08, &
+            a09, a10, a11, a12, a13, a14, a15, a16, &
+            a17, a18, a19, a20, a21, a22, a23, a24, &
+            a25, a26, a27, a28, a29, a30, a31, a32, &
+            a33, a34, a35, a36, a37, a38, a39, a40, &
+            a41, a42, a43, a44, a45, a46, a47, a48, &
+            a49, a50, a51, a52, a53, a54, a55, a56, &
+            a57, a58, a59, a60, a61, a62, a63, a64)
+    end subroutine winop
+end module clearwin

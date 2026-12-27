@@ -1,0 +1,200 @@
+#include <ISO_Fortran_binding.h>
+#include <stdint.h>
+#include <string.h>
+
+#include "ofui/arg.h"
+#include "ofui/ast.h"
+
+static int32_t g_last_arg_count = 0;
+static char g_last_format[512] = "";
+static int32_t g_last_update_count = 0;
+
+typedef int32_t (*ofui_info_hook_fn)(ofui_str_view_t key);
+typedef void (*ofui_string_hook_fn)(ofui_str_view_t key, char *out_buf, size_t cap);
+typedef void (*ofui_update_hook_fn)(const ofui_arg_t *target);
+
+static ofui_info_hook_fn g_info_hook = NULL;
+static ofui_string_hook_fn g_string_hook = NULL;
+static ofui_update_hook_fn g_update_hook = NULL;
+
+void ofui_cfi_set_runtime_hooks(ofui_info_hook_fn info_fn,
+                                ofui_string_hook_fn string_fn,
+                                ofui_update_hook_fn update_fn) {
+    g_info_hook = info_fn;
+    g_string_hook = string_fn;
+    g_update_hook = update_fn;
+}
+
+static bool decode_cfi_arg(const CFI_cdesc_t *d, ofui_arg_t *out) {
+    memset(out, 0, sizeof(*out));
+    if (d == NULL || d->base_addr == NULL) {
+        return false;
+    }
+    out->rank = (uint8_t)d->rank;
+    if (d->rank >= 1) {
+        out->dims[0] = (size_t)d->dim[0].extent;
+    }
+    if (d->rank >= 2) {
+        out->dims[1] = (size_t)d->dim[1].extent;
+    }
+    out->elem_len = d->elem_len;
+    out->data = d->base_addr;
+
+    if (d->type == CFI_type_int8_t) {
+        out->kind = OFUI_ARG_INT8;
+        return true;
+    }
+    if (d->type == CFI_type_int16_t) {
+        out->kind = OFUI_ARG_INT16;
+        return true;
+    }
+    if (d->type == CFI_type_int32_t) {
+        out->kind = OFUI_ARG_INT32;
+        return true;
+    }
+    if (d->type == CFI_type_int64_t) {
+        out->kind = OFUI_ARG_INT64;
+        return true;
+    }
+    if (d->type == CFI_type_float) {
+        out->kind = OFUI_ARG_REAL32;
+        return true;
+    }
+    if (d->type == CFI_type_double) {
+        out->kind = OFUI_ARG_REAL64;
+        return true;
+    }
+    if (d->type == CFI_type_Bool || (d->type & CFI_type_mask) == CFI_type_Logical) {
+        out->kind = OFUI_ARG_LOGICAL;
+        return true;
+    }
+    if (d->type == CFI_type_char) {
+        out->kind = OFUI_ARG_CHAR;
+        return true;
+    }
+    if (d->type == CFI_type_struct && d->elem_len == sizeof(ofui_cw_callback_box_t)) {
+        const ofui_cw_callback_box_t *box = (const ofui_cw_callback_box_t *)d->base_addr;
+        if (box->magic == (int64_t)OFUI_CALLBACK_MAGIC) {
+            out->kind = OFUI_ARG_CALLBACK;
+            out->cb.sig = (box->sig == (int32_t)OFUI_CB_INT) ? OFUI_CB_INT : OFUI_CB_NOARG;
+            if (out->cb.sig == OFUI_CB_NOARG) {
+                memcpy(&out->cb.fn_noarg, &box->fn_ptr, sizeof(out->cb.fn_noarg));
+            } else {
+                memcpy(&out->cb.fn_int, &box->fn_ptr, sizeof(out->cb.fn_int));
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+static ofui_str_view_t cfi_char_view(const CFI_cdesc_t *d) {
+    if (d == NULL || d->base_addr == NULL) {
+        ofui_str_view_t empty = {NULL, 0u};
+        return empty;
+    }
+    const char *s = (const char *)d->base_addr;
+    size_t len = d->elem_len;
+    while (len > 0u && s[len - 1u] == ' ') {
+        len--;
+    }
+    return ofui_sv_from_parts(s, len);
+}
+
+#define OFUI_CFI_64_PARAMS \
+    const CFI_cdesc_t *a01, const CFI_cdesc_t *a02, const CFI_cdesc_t *a03, const CFI_cdesc_t *a04, \
+    const CFI_cdesc_t *a05, const CFI_cdesc_t *a06, const CFI_cdesc_t *a07, const CFI_cdesc_t *a08, \
+    const CFI_cdesc_t *a09, const CFI_cdesc_t *a10, const CFI_cdesc_t *a11, const CFI_cdesc_t *a12, \
+    const CFI_cdesc_t *a13, const CFI_cdesc_t *a14, const CFI_cdesc_t *a15, const CFI_cdesc_t *a16, \
+    const CFI_cdesc_t *a17, const CFI_cdesc_t *a18, const CFI_cdesc_t *a19, const CFI_cdesc_t *a20, \
+    const CFI_cdesc_t *a21, const CFI_cdesc_t *a22, const CFI_cdesc_t *a23, const CFI_cdesc_t *a24, \
+    const CFI_cdesc_t *a25, const CFI_cdesc_t *a26, const CFI_cdesc_t *a27, const CFI_cdesc_t *a28, \
+    const CFI_cdesc_t *a29, const CFI_cdesc_t *a30, const CFI_cdesc_t *a31, const CFI_cdesc_t *a32, \
+    const CFI_cdesc_t *a33, const CFI_cdesc_t *a34, const CFI_cdesc_t *a35, const CFI_cdesc_t *a36, \
+    const CFI_cdesc_t *a37, const CFI_cdesc_t *a38, const CFI_cdesc_t *a39, const CFI_cdesc_t *a40, \
+    const CFI_cdesc_t *a41, const CFI_cdesc_t *a42, const CFI_cdesc_t *a43, const CFI_cdesc_t *a44, \
+    const CFI_cdesc_t *a45, const CFI_cdesc_t *a46, const CFI_cdesc_t *a47, const CFI_cdesc_t *a48, \
+    const CFI_cdesc_t *a49, const CFI_cdesc_t *a50, const CFI_cdesc_t *a51, const CFI_cdesc_t *a52, \
+    const CFI_cdesc_t *a53, const CFI_cdesc_t *a54, const CFI_cdesc_t *a55, const CFI_cdesc_t *a56, \
+    const CFI_cdesc_t *a57, const CFI_cdesc_t *a58, const CFI_cdesc_t *a59, const CFI_cdesc_t *a60, \
+    const CFI_cdesc_t *a61, const CFI_cdesc_t *a62, const CFI_cdesc_t *a63, const CFI_cdesc_t *a64
+
+static void collect_args(const CFI_cdesc_t *const raw[OFUI_MAX_ARGS], ofui_arg_list_t *list) {
+    list->count = 0u;
+    for (size_t i = 0u; i < OFUI_MAX_ARGS; i++) {
+        if (raw[i] == NULL) {
+            break;
+        }
+        ofui_arg_t decoded;
+        if (decode_cfi_arg(raw[i], &decoded)) {
+            list->items[list->count] = decoded;
+            list->count++;
+        }
+    }
+}
+
+int32_t ofui_cfi_winio(const CFI_cdesc_t *fmt, OFUI_CFI_64_PARAMS) {
+    const CFI_cdesc_t *raw[OFUI_MAX_ARGS] = {
+        a01, a02, a03, a04, a05, a06, a07, a08, a09, a10, a11, a12, a13, a14, a15, a16,
+        a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32,
+        a33, a34, a35, a36, a37, a38, a39, a40, a41, a42, a43, a44, a45, a46, a47, a48,
+        a49, a50, a51, a52, a53, a54, a55, a56, a57, a58, a59, a60, a61, a62, a63, a64
+    };
+    ofui_str_view_t fsv = cfi_char_view(fmt);
+    ofui_arg_list_t list;
+    collect_args(raw, &list);
+    g_last_arg_count = (int32_t)list.count;
+    ofui_sv_copy_to_buf(fsv, g_last_format, sizeof(g_last_format));
+    return ofui_dispatch_winio(fsv, &list);
+}
+
+void ofui_cfi_winop(const CFI_cdesc_t *fmt, OFUI_CFI_64_PARAMS) {
+    const CFI_cdesc_t *raw[OFUI_MAX_ARGS] = {
+        a01, a02, a03, a04, a05, a06, a07, a08, a09, a10, a11, a12, a13, a14, a15, a16,
+        a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32,
+        a33, a34, a35, a36, a37, a38, a39, a40, a41, a42, a43, a44, a45, a46, a47, a48,
+        a49, a50, a51, a52, a53, a54, a55, a56, a57, a58, a59, a60, a61, a62, a63, a64
+    };
+    ofui_str_view_t fsv = cfi_char_view(fmt);
+    ofui_arg_list_t list;
+    collect_args(raw, &list);
+    ofui_dispatch_winop(fsv, &list);
+}
+
+void ofui_cfi_window_update(const CFI_cdesc_t *target) {
+    g_last_update_count++;
+    ofui_arg_t decoded;
+    if (g_update_hook != NULL) {
+        g_update_hook(decode_cfi_arg(target, &decoded) ? &decoded : NULL);
+    }
+}
+
+int32_t ofui_cfi_clearwin_info(const CFI_cdesc_t *key) {
+    ofui_str_view_t ksv = cfi_char_view(key);
+    if (g_info_hook != NULL) {
+        return g_info_hook(ksv);
+    }
+    if (ofui_sv_equals_ci(ksv, ofui_sv_from_cstr("ARG_COUNT"))) {
+        return g_last_arg_count;
+    }
+    if (ofui_sv_equals_ci(ksv, ofui_sv_from_cstr("UPDATE_COUNT"))) {
+        return g_last_update_count;
+    }
+    return 0;
+}
+
+void ofui_cfi_clearwin_string(const CFI_cdesc_t *key, CFI_cdesc_t *out_str) {
+    ofui_str_view_t ksv = cfi_char_view(key);
+    ofui_arg_t out_arg;
+    if (!decode_cfi_arg(out_str, &out_arg)) {
+        return;
+    }
+    char buf[512];
+    buf[0] = '\0';
+    if (g_string_hook != NULL) {
+        g_string_hook(ksv, buf, sizeof(buf));
+    } else if (ofui_sv_equals_ci(ksv, ofui_sv_from_cstr("LAST_FORMAT"))) {
+        ofui_sv_copy_to_buf(ofui_sv_from_cstr(g_last_format), buf, sizeof(buf));
+    }
+    (void)ofui_arg_write_str(&out_arg, ofui_sv_from_cstr(buf));
+}

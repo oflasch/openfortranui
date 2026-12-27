@@ -106,7 +106,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Exhaustive unit tests covering every token class, nested brackets, escaped quotes, all documented format code forms, boundary lengths, malformed syntax errors, and OOM paths (100% line/function/branch).
 - **Exit Criteria**: Pure C17 parser handles every ClearWin+ format construct cleanly with 100% line, function, and branch coverage.
 
-#### `[ ]` Phase 2 — Fortran 2018 Argument Binding (`CFI_cdesc_t`), `clearwin` Module Foundation & `@`-to-`$` Preprocessor
+#### `[x]` Phase 2 — Fortran 2018 Argument Binding (`CFI_cdesc_t`), `clearwin` Module Foundation & `@`-to-`$` Preprocessor
 - **Goal**: Build the portable Fortran 2018 <-> C17 argument marshaller, the `USE clearwin` module skeleton, and the legacy FTN95 `@`-to-`$` source preprocessor.
 - **ClearWin+ Coverage**: `winio$` / `winio`, `winop$` / `winop`, `window_update$` / `window_update`, `clearwin_info$` / `clearwin_info`, `clearwin_string$` / `clearwin_string` entry points; callback wrapper `cw_cb()`; all Fortran scalar/array argument kinds (`INTEGER(1/2/4/8)`, `REAL(4/8)`, `LOGICAL`, `CHARACTER` with write-back, 1D/2D arrays).
 - **Deliverables**: `include/ofui/arg.h`, `src/fortran/ofui_cfi_bridge.c`, `src/fortran/clearwin.f90`, `src/tools/preproc/ofui_preproc.c` + CLI binary `ofui-preproc`.
@@ -220,7 +220,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 | ClearWin+ Subsystem | Documented Features / Codes / Routines | Owning Phase(s) | macOS ARM64 | Windows x64 |
 | :--- | :--- | :--- | :---: | :---: |
 | **Format Grammar** | All `%xx` codes, modifiers, widths/precisions, nested `[...]`, options | Phase 1 | `[x]` | `[ ]` |
-| **Fortran API & Legacy `@`** | `winio$`, `winop$`, `window_update$`, suffixless aliases, `cw_cb()`, `ofui-preproc` | Phase 2 | `[ ]` | `[ ]` |
+| **Fortran API & Legacy `@`** | `winio$`, `winop$`, `window_update$`, suffixless aliases, `cw_cb()`, `ofui-preproc` | Phase 2 | `[x]` | `[ ]` |
 | **Layout & Styling** | `%nl`, `%cn`, `%rj`, `%sp`, `%ob`/`%cb`, `%ff`, `%fn`, `%fs`/`%ts`, `%fb`/`%fi`/`%fu`, `%tc`/`%fg`/`%bg` | Phase 3 | `[ ]` | `[ ]` |
 | **Windows, Events & Info** | `%ca`, `%lw`, `%ww`/`%wh`/`%xy`, `%md`/`%ch`, `%cc`/`%ce`, `clearwin_info$`, `clearwin_string$` | Phase 4, 14 | `[ ]` | `[ ]` |
 | **Basic Controls** | `%st`, `%bt`, `%pb`, `%bb`, `%id`, `%tt`, `%ck`, `%rb`, `%rs`/`%rd`/`%rf`/`%ed`/`%ef`/`%dd`/`%df`, `%if` | Phase 5, 14 | `[ ]` | `[ ]` |

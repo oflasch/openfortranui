@@ -54,6 +54,7 @@ add_library(ofui_core STATIC
     src/core/ofui_ctx.c
     src/core/ofui_lexer.c
     src/core/ofui_parser.c
+    src/core/ofui_arg.c
 )
 target_include_directories(ofui_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(ofui_core PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
@@ -67,11 +68,32 @@ target_include_directories(ofui_pal PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(ofui_pal PUBLIC ofui_core)
 target_compile_options(ofui_pal PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
 
+# Preprocessor library & CLI tool
+add_library(ofui_preproc_lib STATIC
+    src/tools/preproc/ofui_preproc.c
+)
+target_include_directories(ofui_preproc_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(ofui_preproc_lib PUBLIC ofui_core)
+target_compile_options(ofui_preproc_lib PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
+
+add_executable(ofui-preproc src/tools/preproc/main.c)
+target_link_libraries(ofui-preproc PRIVATE ofui_preproc_lib)
+target_compile_options(ofui-preproc PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
+target_link_options(ofui-preproc PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+
 # Fortran 2018 library
+add_library(ofui_cfi_bridge STATIC
+    src/fortran/ofui_cfi_bridge.c
+)
+target_include_directories(ofui_cfi_bridge PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(ofui_cfi_bridge PUBLIC ofui_pal)
+target_compile_options(ofui_cfi_bridge PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
+
 add_library(ofui_fortran STATIC
     src/fortran/ofui_version.f90
+    src/fortran/clearwin.f90
 )
-target_link_libraries(ofui_fortran PUBLIC ofui_pal)
+target_link_libraries(ofui_fortran PUBLIC ofui_cfi_bridge)
 target_compile_options(ofui_fortran PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_COV_FORT_FLAGS} ${OFUI_SAN_FLAGS})
 set_target_properties(ofui_fortran PROPERTIES Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/mod)
 target_include_directories(ofui_fortran PUBLIC ${CMAKE_CURRENT_BINARY_DIR}/mod)
@@ -98,9 +120,26 @@ if(OFUI_BUILD_TESTS)
     target_link_options(test_phase01_parser PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase01_parser COMMAND test_phase01_parser)
 
+    add_executable(test_phase02_arg_preproc tests/unit/test_phase02_arg_preproc.c)
+    target_include_directories(test_phase02_arg_preproc PRIVATE tests/harness)
+    target_link_libraries(test_phase02_arg_preproc PRIVATE ofui_preproc_lib ofui_cfi_bridge m)
+    target_compile_options(test_phase02_arg_preproc PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase02_arg_preproc PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase02_arg_preproc COMMAND test_phase02_arg_preproc)
+
     add_executable(test_phase00_fortran tests/fortran/test_phase00_fortran.f90)
     target_link_libraries(test_phase00_fortran PRIVATE ofui_fortran ofui_ftn_test_harness)
     target_compile_options(test_phase00_fortran PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase00_fortran PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase00_fortran COMMAND test_phase00_fortran)
+
+    add_executable(test_phase02_clearwin tests/fortran/test_phase02_clearwin.f90)
+    target_link_libraries(test_phase02_clearwin PRIVATE ofui_fortran ofui_ftn_test_harness)
+    target_compile_options(test_phase02_clearwin PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase02_clearwin PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase02_clearwin COMMAND test_phase02_clearwin)
+
+    add_test(NAME test_phase02_preproc_cli
+        COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/test_preproc_cli.py $<TARGET_FILE:ofui-preproc>
+    )
 endif()
