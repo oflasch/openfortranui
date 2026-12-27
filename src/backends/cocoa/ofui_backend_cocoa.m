@@ -1,4 +1,6 @@
 #import <Cocoa/Cocoa.h>
+#import <OpenGL/OpenGL.h>
+#import <OpenGL/gl.h>
 
 #include <string.h>
 
@@ -6,6 +8,7 @@
 #include "ofui/containers.h"
 #include "ofui/controls.h"
 #include "ofui/controls_ext.h"
+#include "ofui/gl_print.h"
 #include "ofui/graphics.h"
 #include "ofui/pal_cocoa.h"
 #include "ofui/services.h"
@@ -443,5 +446,60 @@ bool ofui_cocoa_cgbitmap_probe(const ofui_canvas_t *canvas) {
     CGImageRelease(img);
     CGContextRelease(cg);
     CGColorSpaceRelease(cs);
+    return ok;
+}
+
+bool ofui_cocoa_gl_probe(int32_t width, int32_t height) {
+    if (width <= 0 || height <= 0) {
+        return false;
+    }
+    CGLPixelFormatAttribute attrs[] = {
+        kCGLPFAColorSize, (CGLPixelFormatAttribute)24,
+        kCGLPFADepthSize, (CGLPixelFormatAttribute)24,
+        (CGLPixelFormatAttribute)0
+    };
+    CGLPixelFormatObj pix = NULL;
+    GLint npix = 0;
+    CGLChoosePixelFormat(attrs, &pix, &npix);
+    CGLContextObj glctx = NULL;
+    CGLCreateContext(pix, NULL, &glctx);
+    CGLSetCurrentContext(glctx);
+    const GLubyte *vendor = glGetString(GL_VENDOR);
+    bool ok = (vendor != NULL);
+    CGLSetCurrentContext(NULL);
+    CGLDestroyContext(glctx);
+    CGLDestroyPixelFormat(pix);
+    return ok;
+}
+
+bool ofui_cocoa_pdf_probe(const ofui_metafile_t *mf) {
+    if (mf == NULL) {
+        return false;
+    }
+    CFMutableDataRef data = CFDataCreateMutable(kCFAllocatorDefault, 0);
+    CGDataConsumerRef consumer = CGDataConsumerCreateWithCFData(data);
+    CGRect media = CGRectMake(0.0, 0.0, (CGFloat)mf->width, (CGFloat)mf->height);
+    CGContextRef pdf = CGPDFContextCreate(consumer, &media, NULL);
+    CGPDFContextBeginPage(pdf, NULL);
+    for (size_t i = 0u; i < mf->count; i++) {
+        const ofui_mf_op_t *op = &mf->ops[i];
+        CGContextSetRGBStrokeColor(pdf, op->color.r / 255.0, op->color.g / 255.0,
+                                   op->color.b / 255.0, 1.0);
+        if (op->kind == OFUI_MF_LINE) {
+            CGContextMoveToPoint(pdf, (CGFloat)op->x0, (CGFloat)op->y0);
+            CGContextAddLineToPoint(pdf, (CGFloat)op->x1, (CGFloat)op->y1);
+            CGContextStrokePath(pdf);
+        } else if (op->kind == OFUI_MF_RECT || op->kind == OFUI_MF_FILL_RECT) {
+            CGContextStrokeRect(pdf, CGRectMake((CGFloat)op->x0, (CGFloat)op->y0,
+                                                (CGFloat)op->x1, (CGFloat)op->y1));
+        }
+    }
+    CGPDFContextEndPage(pdf);
+    CGPDFContextClose(pdf);
+    bool ok = (CFDataGetLength(data) > 8 &&
+               memcmp(CFDataGetBytePtr(data), "%PDF-", 5u) == 0);
+    CGContextRelease(pdf);
+    CGDataConsumerRelease(consumer);
+    CFRelease(data);
     return ok;
 }

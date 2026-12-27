@@ -176,7 +176,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Pure mathematical & rendered-command tests for every plot type, log-scale edge cases, empty/constant/NaN data handling, contour topology, and 3D projection math (100% line/function/branch).
 - **Exit Criteria**: Complete `%pl` / SIMPLEPLOT feature parity running purely on top of the platform-independent 2D engine with 100% coverage.
 
-#### `[ ]` Phase 12 — OpenGL 3D Region (`%og`), Printing & Vector Metafiles
+#### `[x]` Phase 12 — OpenGL 3D Region (`%og`), Printing & Vector Metafiles
 - **Goal**: Implement embedded OpenGL 3D rendering regions, printing/print preview, and vector recording/export.
 - **ClearWin+ Coverage**: `%og` OpenGL region (context attributes: double-buffer, depth, stencil, MSAA; make-current, swap-buffers, resize/paint/input callbacks; Fortran OpenGL context helpers); printing (`open_printer$`, `close_printer$`, `new_page$`, `print_window$`, `print_graphics$`, page setup); vector metafiles (`open_metafile$`, `close_metafile$`, `play_metafile$`, `export_metafile$` — cross-platform vector recording with PDF and SVG export on macOS).
 - **Deliverables**: `src/core/ofui_opengl.c`, `src/core/ofui_print.c`, `src/core/ofui_metafile.c` (SVG/vector serializer), Cocoa `NSOpenGLContext`/offscreen FBO, `NSPrintOperation`/PDF CoreGraphics adapters.
@@ -230,7 +230,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 | **Dialogs & OS Services** | `message_box$`, `get_file_name$`, `get_filtered_file$`, `get_colour$`, `get_font$`, Clipboard, Timers, Sound, Drag-Drop, Settings, Help | Phase 9, 15 | `[x]` | `[ ]` |
 | **2D Graphics & Bitmaps** | `%gr`, `draw_*$`, `fill_*$`, `set_pen$`, `set_brush$`, `%bm`, `import/export/get_bitmap$` | Phase 10, 15 | `[x]` | `[ ]` |
 | **Scientific Plotting (`%pl`)** | SIMPLEPLOT parity: 2D X-Y, bar, histogram, pie, error bars, polar, contour, 3D surface/mesh | Phase 11 | `[x]` | `[ ]` |
-| **OpenGL (`%og`) & Printing** | `%og` 3D context, `open_printer$`, `print_window$`, `print_graphics$`, Metafiles (`PDF`/`SVG`/`EMF`) | Phase 12, 15, 16 | `[ ]` | `[ ]` |
+| **OpenGL (`%og`) & Printing** | `%og` 3D context, `open_printer$`, `print_window$`, `print_graphics$`, Metafiles (`PDF`/`SVG`/`EMF`) | Phase 12, 15, 16 | `[x]` | `[ ]` |
 | **Win32-Only APIs** | `%dw`/HWND, `send_message$`, EMF/WMF, Registry, `.chm` Help, DDE, ActiveX/COM (`%ax`/`%oc`) | Phase 13 (stubs), Phase 16 (native) | `[ ]` *(stub)* | `[ ]` *(native)* |
 
 ---

@@ -8,6 +8,7 @@
 #include "ofui/containers.h"
 #include "ofui/controls.h"
 #include "ofui/controls_ext.h"
+#include "ofui/gl_print.h"
 #include "ofui/graphics.h"
 #include "ofui/plot.h"
 #include "ofui/runtime.h"
@@ -627,4 +628,73 @@ int32_t ofui_cfi_plot_surface(const double *z, int32_t nx, int32_t ny) {
     return ofui_plot_surface3d(ofui_canvas_default_get(), o, z,
                                (nx > 0) ? (size_t)nx : 0u,
                                (ny > 0) ? (size_t)ny : 0u) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_gl_create(int32_t w, int32_t h) {
+    ofui_gl_default_reset();
+    ofui_gl_region_t *gl = ofui_gl_default_get();
+    return ofui_gl_resize(gl, w, h) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_gl_make_current(void) {
+    return ofui_gl_make_current(ofui_gl_default_get()) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_gl_swap_buffers(void) {
+    return ofui_gl_swap_buffers(ofui_gl_default_get()) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_open_printer(const CFI_cdesc_t *job_name) {
+    char jbuf[128];
+    ofui_sv_copy_to_buf(cfi_char_view(job_name), jbuf, sizeof(jbuf));
+    ofui_printer_default_reset();
+    ofui_printer_t *pr = ofui_printer_default_get();
+    ofui_sv_copy_to_buf(ofui_sv_from_cstr(jbuf), pr->job_name, sizeof(pr->job_name));
+    return 1;
+}
+
+int32_t ofui_cfi_new_page(void) {
+    return ofui_printer_new_page(ofui_printer_default_get()) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_print_window(int32_t wid) {
+    return ofui_printer_print_window(ofui_printer_default_get(), wid) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_print_graphics(void) {
+    return ofui_printer_print_canvas(ofui_printer_default_get(),
+                                     ofui_canvas_default_get()) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_close_printer(void) {
+    return ofui_printer_close(ofui_printer_default_get()) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_open_metafile(int32_t w, int32_t h) {
+    ofui_metafile_default_reset();
+    ofui_metafile_t *mf = ofui_metafile_default_get();
+    mf->width = w;
+    mf->height = h;
+    return 1;
+}
+
+int32_t ofui_cfi_close_metafile(void) {
+    return ofui_metafile_close(ofui_metafile_default_get()) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_play_metafile(void) {
+    return ofui_metafile_play(ofui_metafile_default_get(),
+                              ofui_canvas_default_get()) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_export_metafile(const CFI_cdesc_t *path) {
+    char pbuf[256];
+    size_t n = ofui_sv_copy_to_buf(cfi_char_view(path), pbuf, sizeof(pbuf));
+    ofui_status_t st;
+    if (n >= 4u && strcmp(pbuf + n - 4u, ".pdf") == 0) {
+        st = ofui_metafile_export_pdf(ofui_metafile_default_get(), pbuf);
+    } else {
+        st = ofui_metafile_export_svg(ofui_metafile_default_get(), pbuf);
+    }
+    return st == OFUI_OK ? 1 : 0;
 }

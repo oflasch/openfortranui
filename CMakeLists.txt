@@ -65,6 +65,7 @@ add_library(ofui_core STATIC
     src/core/ofui_services.c
     src/core/ofui_graphics.c
     src/core/ofui_plot.c
+    src/core/ofui_gl_print.c
 )
 target_include_directories(ofui_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(ofui_core PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
@@ -85,8 +86,8 @@ if(APPLE)
         src/backends/cocoa/ofui_backend_cocoa.m
     )
     target_include_directories(ofui_backend_cocoa PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-    target_link_libraries(ofui_backend_cocoa PUBLIC ofui_pal "-framework Cocoa")
-    target_compile_options(ofui_backend_cocoa PRIVATE -Wall -Wextra -Werror -fobjc-arc)
+    target_link_libraries(ofui_backend_cocoa PUBLIC ofui_pal "-framework Cocoa" "-framework OpenGL")
+    target_compile_options(ofui_backend_cocoa PRIVATE -Wall -Wextra -Werror -Wno-deprecated-declarations -fobjc-arc)
     if(OFUI_ENABLE_COVERAGE)
         target_compile_options(ofui_backend_cocoa PRIVATE --coverage -O0 -g)
         execute_process(
@@ -244,6 +245,17 @@ if(OFUI_BUILD_TESTS)
     target_link_options(test_phase11_plot PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase11_plot COMMAND test_phase11_plot)
 
+    add_executable(test_phase12_gl_print tests/unit/test_phase12_gl_print.c)
+    target_include_directories(test_phase12_gl_print PRIVATE tests/harness)
+    if(APPLE)
+        target_link_libraries(test_phase12_gl_print PRIVATE ofui_backend_cocoa ${OFUI_OBJC_COV_LINK_LIBS} m)
+    else()
+        target_link_libraries(test_phase12_gl_print PRIVATE ofui_pal m)
+    endif()
+    target_compile_options(test_phase12_gl_print PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase12_gl_print PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase12_gl_print COMMAND test_phase12_gl_print)
+
     if(APPLE)
         add_executable(test_phase04_cocoa tests/backend/test_phase04_cocoa.c)
         target_include_directories(test_phase04_cocoa PRIVATE tests/harness)
@@ -312,6 +324,12 @@ if(OFUI_BUILD_TESTS)
     target_compile_options(test_phase11_plot_ftn PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase11_plot_ftn PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase11_plot_ftn COMMAND test_phase11_plot_ftn)
+
+    add_executable(test_phase12_gl_print_ftn tests/fortran/test_phase12_gl_print.f90)
+    target_link_libraries(test_phase12_gl_print_ftn PRIVATE ofui_fortran ofui_ftn_test_harness)
+    target_compile_options(test_phase12_gl_print_ftn PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase12_gl_print_ftn PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase12_gl_print_ftn COMMAND test_phase12_gl_print_ftn)
 
     add_test(NAME test_phase02_preproc_cli
         COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/test_preproc_cli.py $<TARGET_FILE:ofui-preproc>

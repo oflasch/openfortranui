@@ -90,6 +90,18 @@ module clearwin
     public :: plot_polar$, plot_polar
     public :: plot_contour$, plot_contour
     public :: plot_surface$, plot_surface
+    public :: gl_create$, gl_create
+    public :: gl_make_current$, gl_make_current
+    public :: gl_swap_buffers$, gl_swap_buffers
+    public :: open_printer$, open_printer
+    public :: new_page$, new_page
+    public :: print_window$, print_window
+    public :: print_graphics$, print_graphics
+    public :: close_printer$, close_printer
+    public :: open_metafile$, open_metafile
+    public :: close_metafile$, close_metafile
+    public :: play_metafile$, play_metafile
+    public :: export_metafile$, export_metafile
 
     interface
         integer(c_int32_t) function c_ofui_cfi_winio(fmt, &
@@ -795,6 +807,112 @@ module clearwin
             real(c_double), intent(in) :: z(*)
             integer(c_int32_t), value :: nx, ny
         end function plot_surface
+
+        integer(c_int32_t) function gl_create$(w, h) bind(c, name='ofui_cfi_gl_create')
+            import c_int32_t
+            integer(c_int32_t), value :: w, h
+        end function gl_create$
+
+        integer(c_int32_t) function gl_create(w, h) bind(c, name='ofui_cfi_gl_create')
+            import c_int32_t
+            integer(c_int32_t), value :: w, h
+        end function gl_create
+
+        integer(c_int32_t) function gl_make_current$() bind(c, name='ofui_cfi_gl_make_current')
+            import c_int32_t
+        end function gl_make_current$
+
+        integer(c_int32_t) function gl_make_current() bind(c, name='ofui_cfi_gl_make_current')
+            import c_int32_t
+        end function gl_make_current
+
+        integer(c_int32_t) function gl_swap_buffers$() bind(c, name='ofui_cfi_gl_swap_buffers')
+            import c_int32_t
+        end function gl_swap_buffers$
+
+        integer(c_int32_t) function gl_swap_buffers() bind(c, name='ofui_cfi_gl_swap_buffers')
+            import c_int32_t
+        end function gl_swap_buffers
+
+        integer(c_int32_t) function open_printer$(job_name) bind(c, name='ofui_cfi_open_printer')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: job_name
+        end function open_printer$
+
+        integer(c_int32_t) function open_printer(job_name) bind(c, name='ofui_cfi_open_printer')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: job_name
+        end function open_printer
+
+        integer(c_int32_t) function new_page$() bind(c, name='ofui_cfi_new_page')
+            import c_int32_t
+        end function new_page$
+
+        integer(c_int32_t) function new_page() bind(c, name='ofui_cfi_new_page')
+            import c_int32_t
+        end function new_page
+
+        integer(c_int32_t) function print_window$(wid) bind(c, name='ofui_cfi_print_window')
+            import c_int32_t
+            integer(c_int32_t), value :: wid
+        end function print_window$
+
+        integer(c_int32_t) function print_window(wid) bind(c, name='ofui_cfi_print_window')
+            import c_int32_t
+            integer(c_int32_t), value :: wid
+        end function print_window
+
+        integer(c_int32_t) function print_graphics$() bind(c, name='ofui_cfi_print_graphics')
+            import c_int32_t
+        end function print_graphics$
+
+        integer(c_int32_t) function print_graphics() bind(c, name='ofui_cfi_print_graphics')
+            import c_int32_t
+        end function print_graphics
+
+        integer(c_int32_t) function close_printer$() bind(c, name='ofui_cfi_close_printer')
+            import c_int32_t
+        end function close_printer$
+
+        integer(c_int32_t) function close_printer() bind(c, name='ofui_cfi_close_printer')
+            import c_int32_t
+        end function close_printer
+
+        integer(c_int32_t) function open_metafile$(w, h) bind(c, name='ofui_cfi_open_metafile')
+            import c_int32_t
+            integer(c_int32_t), value :: w, h
+        end function open_metafile$
+
+        integer(c_int32_t) function open_metafile(w, h) bind(c, name='ofui_cfi_open_metafile')
+            import c_int32_t
+            integer(c_int32_t), value :: w, h
+        end function open_metafile
+
+        integer(c_int32_t) function close_metafile$() bind(c, name='ofui_cfi_close_metafile')
+            import c_int32_t
+        end function close_metafile$
+
+        integer(c_int32_t) function close_metafile() bind(c, name='ofui_cfi_close_metafile')
+            import c_int32_t
+        end function close_metafile
+
+        integer(c_int32_t) function play_metafile$() bind(c, name='ofui_cfi_play_metafile')
+            import c_int32_t
+        end function play_metafile$
+
+        integer(c_int32_t) function play_metafile() bind(c, name='ofui_cfi_play_metafile')
+            import c_int32_t
+        end function play_metafile
+
+        integer(c_int32_t) function export_metafile$(path) bind(c, name='ofui_cfi_export_metafile')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: path
+        end function export_metafile$
+
+        integer(c_int32_t) function export_metafile(path) bind(c, name='ofui_cfi_export_metafile')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: path
+        end function export_metafile
     end interface
 
 contains
