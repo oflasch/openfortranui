@@ -5,6 +5,8 @@
 #include <string.h>
 
 #include "ofui/ast.h"
+#include "ofui/registry.h"
+#include "ofui/runtime.h"
 
 static ofui_form_t *g_active_form = NULL;
 
@@ -101,7 +103,30 @@ static bool classify_ctrl_code(const ofui_node_t *n,
     return false;
 }
 
-static void sync_single_ctrl_from_arg(ofui_ctrl_t *ctrl) {
+static void push_ctrl_style(const ofui_pal_t *pal, const ofui_ctrl_t *c) {
+    if (pal->control_set_style == NULL || c->native_handle == 0u) {
+        return;
+    }
+    ofui_ctrl_style_t cs;
+    memset(&cs, 0, sizeof(cs));
+    ofui_sv_copy_to_buf(ofui_sv_from_cstr(c->style.font.family), cs.font_family,
+                        sizeof(cs.font_family));
+    cs.font_size_pt = c->style.font.size_pt;
+    cs.font_scale = c->style.font.scale;
+    cs.bold = c->style.font.bold;
+    cs.italic = c->style.font.italic;
+    cs.underline = c->style.font.underline;
+    cs.fg_r = c->style.text_color.r;
+    cs.fg_g = c->style.text_color.g;
+    cs.fg_b = c->style.text_color.b;
+    cs.bg_r = c->style.bg.r;
+    cs.bg_g = c->style.bg.g;
+    cs.bg_b = c->style.bg.b;
+    cs.has_bg = (c->style.bg.r != 240u || c->style.bg.g != 240u || c->style.bg.b != 240u);
+    (void)pal->control_set_style(pal->backend_data, c->native_handle, &cs);
+}
+
+static void sync_single_ctrl_from_arg(const ofui_pal_t *pal, ofui_ctrl_t *ctrl) {
     if (!ctrl->has_bound_arg) {
         return;
     }
@@ -129,6 +154,48 @@ static void sync_single_ctrl_from_arg(ofui_ctrl_t *ctrl) {
             ctrl->checked = (idx == (int64_t)ctrl->radio_index);
         }
     }
+    if (pal != NULL && ctrl->native_handle != 0u) {
+        if (ctrl->kind == OFUI_CTRL_CHECKBOX || ctrl->kind == OFUI_CTRL_RADIO) {
+            if (pal->control_set_checked != NULL) {
+                (void)pal->control_set_checked(pal->backend_data, ctrl->native_handle,
+                                               ctrl->checked);
+            }
+        } else if (pal->control_set_text != NULL) {
+            (void)pal->control_set_text(pal->backend_data, ctrl->native_handle, ctrl->text_value);
+        }
+    }
+}
+
+static void form_on_click(void *user_data, int32_t ctrl_id) {
+    ofui_form_t *form = (ofui_form_t *)user_data;
+    int32_t ret = 1;
+    (void)ofui_form_click_button(form, ctrl_id, &ret);
+    if (ret == 0) {
+        ofui_runtime_stop_all(ofui_runtime_default_get());
+    }
+}
+
+static void form_on_toggle(void *user_data, int32_t ctrl_id, bool checked) {
+    ofui_form_t *form = (ofui_form_t *)user_data;
+    ofui_cb_reason_emit(ofui_kv_default_get(), "CHECKBOX_CHANGE");
+    (void)ofui_kv_set_int(ofui_kv_default_get(), ofui_sv_from_cstr("BUTTON_NUMBER"), ctrl_id);
+    (void)ofui_form_set_checked(form, ctrl_id, checked);
+}
+
+static void form_on_text_change(void *user_data, int32_t ctrl_id, const char *text) {
+    ofui_form_t *form = (ofui_form_t *)user_data;
+    ofui_cb_reason_emit(ofui_kv_default_get(), "STRING_CHANGE");
+    (void)ofui_kv_set_str(ofui_kv_default_get(), ofui_sv_from_cstr("EDITED_TEXT"),
+                          ofui_sv_from_cstr(text));
+    (void)ofui_form_set_text(form, ctrl_id, text);
+}
+
+static void form_on_focus(void *user_data, int32_t ctrl_id, bool gained) {
+    ofui_form_t *form = (ofui_form_t *)user_data;
+    form->focused_ctrl_id = ctrl_id;
+    ofui_cb_reason_emit(ofui_kv_default_get(), gained ? "GAINING_FOCUS" : "LOSING_FOCUS");
+    (void)ofui_kv_set_int(ofui_kv_default_get(),
+                          ofui_sv_from_cstr(gained ? "GAINING_FOCUS" : "LOSING_FOCUS"), ctrl_id);
 }
 
 ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
@@ -169,6 +236,26 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
     form->ctx = ctx;
     form->window_handle = window_handle;
 
+    const ofui_pal_t *pal = ofui_ctx_pal(ctx);
+
+    /* Create native grouping boxes (%ob..%cb) first so they sit behind child controls */
+    if (pal->control_create_box != NULL && window_handle != 0u) {
+        for (size_t li = 0u; li < layout.item_count && form->box_count < OFUI_FORM_MAX_BOXES; li++) {
+            if (layout.items[li].kind == OFUI_ITEM_BOX) {
+                char btitle[128];
+                ofui_sv_copy_to_buf(layout.items[li].label, btitle, sizeof(btitle));
+                uintptr_t bh = 0u;
+                if (pal->control_create_box(pal->backend_data, window_handle,
+                                            layout.items[li].rect.x, layout.items[li].rect.y,
+                                            layout.items[li].rect.w, layout.items[li].rect.h,
+                                            btitle, (int32_t)layout.items[li].box_style,
+                                            &bh) == OFUI_OK) {
+                    form->box_handles[form->box_count++] = bh;
+                }
+            }
+        }
+    }
+
     ofui_ctrl_t *ctrls = NULL;
     size_t count = 0u;
     size_t cap = 0u;
@@ -178,19 +265,23 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
     int32_t pending_id = 0;
     char pending_tt[128] = "";
     bool pending_focus = false;
+    bool pending_disabled = false;
+    bool has_pending_il = false;
+    int64_t pending_il_min = 0, pending_il_max = 0;
+    bool has_pending_fl = false;
+    double pending_fl_min = 0.0, pending_fl_max = 0.0;
     size_t arg_cursor = 0u;
     int32_t cur_radio_group = 1;
     int32_t cur_radio_idx = 0;
     bool prev_was_radio = false;
 
-    const ofui_pal_t *pal = ofui_ctx_pal(ctx);
-
     for (size_t i = 0u; i < ast.node_count; i++) {
         const ofui_node_t *n = &ast.nodes[i];
         ofui_ctrl_t ctrl;
         memset(&ctrl, 0, sizeof(ctrl));
-        ctrl.enabled = true;
+        ctrl.enabled = !pending_disabled;
         ctrl.visible = true;
+        ctrl.style = ofui_style_default();
 
         if (n->kind == OFUI_NODE_TEXT) {
             ctrl.kind = OFUI_CTRL_STATIC;
@@ -218,6 +309,25 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
         } else if (strcmp(n->code, "if") == 0) {
             pending_focus = true;
             continue;
+        } else if (strcmp(n->code, "de") == 0) {
+            pending_disabled = (n->flags & OFUI_FLAG_TILDE) == 0u;
+            continue;
+        } else if (strcmp(n->code, "il") == 0 && n->item_count == 2u) {
+            char b0[32], b1[32];
+            ofui_sv_copy_to_buf(n->items[0].value, b0, sizeof(b0));
+            ofui_sv_copy_to_buf(n->items[1].value, b1, sizeof(b1));
+            if (parse_i64_strict(b0, &pending_il_min) && parse_i64_strict(b1, &pending_il_max)) {
+                has_pending_il = true;
+            }
+            continue;
+        } else if (strcmp(n->code, "fl") == 0 && n->item_count == 2u) {
+            char b0[32], b1[32];
+            ofui_sv_copy_to_buf(n->items[0].value, b0, sizeof(b0));
+            ofui_sv_copy_to_buf(n->items[1].value, b1, sizeof(b1));
+            if (parse_f64_strict(b0, &pending_fl_min) && parse_f64_strict(b1, &pending_fl_max)) {
+                has_pending_fl = true;
+            }
+            continue;
         } else {
             bool ro = false, takes_arg = false, is_cb = false;
             if (!classify_ctrl_code(n, &ctrl.kind, &ro, &takes_arg, &is_cb)) {
@@ -226,7 +336,13 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             }
             ctrl.read_only = ro;
             ctrl.password = (n->flags & OFUI_FLAG_STAR) != 0u;
-            ofui_sv_copy_to_buf(n->raw_bracket, ctrl.label, sizeof(ctrl.label));
+            if (is_cb && n->item_count >= 2u && ofui_std_cb_exists(n->items[1].value)) {
+                ofui_sv_copy_to_buf(n->items[0].value, ctrl.label, sizeof(ctrl.label));
+                ofui_sv_copy_to_buf(n->items[1].value, ctrl.std_callback, sizeof(ctrl.std_callback));
+                takes_arg = false;
+            } else {
+                ofui_sv_copy_to_buf(n->raw_bracket, ctrl.label, sizeof(ctrl.label));
+            }
             if (ctrl.kind == OFUI_CTRL_STATIC) {
                 ofui_sv_copy_to_buf(n->raw_bracket, ctrl.text_value, sizeof(ctrl.text_value));
             }
@@ -249,7 +365,7 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
                 } else if (!is_cb) {
                     ctrl.has_bound_arg = true;
                     ctrl.bound_arg = args->items[arg_cursor++];
-                    sync_single_ctrl_from_arg(&ctrl);
+                    sync_single_ctrl_from_arg(NULL, &ctrl);
                 }
             }
         }
@@ -259,6 +375,19 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             next_id = ctrl.id + 1;
         }
         has_pending_id = false;
+        pending_disabled = false;
+        if (has_pending_il) {
+            ctrl.has_int_limits = true;
+            ctrl.int_min = pending_il_min;
+            ctrl.int_max = pending_il_max;
+            has_pending_il = false;
+        }
+        if (has_pending_fl) {
+            ctrl.has_real_limits = true;
+            ctrl.real_min = pending_fl_min;
+            ctrl.real_max = pending_fl_max;
+            has_pending_fl = false;
+        }
         ofui_sv_copy_to_buf(ofui_sv_from_cstr(pending_tt), ctrl.tooltip, sizeof(ctrl.tooltip));
         pending_tt[0] = '\0';
         ctrl.initial_focus = pending_focus;
@@ -267,10 +396,11 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             pending_focus = false;
         }
 
-        /* Attach matching rect from layout result (guaranteed present for control/text nodes) */
+        /* Attach matching rect & style from layout result */
         for (size_t li = 0u;; li++) {
             if (layout.items[li].node_index == i) {
                 ctrl.rect = layout.items[li].rect;
+                ctrl.style = layout.items[li].style;
                 break;
             }
         }
@@ -281,6 +411,32 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             (void)pal->control_create(pal->backend_data, window_handle, (int32_t)ctrl.kind,
                                       ctrl.rect.x, ctrl.rect.y, ctrl.rect.w, ctrl.rect.h,
                                       init_text, ctrl.tooltip, ctrl.password, &ctrl.native_handle);
+            push_ctrl_style(pal, &ctrl);
+            if ((ctrl.kind == OFUI_CTRL_CHECKBOX || ctrl.kind == OFUI_CTRL_RADIO) &&
+                pal->control_set_checked != NULL) {
+                (void)pal->control_set_checked(pal->backend_data, ctrl.native_handle, ctrl.checked);
+            }
+            if (!ctrl.enabled && pal->control_set_enabled != NULL) {
+                (void)pal->control_set_enabled(pal->backend_data, ctrl.native_handle, false);
+            }
+            if (ctrl.initial_focus && pal->control_set_focus != NULL) {
+                (void)pal->control_set_focus(pal->backend_data, window_handle, ctrl.native_handle);
+            }
+            if (pal->control_set_callbacks != NULL) {
+                ofui_ctrl_callbacks_t ccbs;
+                memset(&ccbs, 0, sizeof(ccbs));
+                ccbs.user_data = form;
+                if (ctrl.kind == OFUI_CTRL_BUTTON || ctrl.kind == OFUI_CTRL_BITMAP_BUTTON) {
+                    ccbs.on_click = form_on_click;
+                } else if (ctrl.kind == OFUI_CTRL_CHECKBOX || ctrl.kind == OFUI_CTRL_RADIO) {
+                    ccbs.on_toggle = form_on_toggle;
+                } else if (!ctrl.read_only) {
+                    ccbs.on_text_change = form_on_text_change;
+                    ccbs.on_focus = form_on_focus;
+                }
+                (void)pal->control_set_callbacks(pal->backend_data, ctrl.native_handle, ctrl.id,
+                                                 &ccbs);
+            }
         }
 
         if (count == cap) {
@@ -323,6 +479,9 @@ void ofui_form_destroy(ofui_form_t *form) {
                 pal->control_destroy(pal->backend_data, form->controls[i].native_handle);
             }
         }
+        for (size_t i = 0u; i < form->box_count; i++) {
+            pal->control_destroy(pal->backend_data, form->box_handles[i]);
+        }
     }
     ofui_alloc_t alloc = *ofui_ctx_alloc(form->ctx);
     ofui_mem_free(&alloc, form->controls);
@@ -358,6 +517,9 @@ ofui_status_t ofui_form_set_text(ofui_form_t *form, int32_t ctrl_id, const char 
         if (!parse_i64_strict(text, &iv)) {
             return OFUI_ERR_PARSE;
         }
+        if (c->has_int_limits && (iv < c->int_min || iv > c->int_max)) {
+            return OFUI_ERR_STATE;
+        }
         if (c->has_bound_arg) {
             (void)ofui_arg_write_int(&c->bound_arg, iv);
         }
@@ -365,6 +527,9 @@ ofui_status_t ofui_form_set_text(ofui_form_t *form, int32_t ctrl_id, const char 
         double rv = 0.0;
         if (!parse_f64_strict(text, &rv)) {
             return OFUI_ERR_PARSE;
+        }
+        if (c->has_real_limits && (rv < c->real_min || rv > c->real_max)) {
+            return OFUI_ERR_STATE;
         }
         if (c->has_bound_arg) {
             (void)ofui_arg_write_real(&c->bound_arg, rv);
@@ -405,10 +570,14 @@ ofui_status_t ofui_form_set_checked(ofui_form_t *form, int32_t ctrl_id, bool che
     if (c == NULL) {
         return OFUI_ERR_NOT_FOUND;
     }
+    const ofui_pal_t *pal = ofui_ctx_pal(form->ctx);
     if (c->kind == OFUI_CTRL_CHECKBOX) {
         c->checked = checked;
         if (c->has_bound_arg) {
             (void)ofui_arg_write_bool(&c->bound_arg, checked);
+        }
+        if (pal->control_set_checked != NULL && c->native_handle != 0u) {
+            (void)pal->control_set_checked(pal->backend_data, c->native_handle, checked);
         }
         return OFUI_OK;
     }
@@ -418,6 +587,11 @@ ofui_status_t ofui_form_set_checked(ofui_form_t *form, int32_t ctrl_id, bool che
                 if (form->controls[i].kind == OFUI_CTRL_RADIO &&
                     form->controls[i].group_id == c->group_id) {
                     form->controls[i].checked = (form->controls[i].id == ctrl_id);
+                    if (pal->control_set_checked != NULL && form->controls[i].native_handle != 0u) {
+                        (void)pal->control_set_checked(pal->backend_data,
+                                                       form->controls[i].native_handle,
+                                                       form->controls[i].checked);
+                    }
                 }
             }
             if (c->has_bound_arg) {
@@ -442,8 +616,13 @@ ofui_status_t ofui_form_click_button(ofui_form_t *form, int32_t ctrl_id, int32_t
     if (c->kind != OFUI_CTRL_BUTTON && c->kind != OFUI_CTRL_BITMAP_BUTTON) {
         return OFUI_ERR_STATE;
     }
+    ofui_cb_reason_emit(ofui_kv_default_get(), "BUTTON_PRESS");
+    (void)ofui_kv_set_int(ofui_kv_default_get(), ofui_sv_from_cstr("BUTTON_NUMBER"), ctrl_id);
     int32_t ret = 0;
-    if (c->has_callback) {
+    if (c->std_callback[0] != '\0') {
+        ret = ofui_std_cb_invoke(ofui_kv_default_get(), ofui_sv_from_cstr(c->std_callback), NULL,
+                                 NULL);
+    } else if (c->has_callback) {
         (void)ofui_arg_invoke_cb(&c->callback, ctrl_id, &ret);
     }
     if (out_ret != NULL) {
@@ -456,8 +635,9 @@ ofui_status_t ofui_form_sync_from_vars(ofui_form_t *form) {
     if (form == NULL) {
         return OFUI_ERR_INVALID_ARG;
     }
+    const ofui_pal_t *pal = ofui_ctx_pal(form->ctx);
     for (size_t i = 0u; i < form->control_count; i++) {
-        sync_single_ctrl_from_arg(&form->controls[i]);
+        sync_single_ctrl_from_arg(pal, &form->controls[i]);
     }
     return OFUI_OK;
 }
@@ -471,6 +651,10 @@ ofui_status_t ofui_form_enable_ctrl(ofui_form_t *form, int32_t ctrl_id, bool ena
         return OFUI_ERR_NOT_FOUND;
     }
     c->enabled = enabled;
+    const ofui_pal_t *pal = ofui_ctx_pal(form->ctx);
+    if (pal->control_set_enabled != NULL && c->native_handle != 0u) {
+        (void)pal->control_set_enabled(pal->backend_data, c->native_handle, enabled);
+    }
     return OFUI_OK;
 }
 
@@ -478,10 +662,15 @@ ofui_status_t ofui_form_set_focus(ofui_form_t *form, int32_t ctrl_id) {
     if (form == NULL) {
         return OFUI_ERR_INVALID_ARG;
     }
-    if (ofui_form_find_ctrl(form, ctrl_id) == NULL) {
+    ofui_ctrl_t *c = ofui_form_find_ctrl(form, ctrl_id);
+    if (c == NULL) {
         return OFUI_ERR_NOT_FOUND;
     }
     form->focused_ctrl_id = ctrl_id;
+    const ofui_pal_t *pal = ofui_ctx_pal(form->ctx);
+    if (pal->control_set_focus != NULL && c->native_handle != 0u) {
+        (void)pal->control_set_focus(pal->backend_data, form->window_handle, c->native_handle);
+    }
     return OFUI_OK;
 }
 

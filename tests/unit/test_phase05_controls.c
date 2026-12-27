@@ -6,6 +6,7 @@
 #include "ofui/pal.h"
 #ifdef __APPLE__
 #include "ofui/pal_cocoa.h"
+extern void ofui_cocoa_simulate_ctrl_event(uintptr_t ctrl_handle, int32_t ev_kind, const char *text);
 #endif
 
 static int32_t g_btn_clicks = 0;
@@ -204,6 +205,35 @@ static void test_basic_controls_and_two_way_sync(void) {
 
     ofui_form_destroy(form);
     ofui_form_destroy(NULL);
+    /* Test %de, %il, %fl limits, and named bracket standard callback (%bt[Quit,EXIT]) */
+    {
+        int32_t lim_i = 5;
+        double lim_f = 2.5;
+        ofui_arg_list_t largs;
+        memset(&largs, 0, sizeof(largs));
+        largs.items[0] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &lim_i, {OFUI_CB_NOARG, NULL, NULL, 0}};
+        largs.items[1] = (ofui_arg_t){OFUI_ARG_REAL64, 0u, {0u, 0u}, 8u, &lim_f, {OFUI_CB_NOARG, NULL, NULL, 0}};
+        largs.count = 2u;
+        const char *lfmt =
+            "%id[60]%de%il[1,10]%rd%id[61]%~de%fl[0.0,5.0]%rf"
+            "%id[62]%bt[Quit,EXIT]%il[bad,1]%il[1,bad]%fl[bad,1]%fl[1,bad]%il[1]%fl[1]";
+        OFUI_ASSERT_EQ_INT(ofui_form_build(ctx, 0u, ofui_sv_from_cstr(lfmt), &largs, &form, &diag),
+                           OFUI_OK);
+        OFUI_ASSERT(!ofui_form_find_ctrl(form, 60)->enabled);
+        OFUI_ASSERT(ofui_form_find_ctrl(form, 61)->enabled);
+        OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 60, "0"), OFUI_ERR_STATE);
+        OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 60, "11"), OFUI_ERR_STATE);
+        OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 60, "8"), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(lim_i, 8);
+        OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 61, "-1.0"), OFUI_ERR_STATE);
+        OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 61, "9.0"), OFUI_ERR_STATE);
+        OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 61, "4.5"), OFUI_OK);
+        int32_t sret = 99;
+        OFUI_ASSERT_EQ_INT(ofui_form_click_button(form, 62, &sret), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(sret, 0);
+        ofui_form_destroy(form);
+    }
+
     ofui_ctx_destroy(ctx);
 }
 
@@ -309,16 +339,70 @@ static void test_form_errors_oom_and_cocoa_controls(void) {
     wd.h = 300;
     uintptr_t cwh = 0u;
     OFUI_ASSERT_EQ_INT(cpal.window_create(&cst, &wd, &cwh, &diag), OFUI_OK);
-    const char *cfmt = "%st[Hi]%ic[x]%id[1]%th[Tip]%bt[Go]%id[2]%`rb[Chk]%id[3]%rb[Rad]%id[4]%*rs%id[5]%rs";
-    OFUI_ASSERT_EQ_INT(ofui_form_build(ctx, cwh, ofui_sv_from_cstr(cfmt), NULL, &form, &diag),
+    int32_t c_chk_var = 0;
+    int32_t c_rad_var = 1;
+    char c_pwd_var[17] = "Secret          ";
+    char c_str_var[17] = "Init            ";
+    ofui_arg_list_t cargs;
+    memset(&cargs, 0, sizeof(cargs));
+    cargs.items[0] = (ofui_arg_t){OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL,
+                                  {OFUI_CB_NOARG, on_ok_click, NULL, 0}};
+    cargs.items[1] = (ofui_arg_t){OFUI_ARG_LOGICAL, 0u, {0u, 0u}, 4u, &c_chk_var,
+                                  {OFUI_CB_NOARG, NULL, NULL, 0}};
+    cargs.items[2] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &c_rad_var,
+                                  {OFUI_CB_NOARG, NULL, NULL, 0}};
+    cargs.items[3] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &c_rad_var,
+                                  {OFUI_CB_NOARG, NULL, NULL, 0}};
+    cargs.items[4] = (ofui_arg_t){OFUI_ARG_CHAR, 0u, {0u, 0u}, 16u, c_pwd_var,
+                                  {OFUI_CB_NOARG, NULL, NULL, 0}};
+    cargs.items[5] = (ofui_arg_t){OFUI_ARG_CHAR, 0u, {0u, 0u}, 16u, c_str_var,
+                                  {OFUI_CB_NOARG, NULL, NULL, 0}};
+    cargs.count = 6u;
+
+    const char *cfmt =
+        "%ob[Group,frame]%fn[Helvetica]%bf%it%tc[blue]%bg[white]%st[Hi]%ic[x]%nl"
+        "%sf%ts[0.1]%bf%id[10]%th[Tip]%bt[Go]%id[20]%`rb[Chk]"
+        "%id[30]%rb[RadA]%id[31]%rb[RadB]"
+        "%id[40]%de%*rs%id[50]%if%rs%id[60]%bt[Quit,EXIT]%id[61]%bb[Bmp]%cb%ob[etched]%cb";
+    OFUI_ASSERT_EQ_INT(ofui_form_build(ctx, cwh, ofui_sv_from_cstr(cfmt), &cargs, &form, &diag),
                        OFUI_OK);
-    OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 5, "Updated"), OFUI_OK);
+    /* Simulate real Cocoa user interactions through OFUIControlProxy! */
+    g_btn_clicks = 0;
+    ofui_cocoa_simulate_ctrl_event(0u, 0, NULL);
+    ofui_cocoa_simulate_ctrl_event(ofui_form_find_ctrl(form, 10)->native_handle, 0, NULL);
+    OFUI_ASSERT_EQ_INT(g_btn_clicks, 1);
+    ofui_cocoa_simulate_ctrl_event(ofui_form_find_ctrl(form, 60)->native_handle, 0, NULL);
+    ofui_cocoa_simulate_ctrl_event(ofui_form_find_ctrl(form, 20)->native_handle, 0, NULL);
+    OFUI_ASSERT_EQ_INT(c_chk_var, 1);
+    ofui_cocoa_simulate_ctrl_event(ofui_form_find_ctrl(form, 31)->native_handle, 0, NULL);
+    OFUI_ASSERT_EQ_INT(c_rad_var, 2);
+    ofui_cocoa_simulate_ctrl_event(ofui_form_find_ctrl(form, 50)->native_handle, 1, "Typed");
+    OFUI_ASSERT(memcmp(c_str_var, "Typed", 5u) == 0);
+    ofui_cocoa_simulate_ctrl_event(ofui_form_find_ctrl(form, 10)->native_handle, 99, NULL);
+    /* Sync from Fortran vars back into live Cocoa views + enable/focus/set_text */
+    c_chk_var = 0;
+    memcpy(c_str_var, "FromFortran     ", 16u);
+    OFUI_ASSERT_EQ_INT(ofui_form_sync_from_vars(form), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 10, "Go!"), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 50, "Updated"), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_enable_ctrl(form, 40, true), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_focus(form, 50), OFUI_OK);
     /* Form with window_handle == 0 on Cocoa exercises pal->control_create != NULL && wh == 0 */
     ofui_form_t *no_wh_form = NULL;
-    OFUI_ASSERT_EQ_INT(ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%id[9]%rs"), NULL, &no_wh_form,
+    OFUI_ASSERT_EQ_INT(
+        ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%id[9]%rs%id[10]%`rb[C]%id[11]%rb[R]"), NULL,
+                        &no_wh_form, &diag),
+        OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_text(no_wh_form, 9, "NoNative"), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_checked(no_wh_form, 10, true), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_checked(no_wh_form, 11, true), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_enable_ctrl(no_wh_form, 9, false), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_focus(no_wh_form, 9), OFUI_OK);
+    ofui_form_destroy(no_wh_form);
+    /* Invalid window_handle on Cocoa covers control_set_style != NULL && native_handle == 0 */
+    OFUI_ASSERT_EQ_INT(ofui_form_build(ctx, 999999u, ofui_sv_from_cstr("%rs"), NULL, &no_wh_form,
                                        &diag),
                        OFUI_OK);
-    OFUI_ASSERT_EQ_INT(ofui_form_set_text(no_wh_form, 9, "NoNative"), OFUI_OK);
     ofui_form_destroy(no_wh_form);
     /* Direct Cocoa control null/error checks */
     uintptr_t ch = 0u;
@@ -327,7 +411,78 @@ static void test_form_errors_oom_and_cocoa_controls(void) {
     OFUI_ASSERT_EQ_INT(cpal.control_create(&cst, 999999u, 0, 0, 0, 10, 10, "a", "", false, &ch),
                        OFUI_ERR_NOT_FOUND);
     OFUI_ASSERT_EQ_INT(cpal.control_set_text(NULL, 0u, "a"), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.control_set_checked(NULL, 0u, true), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.control_set_enabled(NULL, 0u, true), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.control_set_focus(NULL, cwh, 0u), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.control_set_focus(&cst, 999999u, 1u), OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(cpal.control_set_style(NULL, 0u, NULL), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.control_set_callbacks(NULL, 0u, 1, NULL), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.control_create_box(NULL, cwh, 0, 0, 0, 0, NULL, 0, &ch),
+                       OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.control_create_box(&cst, 999999u, 0, 0, 0, 0, NULL, 0, &ch),
+                       OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(cpal.control_create_box(&cst, cwh, 0, 0, 0, 0, NULL, 0, &ch), OFUI_OK);
+    ofui_cocoa_simulate_ctrl_event(ch, 0, NULL);
+    cpal.control_destroy(&cst, ch);
     cpal.control_destroy(NULL, 0u);
+    /* Test %bt with 2 bracket items where 2nd is NOT a std cb, plus partial PAL hooks & >32 boxes */
+    {
+        ofui_cocoa_state_t pst;
+        memset(&pst, 0, sizeof(pst));
+        pst.offscreen_mode = true;
+        ofui_pal_t ppal = ofui_pal_cocoa_make(&pst);
+        ppal.control_set_style = NULL;
+        ppal.control_set_checked = NULL;
+        ppal.control_set_enabled = NULL;
+        ppal.control_set_focus = NULL;
+        ppal.control_set_callbacks = NULL;
+        ppal.control_set_text = NULL;
+        ofui_ctx_t *pctx = NULL;
+        OFUI_ASSERT_EQ_INT(ofui_ctx_create(NULL, &ppal, &pctx, &diag), OFUI_OK);
+        uintptr_t pwh = 0u;
+        OFUI_ASSERT_EQ_INT(ppal.window_create(&pst, &wd, &pwh, &diag), OFUI_OK);
+        ofui_form_t *pform = NULL;
+        int32_t pb = 1, pr = 1;
+        char ps[9] = "abc     ";
+        ofui_arg_list_t pa;
+        memset(&pa, 0, sizeof(pa));
+        pa.items[0] = (ofui_arg_t){OFUI_ARG_LOGICAL, 0u, {0u, 0u}, 4u, &pb, {OFUI_CB_NOARG, NULL, NULL, 0}};
+        pa.items[1] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &pr, {OFUI_CB_NOARG, NULL, NULL, 0}};
+        pa.items[2] = (ofui_arg_t){OFUI_ARG_CHAR, 0u, {0u, 0u}, 8u, ps, {OFUI_CB_NOARG, NULL, NULL, 0}};
+        pa.count = 3u;
+        const char *pfmt =
+            "%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb"
+            "%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb"
+            "%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb"
+            "%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb%ob%cb"
+            "%id[1]%bt[A,NOT_STD]%id[2]%`rb[C]%id[3]%rb[R]%id[4]%de%if%rs";
+        OFUI_ASSERT_EQ_INT(ofui_form_build(pctx, pwh, ofui_sv_from_cstr(pfmt), &pa, &pform, &diag),
+                           OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_form_sync_from_vars(pform), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_form_set_checked(pform, 2, false), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_form_set_checked(pform, 3, true), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_form_enable_ctrl(pform, 4, true), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_form_set_focus(pform, 4), OFUI_OK);
+        ofui_form_destroy(pform);
+        /* Invalid window_handle causes control_create_box & control_create failure branch */
+        ppal.control_set_style = cpal.control_set_style;
+        OFUI_ASSERT_EQ_INT(ofui_form_build(pctx, 999999u, ofui_sv_from_cstr("%ob%cb%rs"), NULL,
+                                           &pform, &diag),
+                           OFUI_OK);
+        ofui_form_destroy(pform);
+        ofui_ctx_destroy(pctx);
+    }
+    /* Test bg color with r==240,g!=240 and r==240,g==240,b!=240 */
+    {
+        ofui_form_t *bgform = NULL;
+        OFUI_ASSERT_EQ_INT(
+            ofui_form_build(ctx, cwh,
+                            ofui_sv_from_cstr("%bg[240,100,240]%st[A]%bg[240,240,100]%st[B]"),
+                            NULL, &bgform, &diag),
+            OFUI_OK);
+        ofui_form_destroy(bgform);
+    }
+
     ofui_form_destroy(form);
     ofui_ctx_destroy(ctx);
 #endif

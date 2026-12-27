@@ -7,6 +7,7 @@
 
 #include "ofui/arg.h"
 #include "ofui/chrome.h"
+#include "ofui/controls.h"
 #include "ofui/gl_print.h"
 #include "ofui/graphics.h"
 #include "ofui/plot.h"
@@ -220,11 +221,19 @@ void ofui_cw_set_all_max_lines(int32_t n) {
 }
 
 void ofui_cw_set_control_back_colour(int64_t hwnd, int32_t col) {
-    (void)hwnd; g_cw.ctrl_bg = col;
+    g_cw.ctrl_bg = col;
+    ofui_ctrl_t *c = ofui_form_find_ctrl(ofui_form_get_active(), (int32_t)hwnd);
+    if (c != NULL) {
+        c->style.bg = unpack_rgb(col);
+    }
 }
 
 void ofui_cw_set_control_text_colour(int64_t hwnd, int32_t col) {
-    (void)hwnd; g_cw.ctrl_fg = col;
+    g_cw.ctrl_fg = col;
+    ofui_ctrl_t *c = ofui_form_find_ctrl(ofui_form_get_active(), (int32_t)hwnd);
+    if (c != NULL) {
+        c->style.text_color = unpack_rgb(col);
+    }
 }
 
 void ofui_cw_set_control_visibility(int64_t hwnd, int32_t show) {
@@ -232,15 +241,30 @@ void ofui_cw_set_control_visibility(int64_t hwnd, int32_t show) {
 }
 
 void ofui_cw_set_float_limits(int64_t hwnd, double mn, double mx) {
-    (void)hwnd; g_cw.flt_min = mn; g_cw.flt_max = mx;
+    g_cw.flt_min = mn;
+    g_cw.flt_max = mx;
+    ofui_ctrl_t *c = ofui_form_find_ctrl(ofui_form_get_active(), (int32_t)hwnd);
+    if (c != NULL) {
+        c->has_real_limits = true;
+        c->real_min = mn;
+        c->real_max = mx;
+    }
 }
 
 void ofui_cw_set_integer_limits(int64_t hwnd, int32_t mn, int32_t mx) {
-    (void)hwnd; g_cw.int_min = mn; g_cw.int_max = mx;
+    g_cw.int_min = mn;
+    g_cw.int_max = mx;
+    ofui_ctrl_t *c = ofui_form_find_ctrl(ofui_form_get_active(), (int32_t)hwnd);
+    if (c != NULL) {
+        c->has_int_limits = true;
+        c->int_min = mn;
+        c->int_max = mx;
+    }
 }
 
 void ofui_cw_set_highlighted(int64_t hwnd) {
     g_cw.highlighted_hwnd = hwnd;
+    (void)ofui_form_set_focus(ofui_form_get_active(), (int32_t)hwnd);
 }
 
 void ofui_cw_set_increment(int64_t hwnd, double step) {

@@ -20,8 +20,8 @@
       "official_syntax": "winio@('%ap',\u00a0 ix ,\u00a0 iy )   integer\u00a0 ix , iy (input)   winio@('%`ap', rx ,\u00a0 ry )   double\u00a0precision\u00a0 rx , ry \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ap.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -40,8 +40,8 @@
       "official_syntax": "winio@('%bc[ colour ]')\u00a0   winio@('%bc',\u00a0 colour_value )   integer\u00a0 colour_value \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_bc.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -60,8 +60,8 @@
       "official_syntax": "winio@('%bf')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_bf.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -70,8 +70,8 @@
       "official_syntax": "winio@('%bg[ colour ]')   winio@('%bg',\u00a0 colour_value )   integer\u00a0 colour_value \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_bg.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -110,8 +110,8 @@
       "official_syntax": "winio@('% n bn[ button_options ]')   winio@('%~ n bn[ button_options ]',\u00a0 grey_ctrl )   integer\u00a0 grey_ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_bn.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -130,8 +130,8 @@
       "official_syntax": "winio@('% n bt[ button_text ]')   winio@('%~ n bt[ button_text ]',\u00a0 grey_ctrl )   integer\u00a0 grey_ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_bt.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -170,8 +170,8 @@
       "official_syntax": "winio@('%cb')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_cb.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -210,8 +210,8 @@
       "official_syntax": "winio@('%cn')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_cn.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -270,8 +270,8 @@
       "official_syntax": "winio@('%dd',\u00a0 step )   integer\u00a0 step \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_dd.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -280,8 +280,8 @@
       "official_syntax": "winio@('%de', hwnd )   integer\u00a0 hwnd \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_de.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -290,8 +290,8 @@
       "official_syntax": "winio@('%df',\u00a0 step )   double\u00a0precision\u00a0 step \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_df.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -350,8 +350,8 @@
       "official_syntax": "winio@('%dy', d )   double\u00a0precision\u00a0 d \u00a0\u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_dy.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -430,8 +430,8 @@
       "official_syntax": "winio@('%fb')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_fb.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -440,8 +440,8 @@
       "official_syntax": "winio@('%fd')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_fd.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -450,8 +450,8 @@
       "official_syntax": "winio@('%ff')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ff.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -470,8 +470,8 @@
       "official_syntax": "winio@('%fl',\u00a0 lower ,\u00a0 upper )   winio@('%`fl')   double\u00a0precision\u00a0 lower ,\u00a0 upper \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_fl.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -480,8 +480,8 @@
       "official_syntax": "winio@('%fn[ font_name ]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_fn.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -640,8 +640,8 @@
       "official_syntax": "winio@('% n . m ib[ options ]', bitmap_name , stat_ctrl , cb_func ,...)   CHARACTER(*) bitmap_name   integer stat_ctrl   external cb_func",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ib.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -650,8 +650,8 @@
       "official_syntax": "winio@('%ic[ icon_name ]')   winio@('%`ic',\u00a0 handle )   integer(7)\u00a0 handle \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ic.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -660,8 +660,8 @@
       "official_syntax": "winio@('%id', N)   integer N",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_id.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -670,8 +670,8 @@
       "official_syntax": "winio@('%if')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_if.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -680,8 +680,8 @@
       "official_syntax": "winio@('%il',\u00a0 lower ,\u00a0 upper )   winio@('%`il')   integer\u00a0 lower ,\u00a0 upper \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_il.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -690,8 +690,8 @@
       "official_syntax": "winio@('%it')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_it.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -840,8 +840,8 @@
       "official_syntax": "winio@('% m nl')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_nl.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -880,8 +880,8 @@
       "official_syntax": "winio@('%ob[ options ][ title ]')   winio@('% n . m ob[ options ][ title ]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ob.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -960,8 +960,8 @@
       "official_syntax": "winio@('%rb[ button_text ]',\u00a0 ctrl )   winio@('%~rb[ button_text ]',\u00a0 ctrl,\u00a0grey_ctrl )   integer\u00a0 ctrl \u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0(input/output)   integer\u00a0 grey_ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(inpu",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_rb.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -980,8 +980,8 @@
       "official_syntax": "winio@('% n rd[ option ]',\u00a0 value )   winio@('%~ n rd[ option ]',\u00a0 value,\u00a0grey_ctrl )   integer\u00a0 value \u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0(input/output)   integer\u00a0 grey_ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_rd.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1000,8 +1000,8 @@
       "official_syntax": "winio@('% n rf[ option ]',\u00a0 value )   winio@('%~ n rf[ option ]',\u00a0 value,\u00a0grey_ctrl )   double\u00a0precision\u00a0 value \u00a0\u00a0\u00a0\u00a0\u00a0(input/output)   integer\u00a0 grey_ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(i",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_rf.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1010,8 +1010,8 @@
       "official_syntax": "winio@('%rj')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_rj.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1030,8 +1030,8 @@
       "official_syntax": "winio@('%rp',\u00a0 ix ,\u00a0 iy )   integer\u00a0 ix , iy \u00a0\u00a0\u00a0\u00a0\u00a0(input)   winio@('%`rp', rx ,\u00a0 ry )   double\u00a0precision\u00a0 rx , ry \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_rp.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1040,8 +1040,8 @@
       "official_syntax": "winio@('% n rs[ options ]',\u00a0 string )   winio@('%~ n rs[ options ]',\u00a0 string,\u00a0grey_ctrl )   character(*)\u00a0 string \u00a0\u00a0\u00a0\u00a0\u00a0(input/output)   integer\u00a0 grey_ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_rs.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1070,8 +1070,8 @@
       "official_syntax": "winio@('%sd')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_sd.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1080,8 +1080,8 @@
       "official_syntax": "winio@('%sf')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_sf.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1100,8 +1100,8 @@
       "official_syntax": "winio@('% n si symbol ')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_si.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1150,8 +1150,8 @@
       "official_syntax": "winio@('% N . m st',\u00a0 string )   character\u00a0*(*)\u00a0 string \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_st.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1160,8 +1160,8 @@
       "official_syntax": "winio@('%su')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_su.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1200,8 +1200,8 @@
       "official_syntax": "winio@('% n ta')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ta.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1210,8 +1210,8 @@
       "official_syntax": "winio@('%tb',\u00a0 off ,\u00a0 on ,\u00a0 down ,\u00a0 stat_ctrl )   winio@('%~tb',\u00a0 off ,\u00a0 on ,\u00a0 down ,\u00a0 disab ,\u00a0 stat_ctrl,\u00a0grey_ctrl )   character(*)\u00a0 off ,\u00a0 on ,\u00a0 down ,\u00a0 disa",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_tb.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1220,8 +1220,8 @@
       "official_syntax": "winio@('%tc[ colour ]')   winio@('%tc',\u00a0 rgb_value )   integer\u00a0 rgb_value \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_tc.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1230,8 +1230,8 @@
       "official_syntax": "winio@('%th[options]',\u00a0 ctrl )   integer\u00a0 ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_th.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1270,8 +1270,8 @@
       "official_syntax": "winio@('%ts',\u00a0 size )   double\u00a0precision\u00a0 size \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ts.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1330,8 +1330,8 @@
       "official_syntax": "winio@('%ul')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ul.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1380,8 +1380,8 @@
       "official_syntax": "winio@('%wc',\u00a0 ch )   character\u00a0 ch \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_wc.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1390,8 +1390,8 @@
       "official_syntax": "winio@('%wd',\u00a0 v )   integer\u00a0 v \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_wd.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1400,8 +1400,8 @@
       "official_syntax": "winio@('%we',\u00a0 v )   double\u00a0precision\u00a0 v \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_we.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1410,8 +1410,8 @@
       "official_syntax": "winio@('%wf',\u00a0 v )   double\u00a0precision\u00a0 v \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_wf.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1420,8 +1420,8 @@
       "official_syntax": "winio@('%wg',\u00a0 v )   double\u00a0precision\u00a0 v \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_wg.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1450,8 +1450,8 @@
       "official_syntax": "winio@('%ws',\u00a0 s )   character(*)\u00a0 s \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ws.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "format_code",
@@ -1470,8 +1470,8 @@
       "official_syntax": "winio@('%wx',\u00a0 v )   integer\u00a0 v \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_wx.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "winop_option",
@@ -2030,8 +2030,8 @@
       "official_syntax": "CLEARWIN_INFO@('BUTTON_NUMBER')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "info_key",
@@ -2180,8 +2180,8 @@
       "official_syntax": "CLEARWIN_INFO@('GAINING_FOCUS')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "info_key",
@@ -2360,8 +2360,8 @@
       "official_syntax": "CLEARWIN_INFO@('LOSING_FOCUS')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "info_key",
@@ -2870,8 +2870,8 @@
       "official_syntax": "CLEARWIN_STRING@('EDITED_TEXT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or dialogs."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "string_key",
@@ -3040,8 +3040,8 @@
       "official_syntax": "winio@('%^bt[...]', 'EXIT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/exit.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Basic state handler in ofui_std_cb_invoke(), not yet dispatched from winio$ bracket callbacks or live Cocoa controls."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "standard_callback",
@@ -3050,8 +3050,8 @@
       "official_syntax": "winio@('%^bt[...]', 'DEC')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/dec.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Basic state handler in ofui_std_cb_invoke(), not yet dispatched from winio$ bracket callbacks or live Cocoa controls."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "standard_callback",
@@ -3140,8 +3140,8 @@
       "official_syntax": "winio@('%^bt[...]', 'INC')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/inc.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Basic state handler in ofui_std_cb_invoke(), not yet dispatched from winio$ bracket callbacks or live Cocoa controls."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "standard_callback",
@@ -3230,8 +3230,8 @@
       "official_syntax": "winio@('%^bt[...]', 'SET')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/set.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Basic state handler in ofui_std_cb_invoke(), not yet dispatched from winio$ bracket callbacks or live Cocoa controls."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "standard_callback",
@@ -3240,8 +3240,8 @@
       "official_syntax": "winio@('%^bt[...]', 'SETF')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/setf.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Basic state handler in ofui_std_cb_invoke(), not yet dispatched from winio$ bracket callbacks or live Cocoa controls."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "standard_callback",
@@ -3260,8 +3260,8 @@
       "official_syntax": "winio@('%^bt[...]', 'STOP')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/stop.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Basic state handler in ofui_std_cb_invoke(), not yet dispatched from winio$ bracket callbacks or live Cocoa controls."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "standard_callback",
@@ -3320,8 +3320,8 @@
       "official_syntax": "winio@('%^bt[...]', 'TOGGLE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/toggle.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Basic state handler in ofui_std_cb_invoke(), not yet dispatched from winio$ bracket callbacks or live Cocoa controls."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "standard_callback",
@@ -3330,8 +3330,8 @@
       "official_syntax": "winio@('%^bt[...]', '+')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Basic state handler in ofui_std_cb_invoke(), not yet dispatched from winio$ bracket callbacks or live Cocoa controls."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "routine",
@@ -5560,8 +5560,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_CONTROL_BACK_COLOUR@(HWND,COLOUR)   INTEGER(7)\u00a0HWND   INTEGER COLOUR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_control_colour_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "routine",
@@ -5570,8 +5570,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_CONTROL_TEXT_COLOUR@(HWND,COLOUR)   INTEGER(7) \u00a0HWND   INTEGER COLOUR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_control_text_colour_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "routine",
@@ -5670,8 +5670,8 @@
       "official_syntax": "SUBROUTINE SET_FLOAT_LIMITS@(HWND, MIN, MAX)   INTEGER(7) HWND   DOUBLE PRECISION MIN,MAX",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_float_limits_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "routine",
@@ -5690,8 +5690,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_HIGHLIGHTED@(HWND)   INTEGER(7) \u00a0HWND",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_highlighted_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "routine",
@@ -5710,8 +5710,8 @@
       "official_syntax": "SUBROUTINE SET_INTEGER_LIMITS@(HWND, MIN, MAX)   INTEGER(7) HWND   INTEGER MIN,MAX",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_integer_limits_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "routine",
@@ -6580,8 +6580,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'BUTTON_PRESS'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Emitted in core/unit paths, not yet driven by live Cocoa GUI events."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "callback_reason",
@@ -6590,8 +6590,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'CHECKBOX_CHANGE'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "callback_reason",
@@ -6740,8 +6740,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'GAINING_FOCUS'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "callback_reason",
@@ -6830,8 +6830,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'LOSING_FOCUS'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "callback_reason",
@@ -7110,8 +7110,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'STRING_CHANGE'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     },
     {
       "category": "callback_reason",
@@ -7210,8 +7210,8 @@
       "official_syntax": "winio@('%bb[options]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_bb.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R2 (live Cocoa controls, target/action/delegate, two-way Fortran sync, styling, NSBox)."
     }
   ]
 }

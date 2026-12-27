@@ -1,6 +1,7 @@
 #import <Cocoa/Cocoa.h>
 #import <OpenGL/OpenGL.h>
 #import <OpenGL/gl.h>
+#import <objc/runtime.h>
 
 #include <string.h>
 
@@ -561,6 +562,51 @@ static ofui_status_t cocoa_ctrl_create(void *backend_data,
     return OFUI_OK;
 }
 
+@interface OFUIControlProxy : NSObject <NSTextFieldDelegate>
+@property (nonatomic, assign) int32_t ctrlId;
+@property (nonatomic, assign) BOOL isToggle;
+@property (nonatomic, assign) ofui_ctrl_callbacks_t callbacks;
+- (void)onButtonAction:(id)sender;
+@end
+
+@implementation OFUIControlProxy
+- (void)onButtonAction:(id)sender {
+    NSButton *btn = (NSButton *)sender;
+    if (self.isToggle) {
+        if (self.callbacks.on_toggle != NULL) {
+            self.callbacks.on_toggle(self.callbacks.user_data, self.ctrlId,
+                                     [btn state] == NSControlStateValueOn);
+        }
+    } else if (self.callbacks.on_click != NULL) {
+        self.callbacks.on_click(self.callbacks.user_data, self.ctrlId);
+    }
+}
+
+- (void)controlTextDidBeginEditing:(NSNotification *)obj {
+    (void)obj;
+    if (self.callbacks.on_focus != NULL) {
+        self.callbacks.on_focus(self.callbacks.user_data, self.ctrlId, true);
+    }
+}
+
+- (void)controlTextDidChange:(NSNotification *)obj {
+    NSTextField *tf = (NSTextField *)[obj object];
+    if (self.callbacks.on_text_change != NULL) {
+        self.callbacks.on_text_change(self.callbacks.user_data, self.ctrlId,
+                                      [[tf stringValue] UTF8String]);
+    }
+}
+
+- (void)controlTextDidEndEditing:(NSNotification *)obj {
+    (void)obj;
+    if (self.callbacks.on_focus != NULL) {
+        self.callbacks.on_focus(self.callbacks.user_data, self.ctrlId, false);
+    }
+}
+@end
+
+static const char kOfuiProxyAssocKey = 0;
+
 static ofui_status_t cocoa_ctrl_set_text(void *backend_data,
                                          uintptr_t ctrl_handle,
                                          const char *text) {
@@ -569,11 +615,200 @@ static ofui_status_t cocoa_ctrl_set_text(void *backend_data,
     }
     @autoreleasepool {
         NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        NSString *nsText = [NSString stringWithUTF8String:text];
         if ([view isKindOfClass:[NSTextField class]]) {
-            [(NSTextField *)view setStringValue:[NSString stringWithUTF8String:text]];
+            [(NSTextField *)view setStringValue:nsText];
+        } else if ([view isKindOfClass:[NSButton class]]) {
+            [(NSButton *)view setTitle:nsText];
         }
     }
     return OFUI_OK;
+}
+
+static ofui_status_t cocoa_ctrl_set_checked(void *backend_data,
+                                            uintptr_t ctrl_handle,
+                                            bool checked) {
+    if (backend_data == NULL || ctrl_handle == 0u) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        if ([view isKindOfClass:[NSButton class]]) {
+            [(NSButton *)view setState:(checked ? NSControlStateValueOn : NSControlStateValueOff)];
+        }
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_ctrl_set_enabled(void *backend_data,
+                                            uintptr_t ctrl_handle,
+                                            bool enabled) {
+    if (backend_data == NULL || ctrl_handle == 0u) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        if ([view isKindOfClass:[NSControl class]]) {
+            [(NSControl *)view setEnabled:(enabled ? YES : NO)];
+        }
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_ctrl_set_focus(void *backend_data,
+                                          uintptr_t win_handle,
+                                          uintptr_t ctrl_handle) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL || ctrl_handle == 0u) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    int slot = find_cocoa_slot(st, win_handle);
+    if (slot < 0) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    @autoreleasepool {
+        NSWindow *win = (__bridge NSWindow *)st->windows[slot];
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        [win makeFirstResponder:view];
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_ctrl_set_style(void *backend_data,
+                                          uintptr_t ctrl_handle,
+                                          const ofui_ctrl_style_t *style) {
+    if (backend_data == NULL || ctrl_handle == 0u || style == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        CGFloat pt = (CGFloat)(style->font_size_pt * style->font_scale);
+        if (pt < 6.0) {
+            pt = 11.0;
+        }
+        NSFont *font = nil;
+        if (style->font_family[0] != '\0' && strcmp(style->font_family, "System") != 0) {
+            font = [NSFont fontWithName:[NSString stringWithUTF8String:style->font_family] size:pt];
+        }
+        if (font == nil) {
+            font = style->bold ? [NSFont boldSystemFontOfSize:pt] : [NSFont systemFontOfSize:pt];
+        } else if (style->bold) {
+            font = [[NSFontManager sharedFontManager] convertFont:font toHaveTrait:NSBoldFontMask];
+        }
+        if (style->italic) {
+            font = [[NSFontManager sharedFontManager] convertFont:font toHaveTrait:NSItalicFontMask];
+        }
+        if ([view isKindOfClass:[NSControl class]]) {
+            [(NSControl *)view setFont:font];
+        }
+        if ([view isKindOfClass:[NSTextField class]]) {
+            NSTextField *tf = (NSTextField *)view;
+            [tf setTextColor:[NSColor colorWithSRGBRed:(CGFloat)style->fg_r / 255.0
+                                                 green:(CGFloat)style->fg_g / 255.0
+                                                  blue:(CGFloat)style->fg_b / 255.0
+                                                 alpha:1.0]];
+            if (style->has_bg) {
+                [tf setDrawsBackground:YES];
+                [tf setBackgroundColor:[NSColor colorWithSRGBRed:(CGFloat)style->bg_r / 255.0
+                                                           green:(CGFloat)style->bg_g / 255.0
+                                                            blue:(CGFloat)style->bg_b / 255.0
+                                                           alpha:1.0]];
+            }
+        }
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_ctrl_set_callbacks(void *backend_data,
+                                              uintptr_t ctrl_handle,
+                                              int32_t ctrl_id,
+                                              const ofui_ctrl_callbacks_t *cbs) {
+    if (backend_data == NULL || ctrl_handle == 0u || cbs == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        OFUIControlProxy *proxy = [[OFUIControlProxy alloc] init];
+        proxy.ctrlId = ctrl_id;
+        proxy.callbacks = *cbs;
+        objc_setAssociatedObject(view, &kOfuiProxyAssocKey, proxy,
+                                 OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        if ([view isKindOfClass:[NSButton class]]) {
+            NSButton *btn = (NSButton *)view;
+            proxy.isToggle = (cbs->on_toggle != NULL);
+            [btn setTarget:proxy];
+            [btn setAction:@selector(onButtonAction:)];
+        } else if ([view isKindOfClass:[NSTextField class]]) {
+            [(NSTextField *)view setDelegate:proxy];
+        }
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_ctrl_create_box(void *backend_data,
+                                           uintptr_t win_handle,
+                                           int32_t x,
+                                           int32_t y,
+                                           int32_t w,
+                                           int32_t h,
+                                           const char *title,
+                                           int32_t box_style,
+                                           uintptr_t *out_handle) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL || out_handle == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    int slot = find_cocoa_slot(st, win_handle);
+    if (slot < 0) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    @autoreleasepool {
+        NSWindow *win = (__bridge NSWindow *)st->windows[slot];
+        NSRect frame = NSMakeRect((CGFloat)x, (CGFloat)y, (CGFloat)(w > 0 ? w : 40),
+                                  (CGFloat)(h > 0 ? h : 20));
+        NSBox *box = [[NSBox alloc] initWithFrame:frame];
+        if (title != NULL && title[0] != '\0') {
+            [box setTitle:[NSString stringWithUTF8String:title]];
+            [box setTitlePosition:NSAtTop];
+        } else {
+            [box setTitlePosition:NSNoTitle];
+        }
+        [box setBoxType:(box_style == OFUI_BOX_ETCHED ? NSBoxSeparator : NSBoxPrimary)];
+        [[win contentView] addSubview:box positioned:NSWindowBelow relativeTo:nil];
+        *out_handle = (uintptr_t)(__bridge_retained void *)box;
+    }
+    return OFUI_OK;
+}
+
+void ofui_cocoa_simulate_ctrl_event(uintptr_t ctrl_handle, int32_t ev_kind, const char *text) {
+    if (ctrl_handle == 0u) {
+        return;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        OFUIControlProxy *proxy = objc_getAssociatedObject(view, &kOfuiProxyAssocKey);
+        if (proxy == nil) {
+            return;
+        }
+        if (ev_kind == 0 && [view isKindOfClass:[NSButton class]]) {
+            NSButton *btn = (NSButton *)view;
+            if (proxy.isToggle) {
+                [btn setState:([btn state] == NSControlStateValueOn ? NSControlStateValueOff
+                                                                    : NSControlStateValueOn)];
+            }
+            [proxy onButtonAction:btn];
+        } else if (ev_kind == 1 && [view isKindOfClass:[NSTextField class]]) {
+            NSTextField *tf = (NSTextField *)view;
+            if (text != NULL) {
+                [tf setStringValue:[NSString stringWithUTF8String:text]];
+            }
+            NSNotification *n = [NSNotification notificationWithName:NSControlTextDidChangeNotification
+                                                              object:tf];
+            [proxy controlTextDidBeginEditing:n];
+            [proxy controlTextDidChange:n];
+            [proxy controlTextDidEndEditing:n];
+        }
+    }
 }
 
 static void cocoa_ctrl_destroy(void *backend_data, uintptr_t ctrl_handle) {
@@ -582,6 +817,7 @@ static void cocoa_ctrl_destroy(void *backend_data, uintptr_t ctrl_handle) {
     }
     @autoreleasepool {
         NSView *view = (__bridge_transfer NSView *)(void *)ctrl_handle;
+        objc_setAssociatedObject(view, &kOfuiProxyAssocKey, nil, OBJC_ASSOCIATION_ASSIGN);
         [view removeFromSuperview];
     }
 }
@@ -608,6 +844,12 @@ ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state) {
     pal.stop_modal = cocoa_stop_modal;
     pal.control_create = cocoa_ctrl_create;
     pal.control_set_text = cocoa_ctrl_set_text;
+    pal.control_set_checked = cocoa_ctrl_set_checked;
+    pal.control_set_enabled = cocoa_ctrl_set_enabled;
+    pal.control_set_focus = cocoa_ctrl_set_focus;
+    pal.control_set_style = cocoa_ctrl_set_style;
+    pal.control_set_callbacks = cocoa_ctrl_set_callbacks;
+    pal.control_create_box = cocoa_ctrl_create_box;
     pal.control_destroy = cocoa_ctrl_destroy;
     return pal;
 }

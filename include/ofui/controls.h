@@ -42,14 +42,26 @@ typedef struct ofui_ctrl {
     ofui_arg_t bound_arg;
     bool has_callback;
     ofui_arg_t callback;
+    char std_callback[48];
+    bool has_int_limits;
+    int64_t int_min;
+    int64_t int_max;
+    bool has_real_limits;
+    double real_min;
+    double real_max;
+    ofui_style_t style;
     uintptr_t native_handle;
 } ofui_ctrl_t;
+
+#define OFUI_FORM_MAX_BOXES 32u
 
 typedef struct ofui_form {
     ofui_ctx_t *ctx;
     uintptr_t window_handle;
     ofui_ctrl_t *controls;
     size_t control_count;
+    uintptr_t box_handles[OFUI_FORM_MAX_BOXES];
+    size_t box_count;
     int32_t focused_ctrl_id;
 } ofui_form_t;
 

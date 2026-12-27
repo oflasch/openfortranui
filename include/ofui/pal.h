@@ -82,9 +82,54 @@ typedef ofui_status_t (*ofui_pal_ctrl_create_fn)(void *backend_data,
                                                  const char *tooltip,
                                                  bool password,
                                                  uintptr_t *out_ctrl_handle);
+typedef struct ofui_ctrl_callbacks {
+    void (*on_click)(void *user_data, int32_t ctrl_id);
+    void (*on_toggle)(void *user_data, int32_t ctrl_id, bool checked);
+    void (*on_text_change)(void *user_data, int32_t ctrl_id, const char *text);
+    void (*on_focus)(void *user_data, int32_t ctrl_id, bool gained);
+    void *user_data;
+} ofui_ctrl_callbacks_t;
+
+typedef struct ofui_ctrl_style {
+    char font_family[64];
+    double font_size_pt;
+    double font_scale;
+    bool bold;
+    bool italic;
+    bool underline;
+    uint8_t fg_r, fg_g, fg_b;
+    uint8_t bg_r, bg_g, bg_b;
+    bool has_bg;
+} ofui_ctrl_style_t;
+
 typedef ofui_status_t (*ofui_pal_ctrl_set_text_fn)(void *backend_data,
                                                    uintptr_t ctrl_handle,
                                                    const char *text);
+typedef ofui_status_t (*ofui_pal_ctrl_set_checked_fn)(void *backend_data,
+                                                      uintptr_t ctrl_handle,
+                                                      bool checked);
+typedef ofui_status_t (*ofui_pal_ctrl_set_enabled_fn)(void *backend_data,
+                                                      uintptr_t ctrl_handle,
+                                                      bool enabled);
+typedef ofui_status_t (*ofui_pal_ctrl_set_focus_fn)(void *backend_data,
+                                                    uintptr_t win_handle,
+                                                    uintptr_t ctrl_handle);
+typedef ofui_status_t (*ofui_pal_ctrl_set_style_fn)(void *backend_data,
+                                                    uintptr_t ctrl_handle,
+                                                    const ofui_ctrl_style_t *style);
+typedef ofui_status_t (*ofui_pal_ctrl_set_callbacks_fn)(void *backend_data,
+                                                        uintptr_t ctrl_handle,
+                                                        int32_t ctrl_id,
+                                                        const ofui_ctrl_callbacks_t *cbs);
+typedef ofui_status_t (*ofui_pal_ctrl_create_box_fn)(void *backend_data,
+                                                     uintptr_t win_handle,
+                                                     int32_t x,
+                                                     int32_t y,
+                                                     int32_t w,
+                                                     int32_t h,
+                                                     const char *title,
+                                                     int32_t box_style,
+                                                     uintptr_t *out_handle);
 typedef void (*ofui_pal_ctrl_destroy_fn)(void *backend_data, uintptr_t ctrl_handle);
 
 struct ofui_pal {
@@ -107,6 +152,12 @@ struct ofui_pal {
     ofui_pal_stop_modal_fn stop_modal;
     ofui_pal_ctrl_create_fn control_create;
     ofui_pal_ctrl_set_text_fn control_set_text;
+    ofui_pal_ctrl_set_checked_fn control_set_checked;
+    ofui_pal_ctrl_set_enabled_fn control_set_enabled;
+    ofui_pal_ctrl_set_focus_fn control_set_focus;
+    ofui_pal_ctrl_set_style_fn control_set_style;
+    ofui_pal_ctrl_set_callbacks_fn control_set_callbacks;
+    ofui_pal_ctrl_create_box_fn control_create_box;
     ofui_pal_ctrl_destroy_fn control_destroy;
 };
 
