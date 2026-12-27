@@ -99,7 +99,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Tests verify context lifecycle, injectable OOM handling, string-view helpers, status diagnostics, PAL dispatch registration, and the coverage script itself.
 - **Exit Criteria**: Clean build on macOS ARM64 (`gfortran`), all C and Fortran smoke tests pass, coverage gate reports 100.0% line & function coverage and 100.0% core branch coverage.
 
-#### `[ ]` Phase 1 — ClearWin+ Format String Lexer & Parser
+#### `[x]` Phase 1 — ClearWin+ Format String Lexer & Parser
 - **Goal**: Implement a pure, functional C17 lexer and recursive-descent parser covering the complete documented ClearWin+ format string grammar.
 - **ClearWin+ Coverage**: Literal text, `%%` escapes, all `%xx` two-letter format codes, modifier flags (`^`, `` ` ``, `&`, `~`, etc.), numeric width/precision specs (e.g., `%10.3rf`), bracketed arguments `[...]`, nested bracket hierarchies (e.g., `%mn[&File[&Open,&Exit]]`), quoted strings with escaped quotes inside brackets, key=value option lists (`[frame,etched,colour=blue,width=2]`), and detailed source-span diagnostics for malformed inputs.
 - **Deliverables**: `include/ofui/ast.h`, `src/core/ofui_lexer.c`, `src/core/ofui_parser.c` (pure functions: `str_view -> token stream -> immutable AST`).
@@ -219,7 +219,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 
 | ClearWin+ Subsystem | Documented Features / Codes / Routines | Owning Phase(s) | macOS ARM64 | Windows x64 |
 | :--- | :--- | :--- | :---: | :---: |
-| **Format Grammar** | All `%xx` codes, modifiers, widths/precisions, nested `[...]`, options | Phase 1 | `[ ]` | `[ ]` |
+| **Format Grammar** | All `%xx` codes, modifiers, widths/precisions, nested `[...]`, options | Phase 1 | `[x]` | `[ ]` |
 | **Fortran API & Legacy `@`** | `winio$`, `winop$`, `window_update$`, suffixless aliases, `cw_cb()`, `ofui-preproc` | Phase 2 | `[ ]` | `[ ]` |
 | **Layout & Styling** | `%nl`, `%cn`, `%rj`, `%sp`, `%ob`/`%cb`, `%ff`, `%fn`, `%fs`/`%ts`, `%fb`/`%fi`/`%fu`, `%tc`/`%fg`/`%bg` | Phase 3 | `[ ]` | `[ ]` |
 | **Windows, Events & Info** | `%ca`, `%lw`, `%ww`/`%wh`/`%xy`, `%md`/`%ch`, `%cc`/`%ce`, `clearwin_info$`, `clearwin_string$` | Phase 4, 14 | `[ ]` | `[ ]` |
