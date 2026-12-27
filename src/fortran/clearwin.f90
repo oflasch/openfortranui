@@ -1,5 +1,5 @@
 module clearwin
-    use iso_c_binding, only: c_int32_t, c_int64_t, c_funptr, c_funloc, c_char
+    use iso_c_binding, only: c_int32_t, c_int64_t, c_double, c_funptr, c_funloc, c_char
     implicit none
     private
 
@@ -83,6 +83,13 @@ module clearwin
     public :: get_pixel$, get_pixel
     public :: export_bitmap$, export_bitmap
     public :: import_bitmap$, import_bitmap
+    public :: plot_xy$, plot_xy
+    public :: plot_bar$, plot_bar
+    public :: plot_hist$, plot_hist
+    public :: plot_pie$, plot_pie
+    public :: plot_polar$, plot_polar
+    public :: plot_contour$, plot_contour
+    public :: plot_surface$, plot_surface
 
     interface
         integer(c_int32_t) function c_ofui_cfi_winio(fmt, &
@@ -704,6 +711,90 @@ module clearwin
             import c_int32_t, c_char
             character(len=*, kind=c_char), intent(in) :: path
         end function import_bitmap
+
+        integer(c_int32_t) function plot_xy$(x, y, n) bind(c, name='ofui_cfi_plot_xy')
+            import c_int32_t, c_double
+            real(c_double), intent(in) :: x(*), y(*)
+            integer(c_int32_t), value :: n
+        end function plot_xy$
+
+        integer(c_int32_t) function plot_xy(x, y, n) bind(c, name='ofui_cfi_plot_xy')
+            import c_int32_t, c_double
+            real(c_double), intent(in) :: x(*), y(*)
+            integer(c_int32_t), value :: n
+        end function plot_xy
+
+        integer(c_int32_t) function plot_bar$(vals, n) bind(c, name='ofui_cfi_plot_bar')
+            import c_int32_t, c_double
+            real(c_double), intent(in) :: vals(*)
+            integer(c_int32_t), value :: n
+        end function plot_bar$
+
+        integer(c_int32_t) function plot_bar(vals, n) bind(c, name='ofui_cfi_plot_bar')
+            import c_int32_t, c_double
+            real(c_double), intent(in) :: vals(*)
+            integer(c_int32_t), value :: n
+        end function plot_bar
+
+        integer(c_int32_t) function plot_hist$(samples, n) bind(c, name='ofui_cfi_plot_hist')
+            import c_int32_t, c_double
+            real(c_double), intent(in) :: samples(*)
+            integer(c_int32_t), value :: n
+        end function plot_hist$
+
+        integer(c_int32_t) function plot_hist(samples, n) bind(c, name='ofui_cfi_plot_hist')
+            import c_int32_t, c_double
+            real(c_double), intent(in) :: samples(*)
+            integer(c_int32_t), value :: n
+        end function plot_hist
+
+        integer(c_int32_t) function plot_pie$(vals, n) bind(c, name='ofui_cfi_plot_pie')
+            import c_int32_t, c_double
+            real(c_double), intent(in) :: vals(*)
+            integer(c_int32_t), value :: n
+        end function plot_pie$
+
+        integer(c_int32_t) function plot_pie(vals, n) bind(c, name='ofui_cfi_plot_pie')
+            import c_int32_t, c_double
+            real(c_double), intent(in) :: vals(*)
+            integer(c_int32_t), value :: n
+        end function plot_pie
+
+        integer(c_int32_t) function plot_polar$(theta, rad, n) bind(c, name='ofui_cfi_plot_polar')
+            import c_int32_t, c_double
+            real(c_double), intent(in) :: theta(*), rad(*)
+            integer(c_int32_t), value :: n
+        end function plot_polar$
+
+        integer(c_int32_t) function plot_polar(theta, rad, n) bind(c, name='ofui_cfi_plot_polar')
+            import c_int32_t, c_double
+            real(c_double), intent(in) :: theta(*), rad(*)
+            integer(c_int32_t), value :: n
+        end function plot_polar
+
+        integer(c_int32_t) function plot_contour$(z, nx, ny, nlevels) bind(c, name='ofui_cfi_plot_contour')
+            import c_int32_t, c_double
+            real(c_double), intent(in) :: z(*)
+            integer(c_int32_t), value :: nx, ny, nlevels
+        end function plot_contour$
+
+        integer(c_int32_t) function plot_contour(z, nx, ny, nlevels) bind(c, name='ofui_cfi_plot_contour')
+            import c_int32_t, c_double
+            real(c_double), intent(in) :: z(*)
+            integer(c_int32_t), value :: nx, ny, nlevels
+        end function plot_contour
+
+        integer(c_int32_t) function plot_surface$(z, nx, ny) bind(c, name='ofui_cfi_plot_surface')
+            import c_int32_t, c_double
+            real(c_double), intent(in) :: z(*)
+            integer(c_int32_t), value :: nx, ny
+        end function plot_surface$
+
+        integer(c_int32_t) function plot_surface(z, nx, ny) bind(c, name='ofui_cfi_plot_surface')
+            import c_int32_t, c_double
+            real(c_double), intent(in) :: z(*)
+            integer(c_int32_t), value :: nx, ny
+        end function plot_surface
     end interface
 
 contains

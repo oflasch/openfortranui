@@ -169,7 +169,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Pixel-accurate headless golden tests for every drawing primitive, transform, clipping, and bitmap round-trip, plus Cocoa `CGContext` offscreen bitmap tests at 100% coverage.
 - **Exit Criteria**: Full 2D graphics and bitmap suite verified pixel-accurately on headless & macOS ARM64 at 100% coverage.
 
-#### `[ ]` Phase 11 — Integrated Scientific Plotting Engine (`%pl` / SIMPLEPLOT Parity)
+#### `[x]` Phase 11 — Integrated Scientific Plotting Engine (`%pl` / SIMPLEPLOT Parity)
 - **Goal**: Implement ClearWin+'s high-level scientific plotting engine (`%pl` and `winop$('%pl[...]')`) in pure functional C17 layered on Phase 10's 2D graphics engine.
 - **ClearWin+ Coverage**: `%pl` region & `winop$` option parser (titles, subtitles, axis labels, linear/log scales, auto-tick/ranging, gridlines, legends, frames, etched borders, colors, line widths/styles, marker symbols); plot types: 2D X-Y line & scatter, multi-series, vertical/horizontal/stacked/grouped bar charts, histograms, pie charts, error bars, polar plots, 2D contour plots (marching squares), 3D wireframe/surface/mesh & 3D scatter with interactive camera projection; interactive zoom/pan/cursor readout and bitmap export.
 - **Deliverables**: `include/ofui/plot.h`, `src/core/ofui_plot_options.c`, `src/core/ofui_plot_2d.c`, `src/core/ofui_plot_3d.c`, Fortran plotting convenience wrappers.
@@ -229,7 +229,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 | **Structured Containers** | Tabs/Property Sheets, Splitters, `%lv` List View, `%gd` Data Grid, `%tv` Tree View | Phase 8, 15 | `[x]` | `[ ]` |
 | **Dialogs & OS Services** | `message_box$`, `get_file_name$`, `get_filtered_file$`, `get_colour$`, `get_font$`, Clipboard, Timers, Sound, Drag-Drop, Settings, Help | Phase 9, 15 | `[x]` | `[ ]` |
 | **2D Graphics & Bitmaps** | `%gr`, `draw_*$`, `fill_*$`, `set_pen$`, `set_brush$`, `%bm`, `import/export/get_bitmap$` | Phase 10, 15 | `[x]` | `[ ]` |
-| **Scientific Plotting (`%pl`)** | SIMPLEPLOT parity: 2D X-Y, bar, histogram, pie, error bars, polar, contour, 3D surface/mesh | Phase 11 | `[ ]` | `[ ]` |
+| **Scientific Plotting (`%pl`)** | SIMPLEPLOT parity: 2D X-Y, bar, histogram, pie, error bars, polar, contour, 3D surface/mesh | Phase 11 | `[x]` | `[ ]` |
 | **OpenGL (`%og`) & Printing** | `%og` 3D context, `open_printer$`, `print_window$`, `print_graphics$`, Metafiles (`PDF`/`SVG`/`EMF`) | Phase 12, 15, 16 | `[ ]` | `[ ]` |
 | **Win32-Only APIs** | `%dw`/HWND, `send_message$`, EMF/WMF, Registry, `.chm` Help, DDE, ActiveX/COM (`%ax`/`%oc`) | Phase 13 (stubs), Phase 16 (native) | `[ ]` *(stub)* | `[ ]` *(native)* |
 

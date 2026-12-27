@@ -9,6 +9,7 @@
 #include "ofui/controls.h"
 #include "ofui/controls_ext.h"
 #include "ofui/graphics.h"
+#include "ofui/plot.h"
 #include "ofui/runtime.h"
 #include "ofui/services.h"
 
@@ -174,6 +175,9 @@ void ofui_cfi_winop(const CFI_cdesc_t *fmt, OFUI_CFI_64_PARAMS) {
         a49, a50, a51, a52, a53, a54, a55, a56, a57, a58, a59, a60, a61, a62, a63, a64
     };
     ofui_str_view_t fsv = cfi_char_view(fmt);
+    if (fsv.len >= 3u && fsv.data[0] == '%' && fsv.data[1] == 'p' && fsv.data[2] == 'l') {
+        (void)ofui_plot_parse_options(fsv, ofui_plot_default_opts_get(), NULL);
+    }
     ofui_arg_list_t list;
     collect_args(raw, &list);
     ofui_dispatch_winop(fsv, &list);
@@ -574,4 +578,53 @@ int32_t ofui_cfi_import_bitmap(const CFI_cdesc_t *path) {
     ofui_status_t st = ofui_canvas_draw_bitmap(ofui_canvas_default_get(), bmp, 0, 0);
     ofui_bitmap_destroy(bmp);
     return st == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_plot_xy(const double *xs, const double *ys, int32_t n) {
+    ofui_plot_opts_t *o = ofui_plot_default_opts_get();
+    ofui_plot_series_t s;
+    s.xs = xs;
+    s.ys = ys;
+    s.yerr = NULL;
+    s.count = (n > 0) ? (size_t)n : 0u;
+    s.color = o->color;
+    s.symbol = o->symbol;
+    s.line_width = o->line_width;
+    s.label = NULL;
+    return ofui_plot_xy(ofui_canvas_default_get(), o, &s, 1u) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_plot_bar(const double *vals, int32_t n) {
+    ofui_plot_opts_t *o = ofui_plot_default_opts_get();
+    return ofui_plot_bar(ofui_canvas_default_get(), o, vals, 1u, (n > 0) ? (size_t)n : 0u) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_plot_hist(const double *samples, int32_t n) {
+    ofui_plot_opts_t *o = ofui_plot_default_opts_get();
+    return ofui_plot_histogram(ofui_canvas_default_get(), o, samples, (n > 0) ? (size_t)n : 0u) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_plot_pie(const double *vals, int32_t n) {
+    ofui_plot_opts_t *o = ofui_plot_default_opts_get();
+    return ofui_plot_pie(ofui_canvas_default_get(), o, vals, (n > 0) ? (size_t)n : 0u) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_plot_polar(const double *theta, const double *rad, int32_t n) {
+    ofui_plot_opts_t *o = ofui_plot_default_opts_get();
+    return ofui_plot_polar(ofui_canvas_default_get(), o, theta, rad, (n > 0) ? (size_t)n : 0u) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_plot_contour(const double *z, int32_t nx, int32_t ny, int32_t nlevels) {
+    (void)nlevels;
+    ofui_plot_opts_t *o = ofui_plot_default_opts_get();
+    return ofui_plot_contour(ofui_canvas_default_get(), o, z,
+                             (nx > 0) ? (size_t)nx : 0u,
+                             (ny > 0) ? (size_t)ny : 0u, NULL, 0u) == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_plot_surface(const double *z, int32_t nx, int32_t ny) {
+    ofui_plot_opts_t *o = ofui_plot_default_opts_get();
+    return ofui_plot_surface3d(ofui_canvas_default_get(), o, z,
+                               (nx > 0) ? (size_t)nx : 0u,
+                               (ny > 0) ? (size_t)ny : 0u) == OFUI_OK ? 1 : 0;
 }
