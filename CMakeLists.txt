@@ -66,6 +66,7 @@ add_library(ofui_core STATIC
     src/core/ofui_graphics.c
     src/core/ofui_plot.c
     src/core/ofui_gl_print.c
+    src/core/ofui_win32_stubs.c
 )
 target_include_directories(ofui_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(ofui_core PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
@@ -256,6 +257,13 @@ if(OFUI_BUILD_TESTS)
     target_link_options(test_phase12_gl_print PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase12_gl_print COMMAND test_phase12_gl_print)
 
+    add_executable(test_phase13_stubs tests/unit/test_phase13_stubs.c)
+    target_include_directories(test_phase13_stubs PRIVATE tests/harness)
+    target_link_libraries(test_phase13_stubs PRIVATE ofui_core m)
+    target_compile_options(test_phase13_stubs PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase13_stubs PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase13_stubs COMMAND test_phase13_stubs)
+
     if(APPLE)
         add_executable(test_phase04_cocoa tests/backend/test_phase04_cocoa.c)
         target_include_directories(test_phase04_cocoa PRIVATE tests/harness)
@@ -330,6 +338,25 @@ if(OFUI_BUILD_TESTS)
     target_compile_options(test_phase12_gl_print_ftn PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase12_gl_print_ftn PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase12_gl_print_ftn COMMAND test_phase12_gl_print_ftn)
+
+    add_executable(test_phase13_compliance tests/compliance/test_phase13_compliance.f90)
+    target_link_libraries(test_phase13_compliance PRIVATE ofui_fortran ofui_ftn_test_harness)
+    target_compile_options(test_phase13_compliance PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase13_compliance PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase13_compliance COMMAND test_phase13_compliance)
+
+    set(OFUI_LEGACY_AT_OUT ${CMAKE_CURRENT_BINARY_DIR}/test_phase13_legacy_at.f90)
+    add_custom_command(
+        OUTPUT ${OFUI_LEGACY_AT_OUT}
+        COMMAND ofui-preproc -o ${OFUI_LEGACY_AT_OUT} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compliance/legacy_at_sample.f90.in
+        DEPENDS ofui-preproc ${CMAKE_CURRENT_SOURCE_DIR}/tests/compliance/legacy_at_sample.f90.in
+        COMMENT "Preprocessing legacy FTN95 @-suffixed ClearWin+ sample with ofui-preproc"
+    )
+    add_executable(test_phase13_legacy_at ${OFUI_LEGACY_AT_OUT})
+    target_link_libraries(test_phase13_legacy_at PRIVATE ofui_fortran ofui_ftn_test_harness)
+    target_compile_options(test_phase13_legacy_at PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase13_legacy_at PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase13_legacy_at COMMAND test_phase13_legacy_at)
 
     add_test(NAME test_phase02_preproc_cli
         COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/test_preproc_cli.py $<TARGET_FILE:ofui-preproc>

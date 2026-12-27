@@ -1,0 +1,29 @@
+! Legacy FTN95 ClearWin+ sample using @-suffixed calls, translated by ofui-preproc
+program test_phase13_legacy_at
+    use iso_c_binding, only: c_double
+    use clearwin
+    use ofui_ftn_test
+    implicit none
+
+    integer :: wid, rc, ok
+    real(c_double) :: x(3), y(3)
+
+    ! String literals with @ must NOT be mangled by ofui-preproc
+    rc = winio@('%ca[user@example.com]%lw')
+    call ftn_assert_eq_int(0, rc, 'legacy winio@ ok')
+
+    wid = open_window@('%ca[LegacyFTN95]%ww[320]%wh[200]')
+    call ftn_assert_true(wid > 0, 'legacy open_window@ ok')
+
+    call clear_graphics@(255, 255, 255)
+    call draw_line@(0, 0, 20, 20)
+
+    x = [1.0_c_double, 2.0_c_double, 3.0_c_double]
+    y = [2.0_c_double, 4.0_c_double, 6.0_c_double]
+    call winop@('%pl[title=LegacyPlot,frame]')
+    ok = plot_xy@(x, y, 3)
+    call ftn_assert_eq_int(1, ok, 'legacy plot_xy@ ok')
+
+    call close_window@(wid)
+    call ftn_test_summary()
+end program test_phase13_legacy_at

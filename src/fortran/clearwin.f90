@@ -102,6 +102,16 @@ module clearwin
     public :: close_metafile$, close_metafile
     public :: play_metafile$, play_metafile
     public :: export_metafile$, export_metafile
+    public :: send_message$, send_message
+    public :: post_message$, post_message
+    public :: create_activex$, create_activex
+    public :: dde_connect$, dde_connect
+    public :: dde_request$, dde_request
+    public :: dde_poke$, dde_poke
+    public :: dde_execute$, dde_execute
+    public :: dde_disconnect$, dde_disconnect
+    public :: reg_get_string$, reg_get_string
+    public :: reg_set_string$, reg_set_string
 
     interface
         integer(c_int32_t) function c_ofui_cfi_winio(fmt, &
@@ -913,6 +923,122 @@ module clearwin
             import c_int32_t, c_char
             character(len=*, kind=c_char), intent(in) :: path
         end function export_metafile
+
+        integer(c_int32_t) function send_message$(hwnd, msg, wp, lp) bind(c, name='ofui_cfi_send_message')
+            import c_int32_t
+            integer(c_int32_t), value :: hwnd, msg, wp, lp
+        end function send_message$
+
+        integer(c_int32_t) function send_message(hwnd, msg, wp, lp) bind(c, name='ofui_cfi_send_message')
+            import c_int32_t
+            integer(c_int32_t), value :: hwnd, msg, wp, lp
+        end function send_message
+
+        integer(c_int32_t) function post_message$(hwnd, msg, wp, lp) bind(c, name='ofui_cfi_post_message')
+            import c_int32_t
+            integer(c_int32_t), value :: hwnd, msg, wp, lp
+        end function post_message$
+
+        integer(c_int32_t) function post_message(hwnd, msg, wp, lp) bind(c, name='ofui_cfi_post_message')
+            import c_int32_t
+            integer(c_int32_t), value :: hwnd, msg, wp, lp
+        end function post_message
+
+        integer(c_int32_t) function create_activex$(prog_id, w, h) bind(c, name='ofui_cfi_create_activex')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: prog_id
+            integer(c_int32_t), value :: w, h
+        end function create_activex$
+
+        integer(c_int32_t) function create_activex(prog_id, w, h) bind(c, name='ofui_cfi_create_activex')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: prog_id
+            integer(c_int32_t), value :: w, h
+        end function create_activex
+
+        integer(c_int32_t) function dde_connect$(service, topic) bind(c, name='ofui_cfi_dde_connect')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: service, topic
+        end function dde_connect$
+
+        integer(c_int32_t) function dde_connect(service, topic) bind(c, name='ofui_cfi_dde_connect')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: service, topic
+        end function dde_connect
+
+        integer(c_int32_t) function dde_request$(conv, item, out_val) bind(c, name='ofui_cfi_dde_request')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: conv
+            character(len=*, kind=c_char), intent(in) :: item
+            character(len=*, kind=c_char), intent(out) :: out_val
+        end function dde_request$
+
+        integer(c_int32_t) function dde_request(conv, item, out_val) bind(c, name='ofui_cfi_dde_request')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: conv
+            character(len=*, kind=c_char), intent(in) :: item
+            character(len=*, kind=c_char), intent(out) :: out_val
+        end function dde_request
+
+        integer(c_int32_t) function dde_poke$(conv, item, val) bind(c, name='ofui_cfi_dde_poke')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: conv
+            character(len=*, kind=c_char), intent(in) :: item, val
+        end function dde_poke$
+
+        integer(c_int32_t) function dde_poke(conv, item, val) bind(c, name='ofui_cfi_dde_poke')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: conv
+            character(len=*, kind=c_char), intent(in) :: item, val
+        end function dde_poke
+
+        integer(c_int32_t) function dde_execute$(conv, cmd) bind(c, name='ofui_cfi_dde_execute')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: conv
+            character(len=*, kind=c_char), intent(in) :: cmd
+        end function dde_execute$
+
+        integer(c_int32_t) function dde_execute(conv, cmd) bind(c, name='ofui_cfi_dde_execute')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: conv
+            character(len=*, kind=c_char), intent(in) :: cmd
+        end function dde_execute
+
+        integer(c_int32_t) function dde_disconnect$(conv) bind(c, name='ofui_cfi_dde_disconnect')
+            import c_int32_t
+            integer(c_int32_t), value :: conv
+        end function dde_disconnect$
+
+        integer(c_int32_t) function dde_disconnect(conv) bind(c, name='ofui_cfi_dde_disconnect')
+            import c_int32_t
+            integer(c_int32_t), value :: conv
+        end function dde_disconnect
+
+        integer(c_int32_t) function reg_get_string$(key_path, val_name, out_val) &
+            bind(c, name='ofui_cfi_reg_get_string')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: key_path, val_name
+            character(len=*, kind=c_char), intent(out) :: out_val
+        end function reg_get_string$
+
+        integer(c_int32_t) function reg_get_string(key_path, val_name, out_val) &
+            bind(c, name='ofui_cfi_reg_get_string')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: key_path, val_name
+            character(len=*, kind=c_char), intent(out) :: out_val
+        end function reg_get_string
+
+        integer(c_int32_t) function reg_set_string$(key_path, val_name, val) &
+            bind(c, name='ofui_cfi_reg_set_string')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: key_path, val_name, val
+        end function reg_set_string$
+
+        integer(c_int32_t) function reg_set_string(key_path, val_name, val) &
+            bind(c, name='ofui_cfi_reg_set_string')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: key_path, val_name, val
+        end function reg_set_string
     end interface
 
 contains

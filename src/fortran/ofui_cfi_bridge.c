@@ -13,6 +13,7 @@
 #include "ofui/plot.h"
 #include "ofui/runtime.h"
 #include "ofui/services.h"
+#include "ofui/win32_compat.h"
 
 static int32_t g_last_arg_count = 0;
 static char g_last_format[512] = "";
@@ -697,4 +698,87 @@ int32_t ofui_cfi_export_metafile(const CFI_cdesc_t *path) {
         st = ofui_metafile_export_svg(ofui_metafile_default_get(), pbuf);
     }
     return st == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_send_message(int32_t hwnd, int32_t msg, int32_t wp, int32_t lp) {
+    int64_t res = 0;
+    return -(int32_t)ofui_win32_send_message((uintptr_t)hwnd, (uint32_t)msg, wp, lp, &res, NULL);
+}
+
+int32_t ofui_cfi_post_message(int32_t hwnd, int32_t msg, int32_t wp, int32_t lp) {
+    return -(int32_t)ofui_win32_post_message((uintptr_t)hwnd, (uint32_t)msg, wp, lp, NULL);
+}
+
+int32_t ofui_cfi_create_activex(const CFI_cdesc_t *prog_id, int32_t w, int32_t h) {
+    char pbuf[128];
+    ofui_sv_copy_to_buf(cfi_char_view(prog_id), pbuf, sizeof(pbuf));
+    uintptr_t handle = 0u;
+    return -(int32_t)ofui_win32_create_activex(pbuf, w, h, &handle, NULL);
+}
+
+int32_t ofui_cfi_dde_connect(const CFI_cdesc_t *service, const CFI_cdesc_t *topic) {
+    char sbuf[128];
+    char tbuf[128];
+    ofui_sv_copy_to_buf(cfi_char_view(service), sbuf, sizeof(sbuf));
+    ofui_sv_copy_to_buf(cfi_char_view(topic), tbuf, sizeof(tbuf));
+    int32_t conv = 0;
+    return -(int32_t)ofui_win32_dde_connect(sbuf, tbuf, &conv, NULL);
+}
+
+int32_t ofui_cfi_dde_request(int32_t conv, const CFI_cdesc_t *item, CFI_cdesc_t *out_val) {
+    char ibuf[128];
+    char rbuf[128];
+    ofui_sv_copy_to_buf(cfi_char_view(item), ibuf, sizeof(ibuf));
+    ofui_status_t st = ofui_win32_dde_request(conv, ibuf, rbuf, sizeof(rbuf), NULL);
+    ofui_arg_t arg;
+    if (decode_cfi_arg(out_val, &arg)) {
+        (void)ofui_arg_write_str(&arg, ofui_sv_from_cstr(rbuf));
+    }
+    return -(int32_t)st;
+}
+
+int32_t ofui_cfi_dde_poke(int32_t conv, const CFI_cdesc_t *item, const CFI_cdesc_t *val) {
+    char ibuf[128];
+    char vbuf[128];
+    ofui_sv_copy_to_buf(cfi_char_view(item), ibuf, sizeof(ibuf));
+    ofui_sv_copy_to_buf(cfi_char_view(val), vbuf, sizeof(vbuf));
+    return -(int32_t)ofui_win32_dde_poke(conv, ibuf, vbuf, NULL);
+}
+
+int32_t ofui_cfi_dde_execute(int32_t conv, const CFI_cdesc_t *cmd) {
+    char cbuf[128];
+    ofui_sv_copy_to_buf(cfi_char_view(cmd), cbuf, sizeof(cbuf));
+    return -(int32_t)ofui_win32_dde_execute(conv, cbuf, NULL);
+}
+
+int32_t ofui_cfi_dde_disconnect(int32_t conv) {
+    return -(int32_t)ofui_win32_dde_disconnect(conv, NULL);
+}
+
+int32_t ofui_cfi_reg_get_string(const CFI_cdesc_t *key_path,
+                                const CFI_cdesc_t *val_name,
+                                CFI_cdesc_t *out_val) {
+    char kbuf[128];
+    char vbuf[128];
+    char rbuf[128];
+    ofui_sv_copy_to_buf(cfi_char_view(key_path), kbuf, sizeof(kbuf));
+    ofui_sv_copy_to_buf(cfi_char_view(val_name), vbuf, sizeof(vbuf));
+    ofui_status_t st = ofui_win32_reg_get_string(kbuf, vbuf, rbuf, sizeof(rbuf), NULL);
+    ofui_arg_t arg;
+    if (decode_cfi_arg(out_val, &arg)) {
+        (void)ofui_arg_write_str(&arg, ofui_sv_from_cstr(rbuf));
+    }
+    return -(int32_t)st;
+}
+
+int32_t ofui_cfi_reg_set_string(const CFI_cdesc_t *key_path,
+                                const CFI_cdesc_t *val_name,
+                                const CFI_cdesc_t *val) {
+    char kbuf[128];
+    char nbuf[128];
+    char vbuf[128];
+    ofui_sv_copy_to_buf(cfi_char_view(key_path), kbuf, sizeof(kbuf));
+    ofui_sv_copy_to_buf(cfi_char_view(val_name), nbuf, sizeof(nbuf));
+    ofui_sv_copy_to_buf(cfi_char_view(val), vbuf, sizeof(vbuf));
+    return -(int32_t)ofui_win32_reg_set_string(kbuf, nbuf, vbuf, NULL);
 }

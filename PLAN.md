@@ -183,7 +183,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Headless OpenGL/print/metafile state tests, SVG/PDF output validation tests, and macOS offscreen CGL/CoreGraphics PDF tests reaching 100% coverage.
 - **Exit Criteria**: `%og`, printing, and vector metafile export complete on macOS ARM64 at 100% coverage.
 
-#### `[ ]` Phase 13 — Win32-Only Surface Stubs & macOS ARM64 100% Compliance Sign-Off
+#### `[x]` Phase 13 — Win32-Only Surface Stubs & macOS ARM64 100% Compliance Sign-Off
 - **Goal**: Expose deterministic macOS stubs for strictly Win32-only ClearWin+ APIs, run a comprehensive end-to-end ClearWin+ compliance suite, and certify Milestone 1 on macOS ARM64 (`gfortran`).
 - **ClearWin+ Coverage**: Clean `OFUI_ERR_NOT_SUPPORTED` stubs with diagnostics on macOS for `%dw` raw Win32 `HWND` subclassing, ActiveX/COM (`%ax`/`%oc`), DDE client/server routines, and raw `send_message$`/`post_message$` Win32 messaging; full compliance gallery covering all documented ClearWin+ idioms (`$` API, standard API, and `@`-preprocessed legacy samples).
 - **Deliverables**: `src/core/ofui_win32_stubs.c`, `tests/compliance/` full ClearWin+ test suite, Milestone 1 compliance report & CI workflow for macOS ARM64.
@@ -231,7 +231,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 | **2D Graphics & Bitmaps** | `%gr`, `draw_*$`, `fill_*$`, `set_pen$`, `set_brush$`, `%bm`, `import/export/get_bitmap$` | Phase 10, 15 | `[x]` | `[ ]` |
 | **Scientific Plotting (`%pl`)** | SIMPLEPLOT parity: 2D X-Y, bar, histogram, pie, error bars, polar, contour, 3D surface/mesh | Phase 11 | `[x]` | `[ ]` |
 | **OpenGL (`%og`) & Printing** | `%og` 3D context, `open_printer$`, `print_window$`, `print_graphics$`, Metafiles (`PDF`/`SVG`/`EMF`) | Phase 12, 15, 16 | `[x]` | `[ ]` |
-| **Win32-Only APIs** | `%dw`/HWND, `send_message$`, EMF/WMF, Registry, `.chm` Help, DDE, ActiveX/COM (`%ax`/`%oc`) | Phase 13 (stubs), Phase 16 (native) | `[ ]` *(stub)* | `[ ]` *(native)* |
+| **Win32-Only APIs** | `%dw`/HWND, `send_message$`, EMF/WMF, Registry, `.chm` Help, DDE, ActiveX/COM (`%ax`/`%oc`) | Phase 13 (stubs), Phase 16 (native) | `[x]` *(stub)* | `[ ]` *(native)* |
 
 ---
 
