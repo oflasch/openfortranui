@@ -58,6 +58,18 @@ module clearwin
     public :: grid_get_cell$, grid_get_cell
     public :: tree_add_node$, tree_add_node
     public :: tree_expand$, tree_expand
+    public :: message_box$, message_box
+    public :: get_file_name$, get_file_name
+    public :: get_filtered_file$, get_filtered_file
+    public :: get_colour$, get_colour
+    public :: copy_to_clipboard$, copy_to_clipboard
+    public :: paste_from_clipboard$, paste_from_clipboard
+    public :: set_timer$, set_timer
+    public :: kill_timer$, kill_timer
+    public :: play_sound$, play_sound
+    public :: write_profile_string$, write_profile_string
+    public :: get_profile_string$, get_profile_string
+    public :: win_help$, win_help
 
     interface
         integer(c_int32_t) function c_ofui_cfi_winio(fmt, &
@@ -419,6 +431,134 @@ module clearwin
             import c_int32_t
             integer(c_int32_t), value :: node_id, expanded
         end subroutine tree_expand
+
+        integer(c_int32_t) function message_box$(title, body, style) bind(c, name='ofui_cfi_message_box')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: title, body
+            integer(c_int32_t), value :: style
+        end function message_box$
+
+        integer(c_int32_t) function message_box(title, body, style) bind(c, name='ofui_cfi_message_box')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: title, body
+            integer(c_int32_t), value :: style
+        end function message_box
+
+        subroutine get_file_name$(title, out_path) bind(c, name='ofui_cfi_get_file_name')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: title
+            character(len=*, kind=c_char), intent(out) :: out_path
+        end subroutine get_file_name$
+
+        subroutine get_file_name(title, out_path) bind(c, name='ofui_cfi_get_file_name')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: title
+            character(len=*, kind=c_char), intent(out) :: out_path
+        end subroutine get_file_name
+
+        subroutine get_filtered_file$(title, filter, out_path) bind(c, name='ofui_cfi_get_filtered_file')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: title, filter
+            character(len=*, kind=c_char), intent(out) :: out_path
+        end subroutine get_filtered_file$
+
+        subroutine get_filtered_file(title, filter, out_path) bind(c, name='ofui_cfi_get_filtered_file')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: title, filter
+            character(len=*, kind=c_char), intent(out) :: out_path
+        end subroutine get_filtered_file
+
+        integer(c_int32_t) function get_colour$(initial_rgb) bind(c, name='ofui_cfi_get_colour')
+            import c_int32_t
+            integer(c_int32_t), value :: initial_rgb
+        end function get_colour$
+
+        integer(c_int32_t) function get_colour(initial_rgb) bind(c, name='ofui_cfi_get_colour')
+            import c_int32_t
+            integer(c_int32_t), value :: initial_rgb
+        end function get_colour
+
+        subroutine copy_to_clipboard$(text) bind(c, name='ofui_cfi_copy_clipboard')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: text
+        end subroutine copy_to_clipboard$
+
+        subroutine copy_to_clipboard(text) bind(c, name='ofui_cfi_copy_clipboard')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: text
+        end subroutine copy_to_clipboard
+
+        subroutine paste_from_clipboard$(out_text) bind(c, name='ofui_cfi_paste_clipboard')
+            import c_char
+            character(len=*, kind=c_char), intent(out) :: out_text
+        end subroutine paste_from_clipboard$
+
+        subroutine paste_from_clipboard(out_text) bind(c, name='ofui_cfi_paste_clipboard')
+            import c_char
+            character(len=*, kind=c_char), intent(out) :: out_text
+        end subroutine paste_from_clipboard
+
+        subroutine set_timer$(id, interval_ms) bind(c, name='ofui_cfi_set_timer')
+            import c_int32_t
+            integer(c_int32_t), value :: id, interval_ms
+        end subroutine set_timer$
+
+        subroutine set_timer(id, interval_ms) bind(c, name='ofui_cfi_set_timer')
+            import c_int32_t
+            integer(c_int32_t), value :: id, interval_ms
+        end subroutine set_timer
+
+        subroutine kill_timer$(id) bind(c, name='ofui_cfi_kill_timer')
+            import c_int32_t
+            integer(c_int32_t), value :: id
+        end subroutine kill_timer$
+
+        subroutine kill_timer(id) bind(c, name='ofui_cfi_kill_timer')
+            import c_int32_t
+            integer(c_int32_t), value :: id
+        end subroutine kill_timer
+
+        subroutine play_sound$(name) bind(c, name='ofui_cfi_play_sound')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: name
+        end subroutine play_sound$
+
+        subroutine play_sound(name) bind(c, name='ofui_cfi_play_sound')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: name
+        end subroutine play_sound
+
+        subroutine write_profile_string$(sec, key, val) bind(c, name='ofui_cfi_write_profile')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: sec, key, val
+        end subroutine write_profile_string$
+
+        subroutine write_profile_string(sec, key, val) bind(c, name='ofui_cfi_write_profile')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: sec, key, val
+        end subroutine write_profile_string
+
+        subroutine get_profile_string$(sec, key, def_val, out_val) bind(c, name='ofui_cfi_get_profile')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: sec, key, def_val
+            character(len=*, kind=c_char), intent(out) :: out_val
+        end subroutine get_profile_string$
+
+        subroutine get_profile_string(sec, key, def_val, out_val) bind(c, name='ofui_cfi_get_profile')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: sec, key, def_val
+            character(len=*, kind=c_char), intent(out) :: out_val
+        end subroutine get_profile_string
+
+        subroutine win_help$(doc, topic) bind(c, name='ofui_cfi_win_help')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: doc, topic
+        end subroutine win_help$
+
+        subroutine win_help(doc, topic) bind(c, name='ofui_cfi_win_help')
+            import c_char
+            character(len=*, kind=c_char), intent(in) :: doc, topic
+        end subroutine win_help
     end interface
 
 contains

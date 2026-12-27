@@ -321,8 +321,16 @@ static void test_dispatch_hooks(void) {
     }
     extern void ofui_cfi_get_control_text(int32_t ctrl_id, void *out_str);
     extern void ofui_cfi_grid_get_cell(int32_t row, int32_t col, void *out_str);
+    extern void ofui_cfi_get_file_name(const void *title, void *out_path);
+    extern void ofui_cfi_get_filtered_file(const void *title, const void *filter, void *out_path);
+    extern void ofui_cfi_paste_clipboard(void *out_text);
+    extern void ofui_cfi_get_profile(const void *s, const void *k, const void *d, void *out_val);
     ofui_cfi_get_control_text(1, NULL);
     ofui_cfi_grid_get_cell(1, 1, NULL);
+    ofui_cfi_get_file_name(NULL, NULL);
+    ofui_cfi_get_filtered_file(NULL, NULL, NULL);
+    ofui_cfi_paste_clipboard(NULL);
+    ofui_cfi_get_profile(NULL, NULL, NULL, NULL);
     ofui_cfi_set_runtime_hooks(NULL, NULL, NULL);
     OFUI_ASSERT_EQ_INT(ofui_cfi_clearwin_info(NULL), 0);
 }

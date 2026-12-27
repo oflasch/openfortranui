@@ -155,7 +155,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Fortran 2D array-to-grid round-trip editing, tree node insert/expand/select, list view sorting, tab switching on headless & Cocoa at 100% coverage.
 - **Exit Criteria**: All structured containers work seamlessly with Fortran arrays & callbacks at 100% coverage.
 
-#### `[ ]` Phase 9 — Standard Dialogs & OS Services (Clipboard, Timers, Sound, Drag-Drop, Settings, Help)
+#### `[x]` Phase 9 — Standard Dialogs & OS Services (Clipboard, Timers, Sound, Drag-Drop, Settings, Help)
 - **Goal**: Implement all ClearWin+ modal utility dialogs and operating-system service routines.
 - **ClearWin+ Coverage**: Message boxes (`message_box$`, `%mb`, icon/button styles, return codes), file open/save/filtered dialogs (`get_file_name$`, `get_filtered_file$`, multi-file, directory picker), color picker (`get_colour$`), font picker (`get_font$`), find/replace dialog; clipboard text & image read/write (`copy_to_clipboard$`, `paste_from_clipboard$`); timers (`set_timer$`, `kill_timer$`, idle callbacks); sound (`play_sound$`, `beep$`); file drag-and-drop callbacks; INI / app settings / registry abstraction (`get_profile_string$`, `write_profile_string$`, macOS plist/INI mapping); help launcher (`win_help$` -> URL/doc viewer on macOS).
 - **Deliverables**: `src/core/ofui_dialogs.c`, `src/core/ofui_services.c`, headless dialog response scripting & virtual timer/clipboard/settings, Cocoa adapters (`NSAlert`, `NSOpenPanel`, `NSSavePanel`, `NSColorPanel`, `NSFontPanel`, `NSPasteboard`, `NSTimer`, `NSSound`, `NSWorkspace`).
@@ -227,7 +227,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 | **Extended Controls** | `%eb`, `%re`, `%ls`, `%co`, `%sc`, `%sl`, `%ud`, `%pr`, `%dt` | Phase 6, 15 | `[x]` | `[ ]` |
 | **Menus, Toolbars & Status** | `%mn`, `%em`, `popup_menu$`, dynamic menu ops, accelerators, `%tb`, `%sb` | Phase 7, 15 | `[x]` | `[ ]` |
 | **Structured Containers** | Tabs/Property Sheets, Splitters, `%lv` List View, `%gd` Data Grid, `%tv` Tree View | Phase 8, 15 | `[x]` | `[ ]` |
-| **Dialogs & OS Services** | `message_box$`, `get_file_name$`, `get_filtered_file$`, `get_colour$`, `get_font$`, Clipboard, Timers, Sound, Drag-Drop, Settings, Help | Phase 9, 15 | `[ ]` | `[ ]` |
+| **Dialogs & OS Services** | `message_box$`, `get_file_name$`, `get_filtered_file$`, `get_colour$`, `get_font$`, Clipboard, Timers, Sound, Drag-Drop, Settings, Help | Phase 9, 15 | `[x]` | `[ ]` |
 | **2D Graphics & Bitmaps** | `%gr`, `draw_*$`, `fill_*$`, `set_pen$`, `set_brush$`, `%bm`, `import/export/get_bitmap$` | Phase 10, 15 | `[ ]` | `[ ]` |
 | **Scientific Plotting (`%pl`)** | SIMPLEPLOT parity: 2D X-Y, bar, histogram, pie, error bars, polar, contour, 3D surface/mesh | Phase 11 | `[ ]` | `[ ]` |
 | **OpenGL (`%og`) & Printing** | `%og` 3D context, `open_printer$`, `print_window$`, `print_graphics$`, Metafiles (`PDF`/`SVG`/`EMF`) | Phase 12, 15, 16 | `[ ]` | `[ ]` |

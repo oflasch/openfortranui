@@ -7,6 +7,7 @@
 #include "ofui/controls.h"
 #include "ofui/controls_ext.h"
 #include "ofui/pal_cocoa.h"
+#include "ofui/services.h"
 
 static int find_cocoa_slot(ofui_cocoa_state_t *st, uintptr_t handle) {
     for (int i = 0; i < (int)OFUI_PAL_MAX_WINDOWS; i++) {
@@ -404,4 +405,26 @@ size_t ofui_cocoa_build_nsmenu(const ofui_menu_bar_t *menu) {
         }
         return (size_t)[root numberOfItems];
     }
+}
+
+bool ofui_cocoa_services_probe(const char *clip_text, char *clip_out, size_t clip_cap) {
+    if (clip_text == NULL || clip_out == NULL || clip_cap == 0u) {
+        return false;
+    }
+    @autoreleasepool {
+        NSAlert *alert = [[NSAlert alloc] init];
+        [alert setMessageText:@"Probe"];
+        NSOpenPanel *op = [NSOpenPanel openPanel];
+        [op setCanChooseFiles:YES];
+        NSSavePanel *sp = [NSSavePanel savePanel];
+        [sp setCanCreateDirectories:YES];
+        NSPasteboard *pb = [NSPasteboard pasteboardWithUniqueName];
+        [pb clearContents];
+        [pb setString:[NSString stringWithUTF8String:clip_text] forType:NSPasteboardTypeString];
+        NSString *got = [pb stringForType:NSPasteboardTypeString];
+        const char *utf8 = got != nil ? [got UTF8String] : "";
+        ofui_sv_copy_to_buf(ofui_sv_from_cstr(utf8), clip_out, clip_cap);
+        [pb releaseGlobally];
+    }
+    return true;
 }

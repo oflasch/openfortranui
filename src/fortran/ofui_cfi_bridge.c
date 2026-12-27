@@ -9,6 +9,7 @@
 #include "ofui/controls.h"
 #include "ofui/controls_ext.h"
 #include "ofui/runtime.h"
+#include "ofui/services.h"
 
 static int32_t g_last_arg_count = 0;
 static char g_last_format[512] = "";
@@ -385,4 +386,115 @@ int32_t ofui_cfi_tree_add_node(int32_t parent_id, const CFI_cdesc_t *label) {
 
 void ofui_cfi_tree_expand(int32_t node_id, int32_t expanded) {
     (void)ofui_treeview_expand(ofui_cont_default_tree(), node_id, expanded != 0);
+}
+
+int32_t ofui_cfi_message_box(const CFI_cdesc_t *title, const CFI_cdesc_t *body, int32_t style) {
+    char tbuf[128], bbuf[256];
+    ofui_sv_copy_to_buf(cfi_char_view(title), tbuf, sizeof(tbuf));
+    ofui_sv_copy_to_buf(cfi_char_view(body), bbuf, sizeof(bbuf));
+    return ofui_svc_message_box(ofui_services_default_get(), tbuf, bbuf,
+                                (ofui_msgbox_style_t)style);
+}
+
+void ofui_cfi_get_file_name(const CFI_cdesc_t *title, CFI_cdesc_t *out_path) {
+    ofui_arg_t out_arg;
+    if (!decode_cfi_arg(out_path, &out_arg)) {
+        return;
+    }
+    char tbuf[128], pbuf[256];
+    ofui_sv_copy_to_buf(cfi_char_view(title), tbuf, sizeof(tbuf));
+    pbuf[0] = '\0';
+    (void)ofui_svc_get_file_name(ofui_services_default_get(), tbuf, "*", false, pbuf, sizeof(pbuf));
+    (void)ofui_arg_write_str(&out_arg, ofui_sv_from_cstr(pbuf));
+}
+
+void ofui_cfi_get_filtered_file(const CFI_cdesc_t *title,
+                                const CFI_cdesc_t *filter,
+                                CFI_cdesc_t *out_path) {
+    ofui_arg_t out_arg;
+    if (!decode_cfi_arg(out_path, &out_arg)) {
+        return;
+    }
+    char tbuf[128], fbuf[128], pbuf[256];
+    ofui_sv_copy_to_buf(cfi_char_view(title), tbuf, sizeof(tbuf));
+    ofui_sv_copy_to_buf(cfi_char_view(filter), fbuf, sizeof(fbuf));
+    pbuf[0] = '\0';
+    (void)ofui_svc_get_file_name(ofui_services_default_get(), tbuf, fbuf, false, pbuf,
+                                 sizeof(pbuf));
+    (void)ofui_arg_write_str(&out_arg, ofui_sv_from_cstr(pbuf));
+}
+
+int32_t ofui_cfi_get_colour(int32_t initial_rgb) {
+    ofui_color_t init_c = ofui_color_rgb((uint8_t)(initial_rgb & 0xFF),
+                                         (uint8_t)((initial_rgb >> 8) & 0xFF),
+                                         (uint8_t)((initial_rgb >> 16) & 0xFF));
+    ofui_color_t out_c = init_c;
+    (void)ofui_svc_get_colour(ofui_services_default_get(), init_c, &out_c);
+    return (int32_t)((uint32_t)out_c.r | ((uint32_t)out_c.g << 8) | ((uint32_t)out_c.b << 16));
+}
+
+void ofui_cfi_copy_clipboard(const CFI_cdesc_t *text) {
+    char buf[512];
+    ofui_sv_copy_to_buf(cfi_char_view(text), buf, sizeof(buf));
+    (void)ofui_svc_clipboard_set(ofui_services_default_get(), buf);
+}
+
+void ofui_cfi_paste_clipboard(CFI_cdesc_t *out_text) {
+    ofui_arg_t out_arg;
+    if (!decode_cfi_arg(out_text, &out_arg)) {
+        return;
+    }
+    char buf[512];
+    buf[0] = '\0';
+    (void)ofui_svc_clipboard_get(ofui_services_default_get(), buf, sizeof(buf));
+    (void)ofui_arg_write_str(&out_arg, ofui_sv_from_cstr(buf));
+}
+
+void ofui_cfi_set_timer(int32_t id, int32_t interval_ms) {
+    ofui_arg_t empty_cb;
+    memset(&empty_cb, 0, sizeof(empty_cb));
+    (void)ofui_svc_timer_set(ofui_services_default_get(), id,
+                             interval_ms > 0 ? (uint32_t)interval_ms : 1u, empty_cb);
+}
+
+void ofui_cfi_kill_timer(int32_t id) {
+    (void)ofui_svc_timer_kill(ofui_services_default_get(), id);
+}
+
+void ofui_cfi_play_sound(const CFI_cdesc_t *name) {
+    char buf[128];
+    ofui_sv_copy_to_buf(cfi_char_view(name), buf, sizeof(buf));
+    (void)ofui_svc_play_sound(ofui_services_default_get(), buf);
+}
+
+void ofui_cfi_write_profile(const CFI_cdesc_t *sec, const CFI_cdesc_t *key, const CFI_cdesc_t *val) {
+    char sbuf[64], kbuf[64], vbuf[256];
+    ofui_sv_copy_to_buf(cfi_char_view(sec), sbuf, sizeof(sbuf));
+    ofui_sv_copy_to_buf(cfi_char_view(key), kbuf, sizeof(kbuf));
+    ofui_sv_copy_to_buf(cfi_char_view(val), vbuf, sizeof(vbuf));
+    (void)ofui_svc_profile_write(ofui_services_default_get(), sbuf, kbuf, vbuf);
+}
+
+void ofui_cfi_get_profile(const CFI_cdesc_t *sec,
+                          const CFI_cdesc_t *key,
+                          const CFI_cdesc_t *def_val,
+                          CFI_cdesc_t *out_val) {
+    ofui_arg_t out_arg;
+    if (!decode_cfi_arg(out_val, &out_arg)) {
+        return;
+    }
+    char sbuf[64], kbuf[64], dbuf[256], obuf[256];
+    ofui_sv_copy_to_buf(cfi_char_view(sec), sbuf, sizeof(sbuf));
+    ofui_sv_copy_to_buf(cfi_char_view(key), kbuf, sizeof(kbuf));
+    ofui_sv_copy_to_buf(cfi_char_view(def_val), dbuf, sizeof(dbuf));
+    obuf[0] = '\0';
+    (void)ofui_svc_profile_read(ofui_services_default_get(), sbuf, kbuf, dbuf, obuf, sizeof(obuf));
+    (void)ofui_arg_write_str(&out_arg, ofui_sv_from_cstr(obuf));
+}
+
+void ofui_cfi_win_help(const CFI_cdesc_t *doc, const CFI_cdesc_t *topic) {
+    char dbuf[256], tbuf[128];
+    ofui_sv_copy_to_buf(cfi_char_view(doc), dbuf, sizeof(dbuf));
+    ofui_sv_copy_to_buf(cfi_char_view(topic), tbuf, sizeof(tbuf));
+    (void)ofui_svc_win_help(ofui_services_default_get(), dbuf, tbuf);
 }
