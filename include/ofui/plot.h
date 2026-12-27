@@ -10,14 +10,31 @@
 #include "ofui/str.h"
 #include "ofui/style.h"
 
+/* Official ClearWin+ native %pl symbol IDs (0..13) */
 typedef enum ofui_plot_symbol {
     OFUI_SYM_NONE = 0,
-    OFUI_SYM_CIRCLE = 1,
-    OFUI_SYM_SQUARE = 2,
-    OFUI_SYM_CROSS = 3,
-    OFUI_SYM_TRIANGLE = 4,
-    OFUI_SYM_DIAMOND = 5
+    OFUI_SYM_BOX = 1,
+    OFUI_SYM_TRIANGLE = 2,
+    OFUI_SYM_INV_TRIANGLE = 3,
+    OFUI_SYM_RHOMBUS = 4,
+    OFUI_SYM_STAR = 5,
+    OFUI_SYM_FILLED_BOX = 6,
+    OFUI_SYM_FILLED_TRIANGLE = 7,
+    OFUI_SYM_FILLED_INV_TRIANGLE = 8,
+    OFUI_SYM_FILLED_RHOMBUS = 9,
+    OFUI_SYM_CIRCLE = 10,
+    OFUI_SYM_DISC = 11,
+    OFUI_SYM_PLUS = 12,
+    OFUI_SYM_CROSS = 13
 } ofui_plot_symbol_t;
+
+typedef enum ofui_plot_link {
+    OFUI_LINK_NONE = 0,
+    OFUI_LINK_LINES = 1,
+    OFUI_LINK_CURVES = 2,
+    OFUI_LINK_COLUMNS = 3,
+    OFUI_LINK_BARS = 4
+} ofui_plot_link_t;
 
 typedef enum ofui_plot_bar_mode {
     OFUI_BAR_VERTICAL = 0,
@@ -25,19 +42,58 @@ typedef enum ofui_plot_bar_mode {
     OFUI_BAR_STACKED = 2
 } ofui_plot_bar_mode_t;
 
+typedef double (*ofui_plot_func_t)(double x);
+
 typedef struct ofui_plot_opts {
     char title[128];
     char subtitle[128];
-    char xlabel[64];
-    char ylabel[64];
+    char x_axis[64];
+    char y_axis[64];
+    bool native_mode;
     bool frame;
-    bool etched;
+    bool framed;
+    bool external_ticks;
     bool gridlines;
-    bool legend;
+    bool x_array;
+    bool independent;
+    bool stacked;
+    bool external_dc;
+    bool fixed_aspect;
+    bool full_mouse_input;
+    bool box_selection;
+    bool line_selection;
+    bool free_selection;
+    bool hscroll;
+    bool vscroll;
     bool logx;
     bool logy;
+    bool has_xmin;
+    bool has_xmax;
+    bool has_ymin;
+    bool has_ymax;
+    double x_min;
+    double x_max;
+    double y_min;
+    double y_max;
+    double dx;
+    double dy;
     ofui_color_t color;
+    int32_t n_graphs;
+    int32_t style;
     int32_t line_width;
+    int32_t pen_style;
+    int32_t symbol_size;
+    int32_t smoothing;
+    int32_t x_sigfigs;
+    int32_t y_sigfigs;
+    int32_t margin_l;
+    int32_t margin_t;
+    int32_t margin_r;
+    int32_t margin_b;
+    int32_t axes_pen;
+    int32_t frame_pen;
+    int32_t tick_len;
+    ofui_plot_link_t link;
     ofui_plot_symbol_t symbol;
     ofui_plot_bar_mode_t bar_mode;
     int32_t bins;
@@ -46,6 +102,7 @@ typedef struct ofui_plot_opts {
     double zoom;
     double pan_x;
     double pan_y;
+    ofui_plot_func_t func;
 } ofui_plot_opts_t;
 
 typedef struct ofui_plot_range {
@@ -67,6 +124,9 @@ typedef struct ofui_plot_series {
 } ofui_plot_series_t;
 
 ofui_plot_opts_t ofui_plot_opts_default(void);
+bool ofui_plot_option_is_official(ofui_str_view_t opt_name);
+size_t ofui_plot_option_count(void);
+const char *ofui_plot_option_at(size_t index);
 ofui_status_t ofui_plot_parse_options(ofui_str_view_t text,
                                       ofui_plot_opts_t *opts,
                                       ofui_diag_t *diag);
@@ -89,6 +149,14 @@ ofui_status_t ofui_plot_cursor_to_data(const ofui_canvas_t *canvas,
                                        int32_t py,
                                        double *out_x,
                                        double *out_y);
+ofui_status_t ofui_plot_data_to_point(const ofui_canvas_t *canvas,
+                                      const ofui_plot_range_t *range,
+                                      bool logx,
+                                      bool logy,
+                                      double x,
+                                      double y,
+                                      double *out_px,
+                                      double *out_py);
 
 ofui_status_t ofui_plot_xy(ofui_canvas_t *canvas,
                            const ofui_plot_opts_t *opts,
@@ -131,7 +199,12 @@ ofui_status_t ofui_plot_scatter3d(ofui_canvas_t *canvas,
                                   const double *zs,
                                   size_t count);
 
+int32_t ofui_plot_change_int(ofui_plot_opts_t *opts, ofui_str_view_t opt, int32_t val);
+int32_t ofui_plot_change_dbl(ofui_plot_opts_t *opts, ofui_str_view_t opt, double val);
+int32_t ofui_plot_change_chr(ofui_plot_opts_t *opts, ofui_str_view_t opt, ofui_str_view_t val);
+
 ofui_plot_opts_t *ofui_plot_default_opts_get(void);
 void ofui_plot_default_opts_reset(void);
+ofui_plot_range_t *ofui_plot_last_range_get(void);
 
 #endif /* OFUI_PLOT_H */

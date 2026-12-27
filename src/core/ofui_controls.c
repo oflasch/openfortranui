@@ -34,61 +34,67 @@ static bool parse_f64_strict(const char *s, double *out) {
     return true;
 }
 
-static bool classify_ctrl_code(const char *c,
+static bool classify_ctrl_code(const ofui_node_t *n,
                                ofui_ctrl_kind_t *out_kind,
                                bool *out_read_only,
                                bool *out_takes_arg,
                                bool *out_is_cb) {
+    const char *c = n->code;
     *out_read_only = false;
     *out_takes_arg = false;
     *out_is_cb = false;
-    if (strcmp(c, "st") == 0) {
+    if (strcmp(c, "st") == 0 || strcmp(c, "ws") == 0 || strcmp(c, "wc") == 0) {
         *out_kind = OFUI_CTRL_STATIC;
         *out_read_only = true;
+        *out_takes_arg = !n->has_bracket;
         return true;
     }
-    if (strcmp(c, "ic") == 0) {
+    if (strcmp(c, "wd") == 0 || strcmp(c, "wx") == 0) {
+        *out_kind = OFUI_CTRL_EDIT_INT;
+        *out_read_only = true;
+        *out_takes_arg = true;
+        return true;
+    }
+    if (strcmp(c, "we") == 0 || strcmp(c, "wf") == 0 || strcmp(c, "wg") == 0) {
+        *out_kind = OFUI_CTRL_EDIT_REAL;
+        *out_read_only = true;
+        *out_takes_arg = true;
+        return true;
+    }
+    if (strcmp(c, "ic") == 0 || strcmp(c, "si") == 0) {
         *out_kind = OFUI_CTRL_ICON;
         *out_read_only = true;
         return true;
     }
-    if (strcmp(c, "bt") == 0 || strcmp(c, "pb") == 0) {
+    if (strcmp(c, "bt") == 0 || strcmp(c, "bn") == 0) {
         *out_kind = OFUI_CTRL_BUTTON;
         *out_takes_arg = true;
         *out_is_cb = true;
         return true;
     }
-    if (strcmp(c, "bb") == 0) {
+    if (strcmp(c, "bb") == 0 || strcmp(c, "tb") == 0 || strcmp(c, "ib") == 0) {
         *out_kind = OFUI_CTRL_BITMAP_BUTTON;
         *out_takes_arg = true;
         *out_is_cb = true;
         return true;
     }
-    if (strcmp(c, "ck") == 0) {
-        *out_kind = OFUI_CTRL_CHECKBOX;
-        *out_takes_arg = true;
-        return true;
-    }
     if (strcmp(c, "rb") == 0) {
-        *out_kind = OFUI_CTRL_RADIO;
+        *out_kind = ((n->flags & OFUI_FLAG_BACKTICK) != 0u) ? OFUI_CTRL_CHECKBOX : OFUI_CTRL_RADIO;
         *out_takes_arg = true;
         return true;
     }
-    if (strcmp(c, "rs") == 0 || strcmp(c, "is") == 0) {
+    if (strcmp(c, "rs") == 0) {
         *out_kind = OFUI_CTRL_EDIT_STR;
-        *out_read_only = (strcmp(c, "is") == 0);
         *out_takes_arg = true;
         return true;
     }
-    if (strcmp(c, "rd") == 0 || strcmp(c, "ed") == 0) {
+    if (strcmp(c, "rd") == 0 || strcmp(c, "dd") == 0) {
         *out_kind = OFUI_CTRL_EDIT_INT;
         *out_takes_arg = true;
         return true;
     }
-    if (strcmp(c, "rf") == 0 || strcmp(c, "ef") == 0 || strcmp(c, "dd") == 0 ||
-        strcmp(c, "df") == 0 || strcmp(c, "ir") == 0) {
+    if (strcmp(c, "rf") == 0 || strcmp(c, "df") == 0) {
         *out_kind = OFUI_CTRL_EDIT_REAL;
-        *out_read_only = (strcmp(c, "ir") == 0);
         *out_takes_arg = true;
         return true;
     }
@@ -109,7 +115,7 @@ static void sync_single_ctrl_from_arg(ofui_ctrl_t *ctrl) {
         if (ofui_arg_read_real(&ctrl->bound_arg, &rv) == OFUI_OK) {
             snprintf(ctrl->text_value, sizeof(ctrl->text_value), "%g", rv);
         }
-    } else if (ctrl->kind == OFUI_CTRL_EDIT_STR) {
+    } else if (ctrl->kind == OFUI_CTRL_EDIT_STR || ctrl->kind == OFUI_CTRL_STATIC) {
         (void)ofui_arg_read_str(&ctrl->bound_arg, ctrl->text_value, sizeof(ctrl->text_value), true,
                                 NULL);
     } else if (ctrl->kind == OFUI_CTRL_CHECKBOX) {
@@ -192,13 +198,21 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             ofui_sv_copy_to_buf(n->text, ctrl.label, sizeof(ctrl.label));
             ofui_sv_copy_to_buf(n->text, ctrl.text_value, sizeof(ctrl.text_value));
             prev_was_radio = false;
-        } else if (strcmp(n->code, "id") == 0 && n->has_bracket) {
-            char ibuf[32];
-            ofui_sv_copy_to_buf(n->raw_bracket, ibuf, sizeof(ibuf));
-            pending_id = (int32_t)strtol(ibuf, NULL, 10);
-            has_pending_id = true;
+        } else if (strcmp(n->code, "id") == 0) {
+            if (n->has_bracket) {
+                char ibuf[32];
+                ofui_sv_copy_to_buf(n->raw_bracket, ibuf, sizeof(ibuf));
+                pending_id = (int32_t)strtol(ibuf, NULL, 10);
+                has_pending_id = true;
+            } else if (args != NULL && arg_cursor < args->count) {
+                int64_t iv = 0;
+                if (ofui_arg_read_int(&args->items[arg_cursor++], &iv) == OFUI_OK) {
+                    pending_id = (int32_t)iv;
+                    has_pending_id = true;
+                }
+            }
             continue;
-        } else if (strcmp(n->code, "tt") == 0) {
+        } else if (strcmp(n->code, "th") == 0) {
             ofui_sv_copy_to_buf(n->raw_bracket, pending_tt, sizeof(pending_tt));
             continue;
         } else if (strcmp(n->code, "if") == 0) {
@@ -206,7 +220,7 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             continue;
         } else {
             bool ro = false, takes_arg = false, is_cb = false;
-            if (!classify_ctrl_code(n->code, &ctrl.kind, &ro, &takes_arg, &is_cb)) {
+            if (!classify_ctrl_code(n, &ctrl.kind, &ro, &takes_arg, &is_cb)) {
                 prev_was_radio = false;
                 continue;
             }

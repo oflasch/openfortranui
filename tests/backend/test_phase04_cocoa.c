@@ -29,7 +29,7 @@ static void test_cocoa_backend_windows(void) {
     OFUI_ASSERT_EQ_INT(ofui_runtime_create(ctx, &rt, &diag), OFUI_OK);
 
     int32_t wid = 0;
-    const char *fmt = "%ca[Cocoa Window]%ww[320]%wh[200]%xy[40,50]%mi%ma%sy%sz%lw";
+    const char *fmt = "%ca[Cocoa Window]%sz[320,200]%sp[40,50]%mi%ww[resizable,maximise]%sy%lw";
     OFUI_ASSERT_EQ_INT(ofui_runtime_open_window(rt, ofui_sv_from_cstr(fmt), NULL, &wid, &diag),
                        OFUI_OK);
     OFUI_ASSERT(ofui_runtime_get_window_handle(rt, wid) != 0);

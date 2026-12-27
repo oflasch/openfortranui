@@ -181,14 +181,14 @@ static void test_toolbar_statusbar_and_oom(void) {
     args.count = 1u;
 
     ofui_toolbar_t *tb = NULL;
-    OFUI_ASSERT_EQ_INT(ofui_toolbar_build(NULL, ofui_sv_from_cstr("%tb[A]"), NULL, &tb, &diag),
+    OFUI_ASSERT_EQ_INT(ofui_toolbar_build(NULL, ofui_sv_from_cstr("%mb[A]"), NULL, &tb, &diag),
                        OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(ofui_toolbar_build(ctx, ofui_sv_from_cstr("%tb[A]"), NULL, NULL, &diag),
+    OFUI_ASSERT_EQ_INT(ofui_toolbar_build(ctx, ofui_sv_from_cstr("%mb[A]"), NULL, NULL, &diag),
                        OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_toolbar_build(ctx, ofui_sv_from_cstr("%"), NULL, &tb, &diag),
                        OFUI_ERR_PARSE);
     OFUI_ASSERT_EQ_INT(
-        ofui_toolbar_build(ctx, ofui_sv_from_cstr("x%nl%^tb[New,-,Save]"), &args, &tb, &diag),
+        ofui_toolbar_build(ctx, ofui_sv_from_cstr("x%nl%^mb[New,-,Save]"), &args, &tb, &diag),
         OFUI_OK);
     OFUI_ASSERT_EQ_SIZE(tb->count, 3u);
     int32_t ret = 0;
@@ -206,14 +206,14 @@ static void test_toolbar_statusbar_and_oom(void) {
     ofui_toolbar_destroy(tb);
     ofui_toolbar_destroy(NULL);
 
-    /* Non-toggle toolbar & overflow (>32) */
-    OFUI_ASSERT_EQ_INT(ofui_toolbar_build(ctx, ofui_sv_from_cstr("%tb[One]"), NULL, &tb, &diag),
+    /* Non-toggle textual toolbar (%tt) & overflow (>32) */
+    OFUI_ASSERT_EQ_INT(ofui_toolbar_build(ctx, ofui_sv_from_cstr("%tt[One]"), NULL, &tb, &diag),
                        OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_toolbar_click(tb, 1, NULL), OFUI_OK);
     ofui_toolbar_destroy(tb);
 
     char big_tb[512];
-    strcpy(big_tb, "%tb[");
+    strcpy(big_tb, "%mb[");
     for (int i = 0; i < 33; i++) {
         strcat(big_tb, i == 0 ? "b" : ",b");
     }
@@ -270,7 +270,7 @@ static void test_toolbar_statusbar_and_oom(void) {
         if (ofui_ctx_create(&a, NULL, &ctx, &diag) != OFUI_OK) {
             continue;
         }
-        ofui_status_t st = ofui_toolbar_build(ctx, ofui_sv_from_cstr("%tb[A]"), NULL, &tb, &diag);
+        ofui_status_t st = ofui_toolbar_build(ctx, ofui_sv_from_cstr("%mb[A]"), NULL, &tb, &diag);
         if (st == OFUI_OK) {
             ofui_toolbar_destroy(tb);
             ofui_ctx_destroy(ctx);

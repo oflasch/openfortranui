@@ -4,41 +4,44 @@ program test_phase04_windows
     use ofui_ftn_test
     implicit none
 
-    integer :: wid, wid2, open_n
-    integer(c_int64_t) :: hwnd
+    integer(c_int64_t) :: hwnd, hwnd2, prev_def
+    integer(c_int32_t) :: x, y, w, h, nlen
     character(len=64) :: title_out
 
-    wid = open_window$('%ca[Fortran Window]%ww[300]%wh[180]%lw')
-    call ftn_assert_true(wid > 0, 'open_window$ created valid window id')
+    hwnd = create_window$('Fortran Window', 10, 20, 300, 180)
+    call ftn_assert_true(hwnd > 0_c_int64_t, 'create_window$ created valid window handle')
+    call ftn_assert_true(get_default_window$() == hwnd, 'get_default_window$ matches')
 
-    hwnd = get_window_handle$(wid)
-    call ftn_assert_true(hwnd /= 0_c_int64_t, 'get_window_handle$ returned non-zero handle')
-    call ftn_assert_true(get_window_handle(wid) == hwnd, 'get_window_handle alias matches')
+    call move_window$(hwnd, 40, 50)
+    call resize_window$(hwnd, 400, 260)
+    call get_window_location$(hwnd, x, y, w, h)
+    call ftn_assert_eq_int(x, 40, 'move_window$ x')
+    call ftn_assert_eq_int(y, 50, 'move_window$ y')
+    call ftn_assert_eq_int(w, 400, 'resize_window$ w')
+    call ftn_assert_eq_int(h, 260, 'resize_window$ h')
 
-    call set_window_text$(wid, 'Title From Fortran')
-    call clearwin_string$('WINDOW_TEXT', title_out)
-    call ftn_assert_eq_str(title_out, 'Title From Fortran', 'set_window_text$ updated title')
+    nlen = get_clearwin_text$(hwnd, title_out, 1)
+    call ftn_assert_true(nlen > 0, 'get_clearwin_text$ returned title')
+    call ftn_assert_eq_str(title_out, 'Fortran Window', 'get_clearwin_text$ matches')
 
-    call set_window_text(wid, 'Title Via Alias')
-    call clearwin_string('WINDOW_TEXT', title_out)
-    call ftn_assert_eq_str(title_out, 'Title Via Alias', 'set_window_text alias updated title')
+    call set_control_visibility$(hwnd, 0)
+    call set_control_visibility(hwnd, 1)
+    call update_window$(hwnd)
+    call update_window(hwnd)
+    call clear_window$(hwnd)
+    call clear_window(hwnd)
 
-    call show_window$(wid, 0)
-    call show_window(wid, 1)
-    call enable_window$(wid, 0)
-    call enable_window(wid, 1)
-    call window_update$(wid)
+    call ftn_assert_eq_int(int(clearwin_info$('OPEN_WINDOWS')), 1, 'OPEN_WINDOWS is 1')
 
-    open_n = clearwin_info$('OPEN_WINDOWS')
-    call ftn_assert_eq_int(open_n, 1, 'OPEN_WINDOWS is 1')
+    hwnd2 = create_window('Second', 0, 0, 200, 120)
+    call ftn_assert_true(hwnd2 > 0_c_int64_t, 'create_window alias created second window')
+    prev_def = set_default_window$(hwnd)
+    call ftn_assert_true(prev_def == hwnd2, 'set_default_window$ returned previous')
+    call ftn_assert_eq_int(int(clearwin_info('OPEN_WINDOWS')), 2, 'OPEN_WINDOWS is 2')
 
-    wid2 = open_window('%ca[Second]%lw')
-    call ftn_assert_true(wid2 > 0, 'open_window alias created second window')
-    call ftn_assert_eq_int(clearwin_info('OPEN_WINDOWS'), 2, 'OPEN_WINDOWS is 2')
-
-    call close_window$(wid2)
-    call close_window(wid)
-    call ftn_assert_eq_int(clearwin_info$('OPEN_WINDOWS'), 0, 'OPEN_WINDOWS is 0 after close')
+    call destroy_window$(hwnd2)
+    call destroy_window(hwnd)
+    call ftn_assert_eq_int(int(clearwin_info$('OPEN_WINDOWS')), 0, 'OPEN_WINDOWS is 0 after destroy')
 
     call ftn_test_summary()
 end program test_phase04_windows

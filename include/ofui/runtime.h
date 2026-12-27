@@ -42,7 +42,7 @@ ofui_status_t ofui_runtime_window_update(ofui_runtime_t *rt, int32_t win_id);
 int64_t ofui_runtime_get_window_handle(const ofui_runtime_t *rt, int32_t win_id);
 
 void ofui_runtime_set_event_state(ofui_runtime_t *rt, const ofui_event_state_t *ev);
-int32_t ofui_runtime_info_query(const ofui_runtime_t *rt, ofui_str_view_t key);
+int64_t ofui_runtime_info_query(const ofui_runtime_t *rt, ofui_str_view_t key);
 void ofui_runtime_string_query(const ofui_runtime_t *rt,
                                ofui_str_view_t key,
                                char *out_buf,

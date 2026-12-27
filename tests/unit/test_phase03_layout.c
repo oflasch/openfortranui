@@ -80,30 +80,31 @@ static void test_colors_and_styles(void) {
 
     ofui_ast_t ast;
     const char *fmt =
-        "%fn[Helvetica]%fs[14]%ts[1.5]%fb%fi%fu%tc[blue]%fg[#00FF00]%bg[btnface]%cn%rj%nl";
+        "%fn[Helvetica]%fb[Arial]%sf%fd%ts[1.5]%bf%it%ul%sd%su%tc[blue]%bg[btnface]%bc[window]%cn%rj%nl";
     OFUI_ASSERT_EQ_INT(ofui_parse_format(NULL, ofui_sv_from_cstr(fmt), &ast, &diag), OFUI_OK);
     for (size_t i = 0u; i < ast.node_count; i++) {
         OFUI_ASSERT_EQ_INT(ofui_style_apply_directive(&st, &ast.nodes[i], &out, &diag), OFUI_OK);
         st = out;
     }
-    OFUI_ASSERT_EQ_STR(st.font.family, "Helvetica");
-    OFUI_ASSERT_NEAR(st.font.size_pt, 14.0, 1e-6);
-    OFUI_ASSERT_NEAR(st.font.scale, 1.5, 1e-6);
+    OFUI_ASSERT_EQ_STR(st.font.family, "System");
+    OFUI_ASSERT_NEAR(st.font.scale, 0.75, 1e-6);
     OFUI_ASSERT(st.font.bold && st.font.italic && st.font.underline);
     OFUI_ASSERT_EQ_INT(st.text_color.b, 255);
-    OFUI_ASSERT_EQ_INT(st.fg.g, 255);
+    OFUI_ASSERT_EQ_INT(st.fg.b, 255);
     OFUI_ASSERT_EQ_INT(st.align, OFUI_ALIGN_RIGHT);
     ofui_ast_free(NULL, &ast);
 
-    /* Toggling off bold/italic/underline via ~ flag and error cases */
-    const char *fmt2 = "%~fb%~fi%~fu%fs[]%fs[12px]%fs[bad]%ts[0]%tc[badcol]%fg[badcol]%bg[badcol]";
+    /* Toggling off bold/italic/underline/sub/super via ~ flag and error cases */
+    const char *fmt2 =
+        "%~bf%~it%~ul%~sd%~su%ts[]%ts[12px]%ts[bad]%ts[0]%tc[badcol]%bg[badcol]%bc[badcol]";
     OFUI_ASSERT_EQ_INT(ofui_parse_format(NULL, ofui_sv_from_cstr(fmt2), &ast, &diag), OFUI_OK);
-    for (size_t i = 0u; i < 3u; i++) {
+    for (size_t i = 0u; i < 5u; i++) {
         OFUI_ASSERT_EQ_INT(ofui_style_apply_directive(&st, &ast.nodes[i], &out, &diag), OFUI_OK);
         st = out;
     }
     OFUI_ASSERT(!st.font.bold && !st.font.italic && !st.font.underline);
-    for (size_t i = 3u; i < ast.node_count; i++) {
+    OFUI_ASSERT_NEAR(st.font.scale, 1.0, 1e-6);
+    for (size_t i = 5u; i < ast.node_count; i++) {
         OFUI_ASSERT_EQ_INT(ofui_style_apply_directive(&st, &ast.nodes[i], &out, &diag),
                            OFUI_ERR_LAYOUT);
     }
@@ -121,9 +122,9 @@ static void test_layout_flow_boxes_pages_and_reflow(void) {
     ofui_layout_reflow(NULL, 100, 100);
 
     const char *fmt =
-        "%ca[Demo]%ww[400]%wh[300]%xy[50,60]"
+        "%ca[Demo]%sz[400,300]%sp[50,60]"
         "%cnHeader Text%nl"
-        "%ob[Group,frame]Name:%12rs%sp[20]%ta%bt[OK]%cb%nl"
+        "%ob[Group,frame]Name:%12rs%rp[20]%dy[5]%ap[80,100]%ta%bt[OK]%cb%nl"
         "%ob[etched]%ob[rounded]%ob[thin_margin]%ob[plain]%gr%pl%og%eb%ls%lv%tv%gd%cb%cb%cb%cb%nl"
         "%rjFooter%ff"
         "Page 2%nl%10rf%rf%ob%cb";
@@ -168,14 +169,18 @@ static void test_layout_errors_and_oom(void) {
         "%cb",              /* unmatched close box */
         "%ob[unclosed]Hi",  /* unclosed open box */
         "%tc[invalid]Hi",   /* invalid style inside layout */
-        "%ww[]",            /* empty ww */
-        "%ww[12abc]",       /* trailing junk ww */
-        "%ww[bad]",         /* invalid ww */
-        "%wh[bad]",         /* invalid wh */
-        "%xy[10]",          /* xy missing y */
-        "%xy[bad,10]",      /* xy invalid x */
-        "%xy[10,bad]",      /* xy invalid y */
-        "%sp[bad]"          /* invalid spacing */
+        "%sz[]",            /* empty sz */
+        "%sz[10]",          /* sz missing h */
+        "%sz[12abc,10]",    /* trailing junk sz w */
+        "%sz[bad,10]",      /* invalid sz w */
+        "%sz[10,bad]",      /* invalid sz h */
+        "%sp[10]",          /* sp missing y */
+        "%sp[bad,10]",      /* sp invalid x */
+        "%sp[10,bad]",      /* sp invalid y */
+        "%ap[10,bad]",      /* ap invalid y */
+        "%rp[]",            /* empty rp */
+        "%rp[bad]",         /* invalid rp */
+        "%dy[bad]"          /* invalid dy */
     };
 
     for (size_t i = 0u; i < sizeof(bad_layouts) / sizeof(bad_layouts[0]); i++) {

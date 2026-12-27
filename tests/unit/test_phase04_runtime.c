@@ -64,15 +64,15 @@ static void test_runtime_lifecycle_and_callbacks(void) {
     args.count = 2u;
 
     int32_t wid = 0;
-    const char *fmt = "%ca[Main]%ww[320]%wh[200]%xy[10,20]%mi%ma%sy%sz%lw%cc%ce";
+    const char *fmt = "%ca[Main]%sz[320,200]%sp[10,20]%mi%ww[resizable,maximise]%sy[no_border]%lw%sc%cc%`cc";
     OFUI_ASSERT_EQ_INT(ofui_runtime_open_window(rt, ofui_sv_from_cstr(fmt), &args, &wid, &diag),
                        OFUI_OK);
     OFUI_ASSERT_EQ_INT(wid, 1);
     OFUI_ASSERT(ofui_runtime_get_window_handle(rt, wid) > 0);
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("OPEN_WINDOWS")), 1);
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("WINDOW_ID")), 1);
-    OFUI_ASSERT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("WINDOW_WIDTH")) >= 320);
-    OFUI_ASSERT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("WINDOW_HEIGHT")) >= 200);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("OPEN_WINDOWS")), 1);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("WINDOW_ID")), 1);
+    OFUI_ASSERT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("GRAPHICS_WIDTH")) >= 320);
+    OFUI_ASSERT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("GRAPHICS_DEPTH")) >= 200);
 
     /* Text, show, enable, update */
     OFUI_ASSERT_EQ_INT(ofui_runtime_set_window_text(rt, wid, "Renamed"), OFUI_OK);
@@ -89,12 +89,12 @@ static void test_runtime_lifecycle_and_callbacks(void) {
     OFUI_ASSERT_EQ_INT(ofui_runtime_enable_window(rt, wid, false), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_runtime_enable_window(rt, wid, true), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_runtime_window_update(rt, wid), OFUI_OK);
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("UPDATE_COUNT")), 1);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("UPDATE_COUNT")), 1);
 
     /* Event state queries */
     ofui_event_state_t ev;
     memset(&ev, 0, sizeof(ev));
-    ofui_sv_copy_to_buf(ofui_sv_from_cstr("BUTTON_CLICK"), ev.callback_reason,
+    ofui_sv_copy_to_buf(ofui_sv_from_cstr("BUTTON_PRESS"), ev.callback_reason,
                         sizeof(ev.callback_reason));
     ofui_sv_copy_to_buf(ofui_sv_from_cstr("&File/&Open"), ev.current_menu_item,
                         sizeof(ev.current_menu_item));
@@ -108,18 +108,20 @@ static void test_runtime_lifecycle_and_callbacks(void) {
     ofui_runtime_set_event_state(NULL, &ev);
     ofui_runtime_set_event_state(rt, NULL);
 
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("KEYBOARD_KEY")), 65);
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("MOUSE_X")), 120);
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("MOUSE_Y")), 85);
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("ROW_NUMBER")), 3);
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("COLUMN_NUMBER")), 2);
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("CONTROL_ID")), 101);
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("ARG_COUNT")), 2);
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("NO_SUCH")), 0);
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(NULL, ofui_sv_from_cstr("MOUSE_X")), 0);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("KEYBOARD_KEY")), 65);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("GRAPHICS_MOUSE_X")), 120);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("ACTION_X")), 120);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("GRAPHICS_MOUSE_Y")), 85);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("ACTION_Y")), 85);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("ROW_NUMBER")), 3);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("COLUMN_NUMBER")), 2);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("BUTTON_NUMBER")), 101);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("ARG_COUNT")), 2);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("NO_SUCH")), 0);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(NULL, ofui_sv_from_cstr("ACTION_X")), 0);
 
     ofui_runtime_string_query(rt, ofui_sv_from_cstr("CALLBACK_REASON"), sbuf, sizeof(sbuf));
-    OFUI_ASSERT_EQ_STR(sbuf, "BUTTON_CLICK");
+    OFUI_ASSERT_EQ_STR(sbuf, "BUTTON_PRESS");
     ofui_runtime_string_query(rt, ofui_sv_from_cstr("CURRENT_MENU_ITEM"), sbuf, sizeof(sbuf));
     OFUI_ASSERT_EQ_STR(sbuf, "&File/&Open");
     ofui_runtime_string_query(rt, ofui_sv_from_cstr("NO_SUCH"), sbuf, sizeof(sbuf));
@@ -127,6 +129,15 @@ static void test_runtime_lifecycle_and_callbacks(void) {
     ofui_runtime_string_query(NULL, ofui_sv_from_cstr("CALLBACK_REASON"), sbuf, sizeof(sbuf));
     ofui_runtime_string_query(rt, ofui_sv_from_cstr("CALLBACK_REASON"), NULL, 10u);
     ofui_runtime_string_query(rt, ofui_sv_from_cstr("CALLBACK_REASON"), sbuf, 0u);
+
+    /* Empty ev.callback_reason/current_menu_item fallback to kv store */
+    ofui_event_state_t empty_ev;
+    memset(&empty_ev, 0, sizeof(empty_ev));
+    ofui_runtime_set_event_state(rt, &empty_ev);
+    ofui_runtime_string_query(rt, ofui_sv_from_cstr("CALLBACK_REASON"), sbuf, sizeof(sbuf));
+    OFUI_ASSERT_EQ_STR(sbuf, "WINDOW_STARTUP");
+    ofui_runtime_string_query(rt, ofui_sv_from_cstr("CURRENT_MENU_ITEM"), sbuf, sizeof(sbuf));
+    OFUI_ASSERT_EQ_STR(sbuf, "");
 
     /* Close cancelled when close_cb returns 0 (with out_closed non-NULL and NULL) */
     g_allow_close = 0;
@@ -142,21 +153,53 @@ static void test_runtime_lifecycle_and_callbacks(void) {
     OFUI_ASSERT_EQ_INT(ofui_runtime_close_window(rt, wid, &closed), OFUI_OK);
     OFUI_ASSERT(closed);
     OFUI_ASSERT_EQ_INT(g_exit_calls, 1);
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("OPEN_WINDOWS")), 0);
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("WINDOW_WIDTH")), 0);
-    OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("WINDOW_HEIGHT")), 0);
+    OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("OPEN_WINDOWS")), 0);
+    OFUI_ASSERT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("GRAPHICS_WIDTH")) > 0);
+    OFUI_ASSERT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("GRAPHICS_DEPTH")) > 0);
     ofui_runtime_string_query(rt, ofui_sv_from_cstr("WINDOW_TEXT"), sbuf, sizeof(sbuf));
     OFUI_ASSERT_EQ_STR(sbuf, "");
 
-    /* Modal (non-%lw) window exercises %cc/%ce without args & with insufficient args */
+    /* Positional 2-arg %sz (valid ints + mismatched arg types + insufficient args) and %fr/%aw/%ch */
+    {
+        int32_t sw = 500, sh = 400;
+        ofui_arg_list_t sz_args;
+        memset(&sz_args, 0, sizeof(sz_args));
+        sz_args.items[0] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &sw, {OFUI_CB_NOARG, NULL, NULL}};
+        sz_args.items[1] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &sh, {OFUI_CB_NOARG, NULL, NULL}};
+        sz_args.count = 2u;
+        int32_t w_sz = 0;
+        OFUI_ASSERT_EQ_INT(
+            ofui_runtime_open_window(rt, ofui_sv_from_cstr("%fr%sz%lw"), &sz_args, &w_sz, &diag),
+            OFUI_OK);
+        OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("GRAPHICS_WIDTH")), 500);
+        OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(rt, ofui_sv_from_cstr("GRAPHICS_DEPTH")), 400);
+        OFUI_ASSERT_EQ_INT(ofui_runtime_close_window(rt, w_sz, NULL), OFUI_OK);
+
+        double bad_d = 1.0;
+        sz_args.items[0] = (ofui_arg_t){OFUI_ARG_REAL64, 0u, {0u, 0u}, 8u, &bad_d, {OFUI_CB_NOARG, NULL, NULL}};
+        OFUI_ASSERT_EQ_INT(
+            ofui_runtime_open_window(rt, ofui_sv_from_cstr("%aw%sz"), &sz_args, NULL, &diag),
+            OFUI_OK);
+        sz_args.items[0] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &sw, {OFUI_CB_NOARG, NULL, NULL}};
+        sz_args.items[1] = (ofui_arg_t){OFUI_ARG_REAL64, 0u, {0u, 0u}, 8u, &bad_d, {OFUI_CB_NOARG, NULL, NULL}};
+        OFUI_ASSERT_EQ_INT(
+            ofui_runtime_open_window(rt, ofui_sv_from_cstr("%sz"), &sz_args, NULL, &diag),
+            OFUI_OK);
+        sz_args.count = 1u;
+        OFUI_ASSERT_EQ_INT(
+            ofui_runtime_open_window(rt, ofui_sv_from_cstr("%sz"), &sz_args, NULL, &diag),
+            OFUI_OK);
+    }
+
+    /* Modal (non-%lw) window exercises %cc/%`cc without args & with insufficient args */
     OFUI_ASSERT_EQ_INT(
-        ofui_runtime_open_window(rt, ofui_sv_from_cstr("%ca[Modal]%md%ch%cc%ceHello"), NULL, NULL,
+        ofui_runtime_open_window(rt, ofui_sv_from_cstr("%ca[Modal]%ch%cc%`cc%szHello"), NULL, NULL,
                                  &diag),
         OFUI_OK);
     ofui_arg_list_t empty_args;
     memset(&empty_args, 0, sizeof(empty_args));
     OFUI_ASSERT_EQ_INT(
-        ofui_runtime_open_window(rt, ofui_sv_from_cstr("%cc%ce"), &empty_args, NULL, &diag),
+        ofui_runtime_open_window(rt, ofui_sv_from_cstr("%cc%`cc"), &empty_args, NULL, &diag),
         OFUI_OK);
     OFUI_ASSERT(hst.poll_calls >= 2u);
 

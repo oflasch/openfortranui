@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "ofui/ast.h"
+#include "ofui/registry.h"
 
 typedef struct ofui_window_slot {
     bool open;
@@ -151,20 +152,37 @@ ofui_status_t ofui_runtime_open_window(ofui_runtime_t *rt,
             desc.leave_open = true;
         } else if (strcmp(n->code, "mi") == 0) {
             desc.minimizable = true;
-        } else if (strcmp(n->code, "ma") == 0) {
-            desc.maximizable = true;
-        } else if (strcmp(n->code, "sy") == 0) {
+        } else if (strcmp(n->code, "ww") == 0 || strcmp(n->code, "sy") == 0) {
             desc.sysmenu = true;
-        } else if (strcmp(n->code, "sz") == 0) {
-            desc.resizable = true;
-        } else if (strcmp(n->code, "ch") == 0 || strcmp(n->code, "md") == 0) {
-            desc.is_child = true;
+            if (ofui_node_has_flag_option(n, "resizable") ||
+                ofui_node_has_flag_option(n, "no_border")) {
+                desc.resizable = true;
+            }
+            if (ofui_node_has_flag_option(n, "maximise")) {
+                desc.maximizable = true;
+            }
+        } else if (strcmp(n->code, "sz") == 0 && !n->has_bracket && args != NULL &&
+                   cb_cursor + 1u < args->count) {
+            int64_t aw = 0, ah = 0;
+            if (ofui_arg_read_int(&args->items[cb_cursor], &aw) == OFUI_OK &&
+                ofui_arg_read_int(&args->items[cb_cursor + 1u], &ah) == OFUI_OK) {
+                desc.w = (int32_t)aw;
+                desc.h = (int32_t)ah;
+            }
+            cb_cursor += 2u;
+        } else if (strcmp(n->code, "ch") == 0 || strcmp(n->code, "aw") == 0 ||
+                   strcmp(n->code, "fr") == 0) {
+            desc.is_child = (strcmp(n->code, "fr") != 0);
         } else if (strcmp(n->code, "cc") == 0 && args != NULL && cb_cursor < args->count) {
-            has_cc = true;
-            cc_arg = args->items[cb_cursor++];
-        } else if (strcmp(n->code, "ce") == 0 && args != NULL && cb_cursor < args->count) {
-            has_ce = true;
-            ce_arg = args->items[cb_cursor++];
+            if ((n->flags & OFUI_FLAG_BACKTICK) != 0u) {
+                has_ce = true;
+                ce_arg = args->items[cb_cursor++];
+            } else {
+                has_cc = true;
+                cc_arg = args->items[cb_cursor++];
+            }
+        } else if (strcmp(n->code, "sc") == 0) {
+            ofui_cb_reason_emit(ofui_kv_default_get(), "WINDOW_STARTUP");
         }
     }
 
@@ -228,6 +246,7 @@ ofui_status_t ofui_runtime_close_window(ofui_runtime_t *rt, int32_t win_id, bool
         return OFUI_ERR_NOT_FOUND;
     }
     if (slot->has_close_cb) {
+        ofui_cb_reason_emit(ofui_kv_default_get(), "WINDOW_CLOSE");
         int32_t allow = 1;
         (void)ofui_arg_invoke_cb(&slot->close_cb, win_id, &allow);
         if (allow == 0) {
@@ -238,6 +257,7 @@ ofui_status_t ofui_runtime_close_window(ofui_runtime_t *rt, int32_t win_id, bool
         }
     }
     if (slot->has_exit_cb) {
+        ofui_cb_reason_emit(ofui_kv_default_get(), "WINDOW_CLOSED");
         (void)ofui_arg_invoke_cb(&slot->exit_cb, win_id, NULL);
     }
     const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
@@ -319,17 +339,19 @@ void ofui_runtime_set_event_state(ofui_runtime_t *rt, const ofui_event_state_t *
     rt->ev = *ev;
 }
 
-int32_t ofui_runtime_info_query(const ofui_runtime_t *rt, ofui_str_view_t key) {
+int64_t ofui_runtime_info_query(const ofui_runtime_t *rt, ofui_str_view_t key) {
     if (rt == NULL) {
         return 0;
     }
     if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("KEYBOARD_KEY"))) {
         return rt->ev.keyboard_key;
     }
-    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("MOUSE_X"))) {
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("GRAPHICS_MOUSE_X")) ||
+        ofui_sv_equals_ci(key, ofui_sv_from_cstr("ACTION_X"))) {
         return rt->ev.mouse_x;
     }
-    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("MOUSE_Y"))) {
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("GRAPHICS_MOUSE_Y")) ||
+        ofui_sv_equals_ci(key, ofui_sv_from_cstr("ACTION_Y"))) {
         return rt->ev.mouse_y;
     }
     if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("ROW_NUMBER"))) {
@@ -338,7 +360,7 @@ int32_t ofui_runtime_info_query(const ofui_runtime_t *rt, ofui_str_view_t key) {
     if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("COLUMN_NUMBER"))) {
         return rt->ev.column_number;
     }
-    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("CONTROL_ID"))) {
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("BUTTON_NUMBER"))) {
         return rt->ev.control_id;
     }
     if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("OPEN_WINDOWS"))) {
@@ -354,13 +376,13 @@ int32_t ofui_runtime_info_query(const ofui_runtime_t *rt, ofui_str_view_t key) {
         return rt->update_count;
     }
     const ofui_window_slot_t *active = find_slot_const(rt, rt->active_win_id);
-    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("WINDOW_WIDTH"))) {
-        return active != NULL ? active->desc.w : 0;
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("GRAPHICS_WIDTH"))) {
+        return active != NULL ? active->desc.w : ofui_kv_get_int(ofui_kv_default_get(), key);
     }
-    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("WINDOW_HEIGHT"))) {
-        return active != NULL ? active->desc.h : 0;
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("GRAPHICS_DEPTH"))) {
+        return active != NULL ? active->desc.h : ofui_kv_get_int(ofui_kv_default_get(), key);
     }
-    return 0;
+    return ofui_kv_get_int(ofui_kv_default_get(), key);
 }
 
 void ofui_runtime_string_query(const ofui_runtime_t *rt,
@@ -371,9 +393,11 @@ void ofui_runtime_string_query(const ofui_runtime_t *rt,
         return;
     }
     out_buf[0] = '\0';
-    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("CALLBACK_REASON"))) {
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("CALLBACK_REASON")) &&
+        rt->ev.callback_reason[0] != '\0') {
         ofui_sv_copy_to_buf(ofui_sv_from_cstr(rt->ev.callback_reason), out_buf, cap);
-    } else if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("CURRENT_MENU_ITEM"))) {
+    } else if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("CURRENT_MENU_ITEM")) &&
+               rt->ev.current_menu_item[0] != '\0') {
         ofui_sv_copy_to_buf(ofui_sv_from_cstr(rt->ev.current_menu_item), out_buf, cap);
     } else if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("LAST_FORMAT"))) {
         ofui_sv_copy_to_buf(ofui_sv_from_cstr(rt->last_format), out_buf, cap);
@@ -384,6 +408,8 @@ void ofui_runtime_string_query(const ofui_runtime_t *rt,
         if (active != NULL) {
             ofui_sv_copy_to_buf(ofui_sv_from_cstr(active->desc.caption), out_buf, cap);
         }
+    } else {
+        ofui_kv_get_str(ofui_kv_default_get(), key, out_buf, cap);
     }
 }
 

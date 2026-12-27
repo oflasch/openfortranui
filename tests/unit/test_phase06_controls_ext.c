@@ -232,6 +232,7 @@ static void test_list_combo_range_and_datetime(void) {
     OFUI_ASSERT_EQ_INT(ofui_ext_register_default(sl), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_ext_register_default(sl), OFUI_OK); /* overwrite same id */
     OFUI_ASSERT(ofui_ext_find_default(20) == sl);
+    OFUI_ASSERT(ofui_ext_find_default(999) == NULL); /* non-NULL slot with different id */
     ofui_ext_clear_defaults();
 
     /* Fill registry to overflow */

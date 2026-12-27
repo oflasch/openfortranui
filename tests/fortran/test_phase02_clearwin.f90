@@ -1,6 +1,6 @@
 program test_phase02_clearwin
     use iso_c_binding, only: c_int32_t, c_int8_t, c_int16_t, c_int64_t, c_float, c_double
-    use clearwin
+    use clrwin
     use ofui_ftn_test
     implicit none
 
@@ -14,8 +14,9 @@ program test_phase02_clearwin
     character(len=16) :: title = 'Hello ClearWin'
     integer(c_int32_t) :: arr1(3) = [10, 20, 30]
     real(c_double) :: arr2(2, 2) = reshape([1.0d0, 2.0d0, 3.0d0, 4.0d0], [2, 2])
-    integer :: res, info_val
-    character(len=64) :: str_val
+    integer :: res
+    integer(c_int64_t) :: info_val
+    character(len=:), allocatable :: str_val
 
     res = winio$('%ca[Phase 2]%rd%rf%dd%rs%bt[Go]', i32, r32, r64, title, cw_cb(my_noarg_cb))
     call ftn_assert_eq_int(res, 5, 'winio$ received 5 bound arguments')
@@ -30,16 +31,31 @@ program test_phase02_clearwin
     call window_update()
 
     info_val = clearwin_info$('ARG_COUNT')
-    call ftn_assert_eq_int(info_val, 7, 'clearwin_info$ ARG_COUNT reflects last winio')
+    call ftn_assert_eq_int(int(info_val), 7, 'clearwin_info$ ARG_COUNT reflects last winio')
     info_val = clearwin_info('UPDATE_COUNT')
-    call ftn_assert_eq_int(info_val, 2, 'clearwin_info UPDATE_COUNT reflects updates')
+    call ftn_assert_eq_int(int(info_val), 2, 'clearwin_info UPDATE_COUNT reflects updates')
     info_val = clearwin_info('UNKNOWN_KEY')
-    call ftn_assert_eq_int(info_val, 0, 'clearwin_info unknown returns 0')
+    call ftn_assert_eq_int(int(info_val), 0, 'clearwin_info unknown returns 0')
 
-    call clearwin_string$('LAST_FORMAT', str_val)
+    str_val = clearwin_string$('LAST_FORMAT')
     call ftn_assert_eq_str(str_val, '%ca[Alias]%id%dd%bt[Run]', 'clearwin_string$ LAST_FORMAT')
-    call clearwin_string('UNKNOWN_STR', str_val)
+    str_val = clearwin_string('UNKNOWN_STR')
     call ftn_assert_eq_str(str_val, '', 'clearwin_string unknown returns empty')
+
+    call set_clearwin_info$('USER_DATA', 1234)
+    call ftn_assert_eq_int(int(clearwin_info$('USER_DATA')), 1234, 'set_clearwin_info$ round-trip')
+    call set_clearwin_info('USER_DATA', 5678)
+    call ftn_assert_eq_int(int(clearwin_info('USER_DATA')), 5678, 'set_clearwin_info alias round-trip')
+
+    call set_clearwin_string$('CURRENT_URL', 'https://example.org')
+    call ftn_assert_eq_str(clearwin_string$('CURRENT_URL'), 'https://example.org', 'set_clearwin_string$')
+    call set_clearwin_string('CURRENT_URL', 'https://openfortranui.org')
+    call ftn_assert_eq_str(clearwin_string('CURRENT_URL'), 'https://openfortranui.org', 'set_clearwin_string alias')
+
+    call set_clearwin_float$('MY_FLT', 3.25_c_double)
+    call ftn_assert_true(abs(clearwin_float$('MY_FLT') - 3.25_c_double) < 1.0d-9, 'clearwin_float$')
+    call set_clearwin_float('MY_FLT', 6.5_c_double)
+    call ftn_assert_true(abs(clearwin_float('MY_FLT') - 6.5_c_double) < 1.0d-9, 'clearwin_float alias')
 
     ! Test complex (unsupported type ignored safely) and trailing spaces in format
     block

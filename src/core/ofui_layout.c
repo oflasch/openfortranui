@@ -30,14 +30,16 @@ static bool code_in_table(const char *c, const char *const *table, size_t n) {
 }
 
 static bool is_style_code(const char *c) {
-    static const char *const k_codes[] = {"fn", "fs", "ts", "fb", "fi", "fu",
-                                          "tc", "fg", "bg", "cn", "rj"};
+    static const char *const k_codes[] = {"fn", "fb", "sf", "fd", "ts", "bf", "it", "ul",
+                                          "sd", "su", "tc", "bg", "bc", "cn", "rj"};
     return code_in_table(c, k_codes, sizeof(k_codes) / sizeof(k_codes[0]));
 }
 
 static bool is_metadata_code(const char *c) {
-    static const char *const k_codes[] = {"ca", "lw", "mi", "ma", "sy", "sz", "mn", "tb",
-                                          "sb", "id", "tt", "if", "cc", "ce", "md", "ch"};
+    static const char *const k_codes[] = {"ca", "lw", "mi", "sy", "ww", "mn", "em", "mb",
+                                          "tt", "sb", "id", "th", "if", "cc", "sc", "fr",
+                                          "aw", "ch", "co", "il", "fl", "ud", "ac", "dl",
+                                          "dr", "es", "mv", "bk", "pv", "de", "nd", "nr"};
     return code_in_table(c, k_codes, sizeof(k_codes) / sizeof(k_codes[0]));
 }
 
@@ -246,15 +248,26 @@ ofui_status_t ofui_layout_solve(const ofui_alloc_t *alloc,
             cur_style.align = OFUI_ALIGN_LEFT;
             continue;
         }
-        if (strcmp(c, "sp") == 0) {
-            int32_t px = 0;
-            if (!parse_i32_sv(n->raw_bracket, &px)) {
+        if (strcmp(c, "rp") == 0) {
+            int32_t dx = 0;
+            if (!parse_i32_sv(n->raw_bracket, &dx)) {
                 ofui_diag_set(diag, OFUI_ERR_LAYOUT, n->offset, n->line, n->col,
-                              "invalid %sp spacing");
+                              "invalid %rp relative displacement");
                 ofui_mem_free(alloc, items);
                 return OFUI_ERR_LAYOUT;
             }
-            cur_x += px;
+            cur_x += dx;
+            continue;
+        }
+        if (strcmp(c, "dy") == 0) {
+            int32_t dy = 0;
+            if (!parse_i32_sv(n->raw_bracket, &dy)) {
+                ofui_diag_set(diag, OFUI_ERR_LAYOUT, n->offset, n->line, n->col,
+                              "invalid %dy vertical displacement");
+                ofui_mem_free(alloc, items);
+                return OFUI_ERR_LAYOUT;
+            }
+            cur_y += dy;
             continue;
         }
         if (strcmp(c, "ta") == 0) {
@@ -262,36 +275,36 @@ ofui_status_t ofui_layout_solve(const ofui_alloc_t *alloc,
             cur_x = ((cur_x / tab_stop) + 1) * tab_stop;
             continue;
         }
-        if (strcmp(c, "ww") == 0) {
-            if (!parse_i32_sv(n->raw_bracket, &explicit_w)) {
+        if (strcmp(c, "sz") == 0 && n->has_bracket) {
+            int32_t sw = 0, sh = 0;
+            if (n->item_count != 2u || !parse_i32_sv(n->items[0].value, &sw) ||
+                !parse_i32_sv(n->items[1].value, &sh)) {
                 ofui_diag_set(diag, OFUI_ERR_LAYOUT, n->offset, n->line, n->col,
-                              "invalid %ww width");
+                              "invalid %sz window size");
                 ofui_mem_free(alloc, items);
                 return OFUI_ERR_LAYOUT;
             }
+            explicit_w = sw;
+            explicit_h = sh;
             continue;
         }
-        if (strcmp(c, "wh") == 0) {
-            if (!parse_i32_sv(n->raw_bracket, &explicit_h)) {
-                ofui_diag_set(diag, OFUI_ERR_LAYOUT, n->offset, n->line, n->col,
-                              "invalid %wh height");
-                ofui_mem_free(alloc, items);
-                return OFUI_ERR_LAYOUT;
-            }
-            continue;
-        }
-        if (strcmp(c, "xy") == 0) {
+        if (strcmp(c, "sp") == 0 || strcmp(c, "ap") == 0) {
             int32_t wx = 0, wy = 0;
             if (n->item_count != 2u || !parse_i32_sv(n->items[0].value, &wx) ||
                 !parse_i32_sv(n->items[1].value, &wy)) {
                 ofui_diag_set(diag, OFUI_ERR_LAYOUT, n->offset, n->line, n->col,
-                              "invalid %xy position");
+                              "invalid %sp/%ap position");
                 ofui_mem_free(alloc, items);
                 return OFUI_ERR_LAYOUT;
             }
-            out_result->has_explicit_pos = true;
-            out_result->window_x = wx;
-            out_result->window_y = wy;
+            if (strcmp(c, "sp") == 0) {
+                out_result->has_explicit_pos = true;
+                out_result->window_x = wx;
+                out_result->window_y = wy;
+            } else {
+                cur_x = wx;
+                cur_y = wy;
+            }
             continue;
         }
         if (strcmp(c, "ob") == 0) {

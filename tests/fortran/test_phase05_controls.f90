@@ -1,31 +1,35 @@
 program test_phase05_controls
-    use iso_c_binding, only: c_int32_t
+    use iso_c_binding, only: c_int32_t, c_int64_t, c_double
     use clearwin
     use ofui_ftn_test
     implicit none
 
     integer(c_int32_t) :: count_val = 5_c_int32_t
     character(len=16) :: name_val = 'Fortran'
-    character(len=32) :: out_text
+    integer(c_int64_t) :: h = 100_c_int64_t
     integer :: res
 
     res = winio$('%ca[Form]%id[100]%rd%id[101]%rs%id[102]%bt[Apply]', count_val, name_val, cw_cb(on_apply))
     call ftn_assert_eq_int(res, 3, 'winio$ bound 3 args for form')
 
-    call set_control_text$(100, '42')
-    call get_control_text$(100, out_text)
-    call ftn_assert_eq_str(out_text, '42', 'get_control_text$ returns updated int')
-    call ftn_assert_eq_int(count_val, 42, 'Fortran integer variable updated via live write-back')
-
-    call set_control_text(101, 'ClearWin')
-    call get_control_text(101, out_text)
-    call ftn_assert_eq_str(out_text, 'ClearWin', 'get_control_text alias returns updated str')
-    call ftn_assert_eq_str(name_val, 'ClearWin', 'Fortran character variable updated via live write-back')
-
-    call enable_control$(100, 0)
-    call enable_control(100, 1)
-    call set_focus$(101)
-    call set_focus(100)
+    call set_control_back_colour$(h, rgb$(240, 240, 240))
+    call set_control_back_colour(h, rgb(255, 255, 255))
+    call set_control_text_colour$(h, rgb$(0, 0, 128))
+    call set_control_text_colour(h, rgb(0, 0, 0))
+    call set_integer_limits$(h, 0, 100)
+    call set_integer_limits(h, -50, 50)
+    call set_float_limits$(h, 0.0_c_double, 10.0_c_double)
+    call set_float_limits(h, -1.0_c_double, 1.0_c_double)
+    call set_highlighted$(h)
+    call set_highlighted(h)
+    call set_increment$(h, 0.5_c_double)
+    call set_increment(h, 1.0_c_double)
+    call unblank_control$(h)
+    call unblank_control(h)
+    call set_user_data$(h, 98765_c_int64_t)
+    call ftn_assert_eq_int(int(get_user_data$(h)), 98765, 'get_user_data$ round-trip')
+    call set_user_data(h, 43210_c_int64_t)
+    call ftn_assert_eq_int(int(get_user_data(h)), 43210, 'get_user_data alias round-trip')
 
     call ftn_test_summary()
 contains

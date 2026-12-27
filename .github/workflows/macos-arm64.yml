@@ -33,6 +33,9 @@ jobs:
             --min-core-branch 100.0 \
             --min-branch 95.0
 
+      - name: Enforce ClearWin+ Reference Parity Gate
+        run: python3 scripts/check_parity.py --strict
+
       - name: Configure, Build & Test (ASan + UBSan)
         run: |
           cmake -B build-san -DCMAKE_BUILD_TYPE=Debug -DOFUI_ENABLE_SANITIZERS=ON

@@ -14,49 +14,65 @@ static void test_options_parser(void) {
     OFUI_ASSERT_EQ_INT(ofui_plot_parse_options(ofui_sv_from_parts(NULL, 0u), &opts, &diag),
                        OFUI_ERR_INVALID_ARG);
 
-    /* Full %pl[...] option string (including comma inside single quotes) */
+    /* Official %pl[...] option string (including commas inside single/double quotes) */
     ofui_str_view_t s = ofui_sv_from_cstr(
-        "%pl[title='Wave, Plot',subtitle=Sub,xlabel=Time,ylabel=Amp,"
-        "frame,etched,gridlines,legend,logx,logy,colour=red,width=3,"
-        "symbol=4,bins=8,yaw=45,pitch=30,barmode=stacked]");
+        "%pl[title='Wave, Plot',x_axis=\"Time\",y_axis=Amp,"
+        "native,frame,framed,external_ticks,gridlines,x_array,independent,stacked,"
+        "external,fixed_aspect,full_mouse_input,box_selection,line_selection,"
+        "free_selection,hscroll,vscroll,scale=log_log,link=curves,colour=red,"
+        "n_graphs=3,style=1,width=3,pen_style=2,symbol=4,symbol_size=10,"
+        "smoothing=2,x_sigfigs=4,y_sigfigs=5,axes_pen=2,frame_pen=3,tick_len=6,"
+        "margin=12,x_min=0.5,x_max=10.5,y_min=1.0,y_max=20.0,dx=1.5,dy=2.5]");
     OFUI_ASSERT_EQ_INT(ofui_plot_parse_options(s, &opts, &diag), OFUI_OK);
     OFUI_ASSERT_EQ_STR(opts.title, "Wave, Plot");
-    OFUI_ASSERT_EQ_STR(opts.subtitle, "Sub");
-    OFUI_ASSERT_EQ_STR(opts.xlabel, "Time");
-    OFUI_ASSERT_EQ_STR(opts.ylabel, "Amp");
-    OFUI_ASSERT(opts.frame);
-    OFUI_ASSERT(opts.etched);
-    OFUI_ASSERT(opts.gridlines);
-    OFUI_ASSERT(opts.legend);
-    OFUI_ASSERT(opts.logx);
-    OFUI_ASSERT(opts.logy);
+    OFUI_ASSERT_EQ_STR(opts.x_axis, "Time");
+    OFUI_ASSERT_EQ_STR(opts.y_axis, "Amp");
+    OFUI_ASSERT(opts.native_mode && opts.frame && opts.framed && opts.external_ticks);
+    OFUI_ASSERT(opts.gridlines && opts.x_array && opts.independent && opts.stacked);
+    OFUI_ASSERT(opts.external_dc && opts.fixed_aspect && opts.full_mouse_input);
+    OFUI_ASSERT(opts.box_selection && opts.line_selection && opts.free_selection);
+    OFUI_ASSERT(opts.hscroll && opts.vscroll);
+    OFUI_ASSERT(opts.logx && opts.logy);
+    OFUI_ASSERT_EQ_INT(opts.link, OFUI_LINK_CURVES);
     OFUI_ASSERT_EQ_INT(opts.color.r, 255);
+    OFUI_ASSERT_EQ_INT(opts.n_graphs, 3);
+    OFUI_ASSERT_EQ_INT(opts.style, 1);
     OFUI_ASSERT_EQ_INT(opts.line_width, 3);
-    OFUI_ASSERT_EQ_INT(opts.symbol, OFUI_SYM_TRIANGLE);
-    OFUI_ASSERT_EQ_INT(opts.bins, 8);
-    OFUI_ASSERT_NEAR(opts.yaw_deg, 45.0, 1e-6);
-    OFUI_ASSERT_NEAR(opts.pitch_deg, 30.0, 1e-6);
-    OFUI_ASSERT_EQ_INT(opts.bar_mode, OFUI_BAR_STACKED);
+    OFUI_ASSERT_EQ_INT(opts.pen_style, 2);
+    OFUI_ASSERT_EQ_INT(opts.symbol, OFUI_SYM_RHOMBUS);
+    OFUI_ASSERT_EQ_INT(opts.symbol_size, 10);
+    OFUI_ASSERT_EQ_INT(opts.smoothing, 2);
+    OFUI_ASSERT_EQ_INT(opts.x_sigfigs, 4);
+    OFUI_ASSERT_EQ_INT(opts.y_sigfigs, 5);
+    OFUI_ASSERT_EQ_INT(opts.axes_pen, 2);
+    OFUI_ASSERT_EQ_INT(opts.frame_pen, 3);
+    OFUI_ASSERT_EQ_INT(opts.tick_len, 6);
+    OFUI_ASSERT_EQ_INT(opts.margin_l, 12);
+    OFUI_ASSERT(opts.has_xmin && opts.has_xmax && opts.has_ymin && opts.has_ymax);
+    OFUI_ASSERT_NEAR(opts.x_min, 0.5, 1e-6);
+    OFUI_ASSERT_NEAR(opts.x_max, 10.5, 1e-6);
+    OFUI_ASSERT_NEAR(opts.y_min, 1.0, 1e-6);
+    OFUI_ASSERT_NEAR(opts.y_max, 20.0, 1e-6);
+    OFUI_ASSERT_NEAR(opts.dx, 1.5, 1e-6);
+    OFUI_ASSERT_NEAR(opts.dy, 2.5, 1e-6);
 
-    /* Raw option list, alternate spellings, grouped/vertical bar modes, clamp bounds, unknown keys */
+    /* Alternate spellings, clamp bounds (min & max), scale variants, unknown keys */
     ofui_str_view_t s2 = ofui_sv_from_cstr(
-        "color=blue,barmode=grouped,symbol=99,width=0,bins=0,unknownflag,foo=bar,colour=badcol,,");
+        "color=blue,scale=log_linear,link=none,link=unknown,symbol=99,width=0,n_graphs=999,"
+        "unknownflag,foo=bar,colour=badcol,,");
     OFUI_ASSERT_EQ_INT(ofui_plot_parse_options(s2, &opts, NULL), OFUI_OK);
     OFUI_ASSERT_EQ_INT(opts.color.b, 255);
-    OFUI_ASSERT_EQ_INT(opts.bar_mode, OFUI_BAR_GROUPED);
-    OFUI_ASSERT_EQ_INT(opts.symbol, OFUI_SYM_DIAMOND);
+    OFUI_ASSERT(!opts.logx && opts.logy);
+    OFUI_ASSERT_EQ_INT(opts.link, OFUI_LINK_NONE);
+    OFUI_ASSERT_EQ_INT(opts.symbol, OFUI_SYM_CROSS);
     OFUI_ASSERT_EQ_INT(opts.line_width, 1);
-    OFUI_ASSERT_EQ_INT(opts.bins, 1);
+    OFUI_ASSERT_EQ_INT(opts.n_graphs, 64);
 
     ofui_str_view_t s3 = ofui_sv_from_cstr(
-        "barmode=vertical,symbol=-1,noframe,noetched,nogrid,nolegend,title=',subtitle='unclosed");
+        "scale=linear_log,symbol=-1,title=',x_axis='unclosed,y_axis=\"unclosed");
     OFUI_ASSERT_EQ_INT(ofui_plot_parse_options(s3, &opts, NULL), OFUI_OK);
-    OFUI_ASSERT_EQ_INT(opts.bar_mode, OFUI_BAR_VERTICAL);
+    OFUI_ASSERT(opts.logx && !opts.logy);
     OFUI_ASSERT_EQ_INT(opts.symbol, OFUI_SYM_NONE);
-    OFUI_ASSERT(!opts.frame);
-    OFUI_ASSERT(!opts.etched);
-    OFUI_ASSERT(!opts.gridlines);
-    OFUI_ASSERT(!opts.legend);
 
     /* Unclosed bracket / empty string / non-%pl prefix */
     OFUI_ASSERT_EQ_INT(ofui_plot_parse_options(ofui_sv_from_cstr(""), &opts, NULL), OFUI_OK);
@@ -66,12 +82,47 @@ static void test_options_parser(void) {
     OFUI_ASSERT_EQ_INT(ofui_plot_parse_options(ofui_sv_from_cstr("%px[frame]"), &opts, NULL), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_plot_parse_options(ofui_sv_from_cstr("%plxframe"), &opts, NULL), OFUI_OK);
 
-    /* Default opts accessor */
+    /* Change option helpers (int, dbl, chr) */
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_int(NULL, ofui_sv_from_cstr("symbol"), 1), 1);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_int(&opts, ofui_sv_from_cstr("symbol"), 5), 0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_int(&opts, ofui_sv_from_cstr("link"), 2), 0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_int(&opts, ofui_sv_from_cstr("pen_style"), 1), 0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_int(&opts, ofui_sv_from_cstr("colour"), 0x00112233), 0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_int(&opts, ofui_sv_from_cstr("color"), 0x00332211), 0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_int(&opts, ofui_sv_from_cstr("nope"), 0), 1);
+
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_dbl(NULL, ofui_sv_from_cstr("x_min"), 0.0), 1);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_dbl(&opts, ofui_sv_from_cstr("x_min"), 1.0), 0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_dbl(&opts, ofui_sv_from_cstr("x_max"), 9.0), 0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_dbl(&opts, ofui_sv_from_cstr("y_min"), 2.0), 0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_dbl(&opts, ofui_sv_from_cstr("y_max"), 8.0), 0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_dbl(&opts, ofui_sv_from_cstr("dx"), 0.5), 0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_dbl(&opts, ofui_sv_from_cstr("dy"), 0.25), 0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_dbl(&opts, ofui_sv_from_cstr("nope"), 0.0), 1);
+
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_chr(NULL, ofui_sv_from_cstr("title"), ofui_sv_from_cstr("T")), 1);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_chr(&opts, ofui_sv_from_cstr("title"), ofui_sv_from_cstr("T")), 0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_chr(&opts, ofui_sv_from_cstr("x_axis"), ofui_sv_from_cstr("X")), 0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_chr(&opts, ofui_sv_from_cstr("y_axis"), ofui_sv_from_cstr("Y")), 0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_change_chr(&opts, ofui_sv_from_cstr("nope"), ofui_sv_from_cstr("Z")), 1);
+
+    /* Official plot option registry */
+    OFUI_ASSERT_EQ_SIZE(ofui_plot_option_count(), 50u);
+    for (size_t i = 0u; i < ofui_plot_option_count(); i++) {
+        const char *name = ofui_plot_option_at(i);
+        OFUI_ASSERT(name != NULL);
+        OFUI_ASSERT(ofui_plot_option_is_official(ofui_sv_from_cstr(name)));
+    }
+    OFUI_ASSERT(ofui_plot_option_at(999u) == NULL);
+    OFUI_ASSERT(!ofui_plot_option_is_official(ofui_sv_from_cstr("not_a_real_opt")));
+
+    /* Default opts & last range accessors */
     ofui_plot_opts_t *dopts = ofui_plot_default_opts_get();
     OFUI_ASSERT(dopts != NULL);
     OFUI_ASSERT(dopts->frame);
     ofui_plot_default_opts_reset();
     OFUI_ASSERT(ofui_plot_default_opts_get()->frame);
+    OFUI_ASSERT(ofui_plot_last_range_get() != NULL);
 }
 
 static void test_range_zoom_cursor(void) {
@@ -148,9 +199,22 @@ static void test_range_zoom_cursor(void) {
                        OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_plot_cursor_to_data(cv, &r, false, false, 100, 75, &dx, &dy), OFUI_OK);
     OFUI_ASSERT(dx >= r.xmin && dx <= r.xmax);
+    double px = 0.0, py = 0.0;
+    OFUI_ASSERT_EQ_INT(ofui_plot_data_to_point(NULL, &r, false, false, dx, dy, &px, &py),
+                       OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_plot_data_to_point(cv, NULL, false, false, dx, dy, &px, &py),
+                       OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_plot_data_to_point(cv, &r, false, false, dx, dy, NULL, &py),
+                       OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_plot_data_to_point(cv, &r, false, false, dx, dy, &px, NULL),
+                       OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_plot_data_to_point(cv, &r, false, false, dx, dy, &px, &py), OFUI_OK);
+    OFUI_ASSERT_NEAR(px, 100.0, 1.0);
+    OFUI_ASSERT_NEAR(py, 75.0, 1.0);
     r.xmin = 1.0; r.xmax = 100.0; r.ymin = 1.0; r.ymax = 100.0;
     OFUI_ASSERT_EQ_INT(ofui_plot_cursor_to_data(cv, &r, true, true, 100, 75, &dx, &dy), OFUI_OK);
     OFUI_ASSERT(dx > 0.0 && dy > 0.0);
+    OFUI_ASSERT_EQ_INT(ofui_plot_data_to_point(cv, &r, true, true, dx, dy, &px, &py), OFUI_OK);
 
     ofui_canvas_destroy(cv);
     ofui_ctx_destroy(ctx);
@@ -171,13 +235,13 @@ static void test_plot_xy_and_symbols(void) {
     double y_nan[] = {1.0, NAN, 3.0, -1.0, 5.0};
     double x_nan[] = {-1.0, 2.0, NAN, 4.0, 5.0};
 
-    ofui_plot_series_t s[6];
-    for (int i = 0; i < 6; i++) {
+    ofui_plot_series_t s[14];
+    for (int i = 0; i < 14; i++) {
         s[i].xs = (i == 1) ? x2 : ((i == 5) ? x_nan : x1);
         s[i].ys = (i == 0) ? y1 : ((i == 5) ? y_nan : y2);
         s[i].yerr = (i == 0) ? err1 : NULL;
         s[i].count = 5u;
-        s[i].color = ofui_color_rgb((uint8_t)(40 * i), 80u, (uint8_t)(255 - 40 * i));
+        s[i].color = ofui_color_rgb((uint8_t)(18 * i), 80u, (uint8_t)(255 - 18 * i));
         s[i].symbol = (ofui_plot_symbol_t)i;
         s[i].line_width = 1;
         s[i].label = (i < 2) ? "Series" : NULL;
@@ -185,25 +249,36 @@ static void test_plot_xy_and_symbols(void) {
 
     ofui_plot_opts_t opts = ofui_plot_opts_default();
     OFUI_ASSERT_EQ_INT(ofui_plot_parse_options(
-        ofui_sv_from_cstr("title=XY,subtitle=Sub,xlabel=X,ylabel=Y,frame,etched,gridlines,legend"),
+        ofui_sv_from_cstr("title=XY,x_axis=X,y_axis=Y,frame,framed,external_ticks,gridlines,"
+                          "x_min=0.1,x_max=10.0,y_min=0.1,y_max=35.0"),
         &opts, NULL), OFUI_OK);
 
-    OFUI_ASSERT_EQ_INT(ofui_plot_xy(NULL, &opts, s, 6u), OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(ofui_plot_xy(cv, &opts, NULL, 6u), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_plot_xy(NULL, &opts, s, 14u), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_plot_xy(cv, &opts, NULL, 14u), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_plot_xy(cv, &opts, s, 0u), OFUI_ERR_INVALID_ARG);
 
-    OFUI_ASSERT_EQ_INT(ofui_plot_xy(cv, &opts, s, 6u), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_plot_xy(cv, &opts, s, 14u), OFUI_OK);
     OFUI_ASSERT(cv->cmd_count > 10u);
 
-    /* Log-log plot + NULL opts fallback + empty series entry */
+    /* Log-log plot + framed/external_ticks false branches + link=none + NULL opts fallback */
     opts.logx = true;
     opts.logy = true;
     opts.frame = false;
-    opts.etched = false;
+    opts.framed = true;
+    opts.external_ticks = false;
     opts.gridlines = false;
-    opts.legend = false;
+    opts.link = OFUI_LINK_NONE;
+    opts.has_xmin = false;
+    opts.has_xmax = false;
+    opts.has_ymin = false;
+    opts.has_ymax = false;
     s[4].count = 0u;
-    OFUI_ASSERT_EQ_INT(ofui_plot_xy(cv, &opts, s, 6u), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_plot_xy(cv, &opts, s, 14u), OFUI_OK);
+    opts.framed = false;
+    opts.external_ticks = true;
+    OFUI_ASSERT_EQ_INT(ofui_plot_xy(cv, &opts, s, 1u), OFUI_OK);
+    opts.external_ticks = false;
+    OFUI_ASSERT_EQ_INT(ofui_plot_xy(cv, &opts, s, 1u), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_plot_xy(cv, NULL, s, 1u), OFUI_OK);
 
     ofui_canvas_destroy(cv);

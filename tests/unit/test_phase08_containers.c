@@ -245,6 +245,8 @@ static void test_grid_treeview_oom_and_cocoa(void) {
     OFUI_ASSERT(ofui_cont_default_tabs() != NULL);
     OFUI_ASSERT(ofui_cont_default_grid() != NULL);
     OFUI_ASSERT(ofui_cont_default_grid() != NULL);
+    OFUI_ASSERT_EQ_INT(ofui_grid_set_cell(ofui_cont_default_grid(), 1u, 1u, "unbound", 0, NULL),
+                       OFUI_OK);
     OFUI_ASSERT(ofui_cont_default_tree() != NULL);
     OFUI_ASSERT(ofui_cont_default_tree() != NULL);
     ofui_cont_reset_defaults();

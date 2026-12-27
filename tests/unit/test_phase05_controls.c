@@ -76,14 +76,14 @@ static void test_basic_controls_and_two_way_sync(void) {
     args.count = 10u;
 
     const char *fmt =
-        "%st[Label]%ic[info]%nl"
-        "%id[10]%tt[Enter count]%if%rd"
+        "%st[Label]%ic[info]%si[warn]%nl"
+        "%id[10]%th[Enter count]%if%rd"
         "%id[11]%10.2rf"
         "%id[12]%*rs"
-        "%id[13]%ck[Active]"
+        "%id[13]%`rb[Active]"
         "%id[20]%rb[Opt A]%id[21]%rb[Opt B]"
-        "%id[30]%bt[OK]%bb[IconBtn]"
-        "%id[40]%ed%id[41]%df%id[42]%is%pb[Plain]";
+        "%id[30]%bt[OK]%bb[IconBtn]%bn[Split]%tb[Bmp]%ib[Img]"
+        "%id[40]%wd%id[41]%wf%id[42]%ws";
 
     ofui_form_t *form = NULL;
     OFUI_ASSERT_EQ_INT(ofui_form_build(ctx, wh, ofui_sv_from_cstr(fmt), &args, &form, &diag),
@@ -224,36 +224,53 @@ static void test_form_errors_oom_and_cocoa_controls(void) {
                        OFUI_ERR_PARSE);
     OFUI_ASSERT_EQ_INT(ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%cb"), NULL, &form, &diag),
                        OFUI_ERR_LAYOUT);
-    /* Control with mismatched bound arg types + lower explicit %id + second radio group */
+    /* Control with mismatched bound arg types + lower explicit %id + positional %id + second radio group */
     {
         char dummy_s[4] = {'a', 'b', 'c', 'd'};
+        int32_t pos_id = 70;
         ofui_arg_list_t mis;
         memset(&mis, 0, sizeof(mis));
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 5; i++) {
             mis.items[i] = (ofui_arg_t){OFUI_ARG_CHAR, 0u, {0u, 0u}, 4u, dummy_s,
                                         {OFUI_CB_NOARG, NULL, NULL}};
         }
-        mis.count = 6u;
+        mis.items[5] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &pos_id,
+                                    {OFUI_CB_NOARG, NULL, NULL}};
+        mis.items[6] = (ofui_arg_t){OFUI_ARG_CHAR, 0u, {0u, 0u}, 4u, dummy_s,
+                                    {OFUI_CB_NOARG, NULL, NULL}};
+        mis.items[7] = (ofui_arg_t){OFUI_ARG_CHAR, 0u, {0u, 0u}, 4u, dummy_s,
+                                    {OFUI_CB_NOARG, NULL, NULL}};
+        mis.count = 8u;
         OFUI_ASSERT_EQ_INT(
             ofui_form_build(ctx, 0u,
-                            ofui_sv_from_cstr("%id[50]%rd%id[5]%rf%ck[c]%rb[r1]%nl%rb[r2]%bt[b]"),
+                            ofui_sv_from_cstr("%id[50]%rd%id[5]%rf%`rb[c]%rb[r1]%nl%rb[r2]%bt[b]%id%st%id%rs"),
                             &mis, &form, &diag),
             OFUI_OK);
         OFUI_ASSERT_EQ_INT(ofui_form_set_checked(form, 52, true), OFUI_OK);
+        OFUI_ASSERT(ofui_form_find_ctrl(form, 70) != NULL);
+        ofui_form_destroy(form);
+
+        /* Positional %id with non-NULL empty args covers arg_cursor >= args->count */
+        ofui_arg_list_t empty_a;
+        memset(&empty_a, 0, sizeof(empty_a));
+        OFUI_ASSERT_EQ_INT(
+            ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%id%rs"), &empty_a, &form, &diag),
+            OFUI_OK);
         ofui_form_destroy(form);
     }
 
-    /* Control with no bound args + literal text + %ef/%dd/%ir */
+    /* Control with no bound args + literal text + %wx/%we/%wg/%wc/%dd/%df + positional %id without args */
     OFUI_ASSERT_EQ_INT(
-        ofui_form_build(ctx, 0u, ofui_sv_from_cstr("Hi%ef%dd%ir%rd%rs%ck[c]%rb[r]"), NULL, &form,
-                        &diag),
+        ofui_form_build(ctx, 0u, ofui_sv_from_cstr("Hi%id%wx%we%wg%wc%dd%df%rd%rs%`rb[c]%rb[r]"), NULL,
+                        &form, &diag),
         OFUI_OK);
-    OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 2, "1.5"), OFUI_OK);
-    OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 5, "7"), OFUI_OK);
-    OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 6, "txt"), OFUI_OK);
-    OFUI_ASSERT_EQ_INT(ofui_form_set_checked(form, 7, true), OFUI_OK);
-    OFUI_ASSERT_EQ_INT(ofui_form_set_checked(form, 8, true), OFUI_OK);
-    OFUI_ASSERT_EQ_INT(ofui_form_set_checked(form, 8, false), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 6, "7"), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 7, "1.5"), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 8, "7"), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 9, "txt"), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_checked(form, 10, true), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_checked(form, 11, true), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_checked(form, 11, false), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_form_sync_from_vars(form), OFUI_OK);
     ofui_form_destroy(form);
     ofui_ctx_destroy(ctx);
@@ -292,7 +309,7 @@ static void test_form_errors_oom_and_cocoa_controls(void) {
     wd.h = 300;
     uintptr_t cwh = 0u;
     OFUI_ASSERT_EQ_INT(cpal.window_create(&cst, &wd, &cwh, &diag), OFUI_OK);
-    const char *cfmt = "%st[Hi]%ic[x]%id[1]%tt[Tip]%bt[Go]%id[2]%ck[Chk]%id[3]%rb[Rad]%id[4]%*rs%id[5]%rs";
+    const char *cfmt = "%st[Hi]%ic[x]%id[1]%th[Tip]%bt[Go]%id[2]%`rb[Chk]%id[3]%rb[Rad]%id[4]%*rs%id[5]%rs";
     OFUI_ASSERT_EQ_INT(ofui_form_build(ctx, cwh, ofui_sv_from_cstr(cfmt), NULL, &form, &diag),
                        OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_form_set_text(form, 5, "Updated"), OFUI_OK);

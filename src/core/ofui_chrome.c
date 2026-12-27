@@ -322,7 +322,8 @@ ofui_status_t ofui_toolbar_build(ofui_ctx_t *ctx,
     int32_t next_id = 1;
     for (size_t i = 0u; i < ast.node_count; i++) {
         const ofui_node_t *n = &ast.nodes[i];
-        if (n->kind != OFUI_NODE_DIRECTIVE || strcmp(n->code, "tb") != 0) {
+        if (n->kind != OFUI_NODE_DIRECTIVE ||
+            (strcmp(n->code, "mb") != 0 && strcmp(n->code, "tt") != 0)) {
             continue;
         }
         for (size_t j = 0u; j < n->item_count; j++) {

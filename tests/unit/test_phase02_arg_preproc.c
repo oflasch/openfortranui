@@ -269,7 +269,7 @@ static void custom_winop(ofui_str_view_t fmt, ofui_arg_list_t *args) {
     g_winop_called++;
 }
 
-static int32_t custom_info_hook(ofui_str_view_t key) {
+static int64_t custom_info_hook(ofui_str_view_t key) {
     (void)key;
     return 77;
 }
@@ -283,7 +283,7 @@ static void custom_update_hook(const ofui_arg_t *target) {
     (void)target;
 }
 
-extern void ofui_cfi_set_runtime_hooks(int32_t (*info_fn)(ofui_str_view_t),
+extern void ofui_cfi_set_runtime_hooks(int64_t (*info_fn)(ofui_str_view_t),
                                        void (*string_fn)(ofui_str_view_t, char *, size_t),
                                        void (*update_fn)(const ofui_arg_t *));
 
@@ -301,13 +301,19 @@ static void test_dispatch_hooks(void) {
     ofui_set_dispatch_hooks(NULL, NULL);
 
     ofui_cfi_set_runtime_hooks(custom_info_hook, custom_string_hook, custom_update_hook);
-    extern int32_t ofui_cfi_clearwin_info(const void *key);
-    extern void ofui_cfi_clearwin_string(const void *key, void *out_str);
+    extern int64_t ofui_cfi_clearwin_info(const void *key);
+    extern int32_t ofui_cfi_clearwin_string_buf(const void *key, char *out_buf);
     extern void ofui_cfi_window_update(const void *target);
+    extern void ofui_cfi_write_char(void *d, ofui_str_view_t sv);
     ofui_cfi_window_update(NULL);
-    OFUI_ASSERT_EQ_INT(ofui_cfi_clearwin_info(NULL), 77);
-    ofui_cfi_clearwin_string(NULL, NULL);
-    /* Exercise string_hook with a valid CFI descriptor via ISO_Fortran_binding.h */
+    OFUI_ASSERT_EQ_INT((int)ofui_cfi_clearwin_info(NULL), 77);
+    {
+        char out_buf[256];
+        memset(out_buf, 0, sizeof(out_buf));
+        int32_t len = ofui_cfi_clearwin_string_buf(NULL, out_buf);
+        OFUI_ASSERT_EQ_INT(len, 8);
+        OFUI_ASSERT(memcmp(out_buf, "HOOK_STR", 8u) == 0);
+    }
     {
         char fbuf[16];
         CFI_CDESC_T(0) cdesc;
@@ -316,23 +322,12 @@ static void test_dispatch_hooks(void) {
         cdesc.elem_len = sizeof(fbuf);
         cdesc.type = CFI_type_char;
         cdesc.rank = 0;
-        ofui_cfi_clearwin_string(NULL, &cdesc);
+        ofui_cfi_write_char(&cdesc, ofui_sv_from_cstr("HOOK_STR"));
         OFUI_ASSERT(memcmp(fbuf, "HOOK_STR        ", 16u) == 0);
+        ofui_cfi_write_char(NULL, ofui_sv_from_cstr("NOOP"));
     }
-    extern void ofui_cfi_get_control_text(int32_t ctrl_id, void *out_str);
-    extern void ofui_cfi_grid_get_cell(int32_t row, int32_t col, void *out_str);
-    extern void ofui_cfi_get_file_name(const void *title, void *out_path);
-    extern void ofui_cfi_get_filtered_file(const void *title, const void *filter, void *out_path);
-    extern void ofui_cfi_paste_clipboard(void *out_text);
-    extern void ofui_cfi_get_profile(const void *s, const void *k, const void *d, void *out_val);
-    ofui_cfi_get_control_text(1, NULL);
-    ofui_cfi_grid_get_cell(1, 1, NULL);
-    ofui_cfi_get_file_name(NULL, NULL);
-    ofui_cfi_get_filtered_file(NULL, NULL, NULL);
-    ofui_cfi_paste_clipboard(NULL);
-    ofui_cfi_get_profile(NULL, NULL, NULL, NULL);
     ofui_cfi_set_runtime_hooks(NULL, NULL, NULL);
-    OFUI_ASSERT_EQ_INT(ofui_cfi_clearwin_info(NULL), 0);
+    OFUI_ASSERT_EQ_INT((int)ofui_cfi_clearwin_info(NULL), 0);
 }
 
 int main(void) {

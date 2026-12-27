@@ -8,6 +8,21 @@
 
 static ofui_plot_opts_t g_default_plot_opts;
 static bool g_default_plot_opts_init = false;
+static ofui_plot_range_t g_last_plot_range = {0.0, 1.0, 0.0, 1.0};
+
+/* All 50 cross-platform official ClearWin+ %pl / WINOP@ options */
+static const char *const k_official_pl_options[] = {
+    "scale=linear", "scale=log_linear", "scale=linear_log", "scale=log_log",
+    "n_graphs", "x_axis", "y_axis", "title", "x_array",
+    "y_min", "y_max", "colour", "color", "style", "native",
+    "link=none", "link=lines", "link=curves", "link=columns", "link=bars",
+    "symbol", "symbol_size", "width", "smoothing", "dx", "dy",
+    "x_sigfigs", "y_sigfigs", "independent", "framed", "frame",
+    "x_max", "x_min", "margin", "axes_pen", "frame_pen", "tick_len",
+    "fixed_aspect", "external_ticks", "gridlines", "stacked", "external",
+    "full_mouse_input", "box_selection", "line_selection", "free_selection",
+    "hscroll", "vscroll", "pen_style", "function"
+};
 
 static const ofui_color_t g_plot_palette[6] = {
     {31u, 119u, 180u, 255u},
@@ -21,23 +36,46 @@ static const ofui_color_t g_plot_palette[6] = {
 ofui_plot_opts_t ofui_plot_opts_default(void) {
     ofui_plot_opts_t o;
     memset(&o, 0, sizeof(o));
+    o.native_mode = true;
     o.frame = true;
-    o.etched = false;
-    o.gridlines = false;
-    o.legend = false;
-    o.logx = false;
-    o.logy = false;
     o.color = g_plot_palette[0];
+    o.n_graphs = 1;
     o.line_width = 1;
+    o.symbol_size = 8;
+    o.x_sigfigs = 2;
+    o.y_sigfigs = 2;
+    o.axes_pen = 1;
+    o.frame_pen = 1;
+    o.tick_len = 4;
+    o.link = OFUI_LINK_LINES;
     o.symbol = OFUI_SYM_NONE;
     o.bar_mode = OFUI_BAR_VERTICAL;
     o.bins = 8;
     o.yaw_deg = 35.0;
     o.pitch_deg = 25.0;
     o.zoom = 1.0;
-    o.pan_x = 0.0;
-    o.pan_y = 0.0;
     return o;
+}
+
+bool ofui_plot_option_is_official(ofui_str_view_t opt_name) {
+    size_t n = sizeof(k_official_pl_options) / sizeof(k_official_pl_options[0]);
+    for (size_t i = 0u; i < n; i++) {
+        if (ofui_sv_equals_ci(opt_name, ofui_sv_from_cstr(k_official_pl_options[i]))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+size_t ofui_plot_option_count(void) {
+    return sizeof(k_official_pl_options) / sizeof(k_official_pl_options[0]);
+}
+
+const char *ofui_plot_option_at(size_t index) {
+    if (index >= ofui_plot_option_count()) {
+        return NULL;
+    }
+    return k_official_pl_options[index];
 }
 
 ofui_plot_opts_t *ofui_plot_default_opts_get(void) {
@@ -53,9 +91,15 @@ void ofui_plot_default_opts_reset(void) {
     g_default_plot_opts_init = true;
 }
 
+ofui_plot_range_t *ofui_plot_last_range_get(void) {
+    return &g_last_plot_range;
+}
+
 static ofui_str_view_t trim_quotes(ofui_str_view_t v) {
     v = ofui_sv_trim(v);
-    if (v.len >= 2u && v.data[0] == '\'' && v.data[v.len - 1u] == '\'') {
+    if (v.len >= 2u &&
+        ((v.data[0] == '\'' && v.data[v.len - 1u] == '\'') ||
+         (v.data[0] == '"' && v.data[v.len - 1u] == '"'))) {
         v.data += 1;
         v.len -= 2u;
     }
@@ -64,6 +108,158 @@ static ofui_str_view_t trim_quotes(ofui_str_view_t v) {
 
 static bool sv_eq(ofui_str_view_t v, const char *s) {
     return ofui_sv_equals_ci(v, ofui_sv_from_cstr(s));
+}
+
+typedef struct flag_binding {
+    const char *name;
+    size_t offset;
+    bool value;
+} flag_binding_t;
+
+static void apply_plot_flag(ofui_str_view_t tok, ofui_plot_opts_t *opts) {
+    static const flag_binding_t k_flags[] = {
+        {"native", offsetof(ofui_plot_opts_t, native_mode), true},
+        {"frame", offsetof(ofui_plot_opts_t, frame), true},
+        {"framed", offsetof(ofui_plot_opts_t, framed), true},
+        {"external_ticks", offsetof(ofui_plot_opts_t, external_ticks), true},
+        {"gridlines", offsetof(ofui_plot_opts_t, gridlines), true},
+        {"x_array", offsetof(ofui_plot_opts_t, x_array), true},
+        {"independent", offsetof(ofui_plot_opts_t, independent), true},
+        {"stacked", offsetof(ofui_plot_opts_t, stacked), true},
+        {"external", offsetof(ofui_plot_opts_t, external_dc), true},
+        {"fixed_aspect", offsetof(ofui_plot_opts_t, fixed_aspect), true},
+        {"full_mouse_input", offsetof(ofui_plot_opts_t, full_mouse_input), true},
+        {"box_selection", offsetof(ofui_plot_opts_t, box_selection), true},
+        {"line_selection", offsetof(ofui_plot_opts_t, line_selection), true},
+        {"free_selection", offsetof(ofui_plot_opts_t, free_selection), true},
+        {"hscroll", offsetof(ofui_plot_opts_t, hscroll), true},
+        {"vscroll", offsetof(ofui_plot_opts_t, vscroll), true}
+    };
+    size_t n = sizeof(k_flags) / sizeof(k_flags[0]);
+    for (size_t i = 0u; i < n; i++) {
+        if (sv_eq(tok, k_flags[i].name)) {
+            bool *ptr = (bool *)((char *)opts + k_flags[i].offset);
+            *ptr = k_flags[i].value;
+            return;
+        }
+    }
+}
+
+typedef struct int_binding {
+    const char *name;
+    size_t offset;
+    int32_t min_v;
+    int32_t max_v;
+} int_binding_t;
+
+typedef struct dbl_binding {
+    const char *name;
+    size_t offset;
+    size_t flag_offset;
+} dbl_binding_t;
+
+static void apply_plot_kv(ofui_str_view_t key, ofui_str_view_t val, ofui_plot_opts_t *opts) {
+    char numbuf[64];
+    ofui_sv_copy_to_buf(val, numbuf, sizeof(numbuf));
+
+    if (sv_eq(key, "title")) {
+        ofui_sv_copy_to_buf(val, opts->title, sizeof(opts->title));
+        return;
+    }
+    if (sv_eq(key, "x_axis")) {
+        ofui_sv_copy_to_buf(val, opts->x_axis, sizeof(opts->x_axis));
+        return;
+    }
+    if (sv_eq(key, "y_axis")) {
+        ofui_sv_copy_to_buf(val, opts->y_axis, sizeof(opts->y_axis));
+        return;
+    }
+    if (sv_eq(key, "colour") || sv_eq(key, "color")) {
+        ofui_color_t c;
+        if (ofui_color_parse(val, &c) == OFUI_OK) {
+            opts->color = c;
+        }
+        return;
+    }
+    if (sv_eq(key, "scale")) {
+        opts->logx = sv_eq(val, "linear_log") || sv_eq(val, "log_log");
+        opts->logy = sv_eq(val, "log_linear") || sv_eq(val, "log_log");
+        return;
+    }
+    if (sv_eq(key, "link")) {
+        static const char *const k_links[5] = {"none", "lines", "curves", "columns", "bars"};
+        for (size_t i = 0u; i < 5u; i++) {
+            if (sv_eq(val, k_links[i])) {
+                opts->link = (ofui_plot_link_t)i;
+                return;
+            }
+        }
+        return;
+    }
+    if (sv_eq(key, "margin")) {
+        int32_t m = (int32_t)strtol(numbuf, NULL, 10);
+        opts->margin_l = m;
+        opts->margin_t = m;
+        opts->margin_r = m;
+        opts->margin_b = m;
+        return;
+    }
+    if (sv_eq(key, "symbol")) {
+        int32_t sym = (int32_t)strtol(numbuf, NULL, 10);
+        if (sym < 0) {
+            sym = 0;
+        } else if (sym > 13) {
+            sym = 13;
+        }
+        opts->symbol = (ofui_plot_symbol_t)sym;
+        return;
+    }
+
+    static const int_binding_t k_ints[] = {
+        {"n_graphs", offsetof(ofui_plot_opts_t, n_graphs), 1, 64},
+        {"style", offsetof(ofui_plot_opts_t, style), 0, 1},
+        {"width", offsetof(ofui_plot_opts_t, line_width), 1, 32},
+        {"pen_style", offsetof(ofui_plot_opts_t, pen_style), 0, 4},
+        {"symbol_size", offsetof(ofui_plot_opts_t, symbol_size), 2, 64},
+        {"smoothing", offsetof(ofui_plot_opts_t, smoothing), 0, 5},
+        {"x_sigfigs", offsetof(ofui_plot_opts_t, x_sigfigs), 1, 12},
+        {"y_sigfigs", offsetof(ofui_plot_opts_t, y_sigfigs), 1, 12},
+        {"axes_pen", offsetof(ofui_plot_opts_t, axes_pen), 1, 8},
+        {"frame_pen", offsetof(ofui_plot_opts_t, frame_pen), 1, 8},
+        {"tick_len", offsetof(ofui_plot_opts_t, tick_len), 1, 32}
+    };
+    size_t n_ints = sizeof(k_ints) / sizeof(k_ints[0]);
+    for (size_t i = 0u; i < n_ints; i++) {
+        if (sv_eq(key, k_ints[i].name)) {
+            int32_t v = (int32_t)strtol(numbuf, NULL, 10);
+            if (v < k_ints[i].min_v) {
+                v = k_ints[i].min_v;
+            } else if (v > k_ints[i].max_v) {
+                v = k_ints[i].max_v;
+            }
+            *(int32_t *)((char *)opts + k_ints[i].offset) = v;
+            return;
+        }
+    }
+
+    static const dbl_binding_t k_dbls[] = {
+        {"x_min", offsetof(ofui_plot_opts_t, x_min), offsetof(ofui_plot_opts_t, has_xmin)},
+        {"x_max", offsetof(ofui_plot_opts_t, x_max), offsetof(ofui_plot_opts_t, has_xmax)},
+        {"y_min", offsetof(ofui_plot_opts_t, y_min), offsetof(ofui_plot_opts_t, has_ymin)},
+        {"y_max", offsetof(ofui_plot_opts_t, y_max), offsetof(ofui_plot_opts_t, has_ymax)},
+        {"dx", offsetof(ofui_plot_opts_t, dx), 0u},
+        {"dy", offsetof(ofui_plot_opts_t, dy), 0u}
+    };
+    size_t n_dbls = sizeof(k_dbls) / sizeof(k_dbls[0]);
+    for (size_t i = 0u; i < n_dbls; i++) {
+        if (sv_eq(key, k_dbls[i].name)) {
+            *(double *)((char *)opts + k_dbls[i].offset) = strtod(numbuf, NULL);
+            if (k_dbls[i].flag_offset != 0u) {
+                *(bool *)((char *)opts + k_dbls[i].flag_offset) = true;
+            }
+            return;
+        }
+    }
 }
 
 static void apply_plot_option(ofui_str_view_t tok, ofui_plot_opts_t *opts) {
@@ -76,75 +272,12 @@ static void apply_plot_option(ofui_str_view_t tok, ofui_plot_opts_t *opts) {
         }
     }
     if (eq == tok.len) {
-        if (sv_eq(tok, "frame")) {
-            opts->frame = true;
-        } else if (sv_eq(tok, "noframe")) {
-            opts->frame = false;
-        } else if (sv_eq(tok, "etched")) {
-            opts->etched = true;
-        } else if (sv_eq(tok, "noetched")) {
-            opts->etched = false;
-        } else if (sv_eq(tok, "gridlines")) {
-            opts->gridlines = true;
-        } else if (sv_eq(tok, "nogrid")) {
-            opts->gridlines = false;
-        } else if (sv_eq(tok, "legend")) {
-            opts->legend = true;
-        } else if (sv_eq(tok, "nolegend")) {
-            opts->legend = false;
-        } else if (sv_eq(tok, "logx")) {
-            opts->logx = true;
-        } else if (sv_eq(tok, "logy")) {
-            opts->logy = true;
-        }
+        apply_plot_flag(tok, opts);
         return;
     }
-
     ofui_str_view_t key = ofui_sv_trim(ofui_sv_from_parts(tok.data, eq));
     ofui_str_view_t val = trim_quotes(ofui_sv_from_parts(tok.data + eq + 1u, tok.len - eq - 1u));
-    char numbuf[64];
-    ofui_sv_copy_to_buf(val, numbuf, sizeof(numbuf));
-
-    if (sv_eq(key, "title")) {
-        ofui_sv_copy_to_buf(val, opts->title, sizeof(opts->title));
-    } else if (sv_eq(key, "subtitle")) {
-        ofui_sv_copy_to_buf(val, opts->subtitle, sizeof(opts->subtitle));
-    } else if (sv_eq(key, "xlabel")) {
-        ofui_sv_copy_to_buf(val, opts->xlabel, sizeof(opts->xlabel));
-    } else if (sv_eq(key, "ylabel")) {
-        ofui_sv_copy_to_buf(val, opts->ylabel, sizeof(opts->ylabel));
-    } else if (sv_eq(key, "colour") || sv_eq(key, "color")) {
-        ofui_color_t c;
-        if (ofui_color_parse(val, &c) == OFUI_OK) {
-            opts->color = c;
-        }
-    } else if (sv_eq(key, "width")) {
-        int32_t w = (int32_t)strtol(numbuf, NULL, 10);
-        opts->line_width = (w < 1) ? 1 : w;
-    } else if (sv_eq(key, "symbol")) {
-        int32_t sym = (int32_t)strtol(numbuf, NULL, 10);
-        if (sym < 0) {
-            sym = 0;
-        } else if (sym > 5) {
-            sym = 5;
-        }
-        opts->symbol = (ofui_plot_symbol_t)sym;
-    } else if (sv_eq(key, "bins")) {
-        int32_t b = (int32_t)strtol(numbuf, NULL, 10);
-        opts->bins = (b < 1) ? 1 : b;
-    } else if (sv_eq(key, "yaw")) {
-        opts->yaw_deg = strtod(numbuf, NULL);
-    } else if (sv_eq(key, "pitch")) {
-        opts->pitch_deg = strtod(numbuf, NULL);
-    } else if (sv_eq(key, "barmode")) {
-        if (sv_eq(val, "grouped")) {
-            opts->bar_mode = OFUI_BAR_GROUPED;
-        } else if (sv_eq(val, "stacked")) {
-            opts->bar_mode = OFUI_BAR_STACKED;
-        } else {
-            opts->bar_mode = OFUI_BAR_VERTICAL;
-        }
-    }
+    apply_plot_kv(key, val, opts);
 }
 
 ofui_status_t ofui_plot_parse_options(ofui_str_view_t text,
@@ -167,7 +300,7 @@ ofui_status_t ofui_plot_parse_options(ofui_str_view_t text,
     size_t start = 0u;
     bool in_quote = false;
     for (size_t i = 0u; i <= body.len; i++) {
-        if (i < body.len && body.data[i] == '\'') {
+        if (i < body.len && (body.data[i] == '\'' || body.data[i] == '"')) {
             in_quote = !in_quote;
         } else if (i == body.len || (body.data[i] == ',' && !in_quote)) {
             if (i > start) {
@@ -177,6 +310,85 @@ ofui_status_t ofui_plot_parse_options(ofui_str_view_t text,
         }
     }
     return OFUI_OK;
+}
+
+int32_t ofui_plot_change_int(ofui_plot_opts_t *opts, ofui_str_view_t opt, int32_t val) {
+    if (opts == NULL) {
+        return 1;
+    }
+    if (sv_eq(opt, "symbol")) {
+        opts->symbol = (ofui_plot_symbol_t)val;
+        return 0;
+    }
+    if (sv_eq(opt, "link")) {
+        opts->link = (ofui_plot_link_t)val;
+        return 0;
+    }
+    if (sv_eq(opt, "pen_style")) {
+        opts->pen_style = val;
+        return 0;
+    }
+    if (sv_eq(opt, "colour") || sv_eq(opt, "color")) {
+        uint32_t u = (uint32_t)val;
+        opts->color = ofui_color_rgb((uint8_t)(u & 0xFFu), (uint8_t)((u >> 8) & 0xFFu),
+                                     (uint8_t)((u >> 16) & 0xFFu));
+        return 0;
+    }
+    return 1;
+}
+
+int32_t ofui_plot_change_dbl(ofui_plot_opts_t *opts, ofui_str_view_t opt, double val) {
+    if (opts == NULL) {
+        return 1;
+    }
+    if (sv_eq(opt, "x_min")) {
+        opts->x_min = val;
+        opts->has_xmin = true;
+        return 0;
+    }
+    if (sv_eq(opt, "x_max")) {
+        opts->x_max = val;
+        opts->has_xmax = true;
+        return 0;
+    }
+    if (sv_eq(opt, "y_min")) {
+        opts->y_min = val;
+        opts->has_ymin = true;
+        return 0;
+    }
+    if (sv_eq(opt, "y_max")) {
+        opts->y_max = val;
+        opts->has_ymax = true;
+        return 0;
+    }
+    if (sv_eq(opt, "dx")) {
+        opts->dx = val;
+        return 0;
+    }
+    if (sv_eq(opt, "dy")) {
+        opts->dy = val;
+        return 0;
+    }
+    return 1;
+}
+
+int32_t ofui_plot_change_chr(ofui_plot_opts_t *opts, ofui_str_view_t opt, ofui_str_view_t val) {
+    if (opts == NULL) {
+        return 1;
+    }
+    if (sv_eq(opt, "title")) {
+        ofui_sv_copy_to_buf(val, opts->title, sizeof(opts->title));
+        return 0;
+    }
+    if (sv_eq(opt, "x_axis")) {
+        ofui_sv_copy_to_buf(val, opts->x_axis, sizeof(opts->x_axis));
+        return 0;
+    }
+    if (sv_eq(opt, "y_axis")) {
+        ofui_sv_copy_to_buf(val, opts->y_axis, sizeof(opts->y_axis));
+        return 0;
+    }
+    return 1;
 }
 
 static ofui_rect_t plot_inner_rect(const ofui_canvas_t *canvas) {
@@ -301,6 +513,25 @@ static void data_to_pixel(const ofui_rect_t *pr,
     *oy = pr->y + pr->h - (int32_t)llround(ty * (double)pr->h);
 }
 
+ofui_status_t ofui_plot_data_to_point(const ofui_canvas_t *canvas,
+                                      const ofui_plot_range_t *range,
+                                      bool logx,
+                                      bool logy,
+                                      double x,
+                                      double y,
+                                      double *out_px,
+                                      double *out_py) {
+    if (canvas == NULL || range == NULL || out_px == NULL || out_py == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_rect_t pr = plot_inner_rect(canvas);
+    double tx = map_axis_norm(x, range->xmin, range->xmax, logx);
+    double ty = map_axis_norm(y, range->ymin, range->ymax, logy);
+    *out_px = (double)pr.x + tx * (double)pr.w;
+    *out_py = (double)(pr.y + pr.h) - ty * (double)pr.h;
+    return OFUI_OK;
+}
+
 ofui_status_t ofui_plot_cursor_to_data(const ofui_canvas_t *canvas,
                                        const ofui_plot_range_t *range,
                                        bool logx,
@@ -343,45 +574,59 @@ static void draw_plot_frame(ofui_canvas_t *canvas, const ofui_plot_opts_t *opts,
             (void)ofui_canvas_draw_line(canvas, pr.x, gy, pr.x + pr.w, gy);
         }
     }
-    if (opts->frame) {
-        ofui_canvas_set_pen(canvas, ofui_color_rgb(40u, 40u, 40u), 1, false);
+    if (opts->frame || opts->framed || opts->external_ticks) {
+        ofui_canvas_set_pen(canvas, ofui_color_rgb(40u, 40u, 40u), opts->frame_pen, false);
         (void)ofui_canvas_draw_rect(canvas, pr.x, pr.y, pr.w, pr.h);
-    }
-    if (opts->etched) {
-        ofui_canvas_set_pen(canvas, ofui_color_rgb(160u, 160u, 160u), 1, false);
-        (void)ofui_canvas_draw_rect(canvas, pr.x - 2, pr.y - 2, pr.w + 4, pr.h + 4);
     }
     ofui_canvas_set_pen(canvas, ofui_color_rgb(20u, 20u, 20u), 1, false);
     if (opts->title[0] != '\0') {
         (void)ofui_canvas_draw_text(canvas, pr.x, 4, opts->title);
     }
-    if (opts->subtitle[0] != '\0') {
-        (void)ofui_canvas_draw_text(canvas, pr.x, 12, opts->subtitle);
+    if (opts->x_axis[0] != '\0') {
+        (void)ofui_canvas_draw_text(canvas, pr.x + pr.w / 3, pr.y + pr.h + 4, opts->x_axis);
     }
-    if (opts->xlabel[0] != '\0') {
-        (void)ofui_canvas_draw_text(canvas, pr.x + pr.w / 3, pr.y + pr.h + 4, opts->xlabel);
-    }
-    if (opts->ylabel[0] != '\0') {
-        (void)ofui_canvas_draw_text(canvas, 2, pr.y + pr.h / 2, opts->ylabel);
+    if (opts->y_axis[0] != '\0') {
+        (void)ofui_canvas_draw_text(canvas, 2, pr.y + pr.h / 2, opts->y_axis);
     }
 }
 
 static void draw_symbol(ofui_canvas_t *canvas, ofui_plot_symbol_t sym, int32_t x, int32_t y) {
-    if (sym == OFUI_SYM_CIRCLE) {
-        (void)ofui_canvas_draw_ellipse(canvas, x, y, 3, 3);
-    } else if (sym == OFUI_SYM_SQUARE) {
+    int32_t up_x[3] = {x, x - 3, x + 3};
+    int32_t up_y[3] = {y - 3, y + 3, y + 3};
+    int32_t dn_x[3] = {x, x - 3, x + 3};
+    int32_t dn_y[3] = {y + 3, y - 3, y - 3};
+    int32_t rh_x[4] = {x, x + 3, x, x - 3};
+    int32_t rh_y[4] = {y - 3, y, y + 3, y};
+
+    if (sym == OFUI_SYM_BOX) {
         (void)ofui_canvas_draw_rect(canvas, x - 2, y - 2, 5, 5);
+    } else if (sym == OFUI_SYM_TRIANGLE) {
+        (void)ofui_canvas_draw_polygon(canvas, up_x, up_y, 3u);
+    } else if (sym == OFUI_SYM_INV_TRIANGLE) {
+        (void)ofui_canvas_draw_polygon(canvas, dn_x, dn_y, 3u);
+    } else if (sym == OFUI_SYM_RHOMBUS) {
+        (void)ofui_canvas_draw_polygon(canvas, rh_x, rh_y, 4u);
+    } else if (sym == OFUI_SYM_STAR) {
+        (void)ofui_canvas_draw_polygon(canvas, up_x, up_y, 3u);
+        (void)ofui_canvas_draw_polygon(canvas, dn_x, dn_y, 3u);
+    } else if (sym == OFUI_SYM_FILLED_BOX) {
+        (void)ofui_canvas_fill_rect(canvas, x - 2, y - 2, 5, 5);
+    } else if (sym == OFUI_SYM_FILLED_TRIANGLE) {
+        (void)ofui_canvas_fill_polygon(canvas, up_x, up_y, 3u);
+    } else if (sym == OFUI_SYM_FILLED_INV_TRIANGLE) {
+        (void)ofui_canvas_fill_polygon(canvas, dn_x, dn_y, 3u);
+    } else if (sym == OFUI_SYM_FILLED_RHOMBUS) {
+        (void)ofui_canvas_fill_polygon(canvas, rh_x, rh_y, 4u);
+    } else if (sym == OFUI_SYM_CIRCLE) {
+        (void)ofui_canvas_draw_ellipse(canvas, x, y, 3, 3);
+    } else if (sym == OFUI_SYM_DISC) {
+        (void)ofui_canvas_fill_ellipse(canvas, x, y, 3, 3);
+    } else if (sym == OFUI_SYM_PLUS) {
+        (void)ofui_canvas_draw_line(canvas, x - 3, y, x + 3, y);
+        (void)ofui_canvas_draw_line(canvas, x, y - 3, x, y + 3);
     } else if (sym == OFUI_SYM_CROSS) {
         (void)ofui_canvas_draw_line(canvas, x - 3, y - 3, x + 3, y + 3);
         (void)ofui_canvas_draw_line(canvas, x - 3, y + 3, x + 3, y - 3);
-    } else if (sym == OFUI_SYM_TRIANGLE) {
-        int32_t tx[3] = {x, x - 3, x + 3};
-        int32_t ty[3] = {y - 3, y + 3, y + 3};
-        (void)ofui_canvas_draw_polygon(canvas, tx, ty, 3u);
-    } else if (sym == OFUI_SYM_DIAMOND) {
-        int32_t dx[4] = {x, x + 3, x, x - 3};
-        int32_t dy[4] = {y - 3, y, y + 3, y};
-        (void)ofui_canvas_draw_polygon(canvas, dx, dy, 4u);
     }
 }
 
@@ -397,7 +642,6 @@ ofui_status_t ofui_plot_xy(ofui_canvas_t *canvas,
     ofui_rect_t pr = plot_inner_rect(canvas);
     draw_plot_frame(canvas, o, pr);
 
-    /* Compute combined range across all series */
     ofui_plot_range_t range;
     (void)ofui_plot_compute_range(series[0].xs, series[0].ys, series[0].count, o->logx, o->logy, &range);
     for (size_t s = 1u; s < series_count; s++) {
@@ -419,10 +663,24 @@ ofui_status_t ofui_plot_xy(ofui_canvas_t *canvas,
             range.ymax = sr.ymax;
         }
     }
+    if (o->has_xmin) {
+        range.xmin = o->x_min;
+    }
+    if (o->has_xmax) {
+        range.xmax = o->x_max;
+    }
+    if (o->has_ymin) {
+        range.ymin = o->y_min;
+    }
+    if (o->has_ymax) {
+        range.ymax = o->y_max;
+    }
     (void)ofui_plot_apply_zoom_pan(&range, o->zoom, o->pan_x, o->pan_y);
+    g_last_plot_range = range;
 
     for (size_t s = 0u; s < series_count; s++) {
-        ofui_canvas_set_pen(canvas, series[s].color, series[s].line_width, false);
+        ofui_canvas_set_pen(canvas, series[s].color, series[s].line_width, o->pen_style != 0);
+        ofui_canvas_set_brush(canvas, series[s].color, false);
         bool has_prev = false;
         int32_t prev_x = 0;
         int32_t prev_y = 0;
@@ -436,7 +694,7 @@ ofui_status_t ofui_plot_xy(ofui_canvas_t *canvas,
             int32_t px = 0;
             int32_t py = 0;
             data_to_pixel(&pr, &range, o->logx, o->logy, x, y, &px, &py);
-            if (has_prev) {
+            if (has_prev && o->link != OFUI_LINK_NONE) {
                 (void)ofui_canvas_draw_line(canvas, prev_x, prev_y, px, py);
             }
             draw_symbol(canvas, series[s].symbol, px, py);
@@ -451,18 +709,6 @@ ofui_status_t ofui_plot_xy(ofui_canvas_t *canvas,
             prev_x = px;
             prev_y = py;
             has_prev = true;
-        }
-    }
-
-    if (o->legend) {
-        int32_t ly = pr.y + 4;
-        for (size_t s = 0u; s < series_count; s++) {
-            if (series[s].label != NULL) {
-                ofui_canvas_set_pen(canvas, series[s].color, 1, false);
-                (void)ofui_canvas_draw_line(canvas, pr.x + 4, ly + 3, pr.x + 14, ly + 3);
-                (void)ofui_canvas_draw_text(canvas, pr.x + 18, ly, series[s].label);
-                ly += 10;
-            }
         }
     }
     return OFUI_OK;
@@ -667,8 +913,6 @@ static void edge_point(int8_t edge,
                        double lvl,
                        double *ox,
                        double *oy) {
-    /* Corners: v0=(x0,y0), v1=(x0+dx,y0), v2=(x0+dx,y0+dy), v3=(x0,y0+dy) */
-    /* Edges: 0=bottom(v0-v1), 1=right(v1-v2), 2=top(v3-v2), 3=left(v0-v3) */
     if (edge == 0) {
         double t = (lvl - v0) / (v1 - v0);
         *ox = x0 + t * dx;

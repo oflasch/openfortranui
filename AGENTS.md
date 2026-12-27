@@ -62,6 +62,10 @@ A phase is **NOT** complete until **all** of the following pass cleanly:
    - **Branch coverage tracked** on every run: **100% branch coverage** required on core logic (`src/core/`), **>= 95% branch coverage** overall.
    - Use deterministic fault-injection hooks (e.g., custom allocator hook in `ofui_ctx_t` and PAL error-return test doubles) rather than leaving defensive error paths untested.
    - Never add coverage exclusion pragmas (`LCOV_EXCL_LINE`, etc.) unless genuinely unreachable hardware/OS invariants are documented and approved by the user.
+5. **ClearWin+ Reference Index Parity Gate**:
+   - Every documented `%xx` format code, `WINOP@`/`%pl` option, `CLEARWIN_INFO@`/`CLEARWIN_STRING@` key, `CALLBACK_REASON` value, standard callback, and library routine from Silverfrost's public online ClearWin+ Reference Index (`https://www.silverfrost.com/ftn95-help/clearwinp/`) is tracked in `docs/clearwin_parity_matrix.json`.
+   - Every symbol genuinely deferred to Windows x64 / Milestone 2 must be listed in `NOT_IMPLEMENTED.md`.
+   - `python3 scripts/check_parity.py --strict` must pass with **0 Milestone 1 defects** (0 missing, 0 wrong semantics, 0 signature mismatches, 0 non-official invented `%xx` codes or `$`-routines).
 
 ### Gate 5: Refactor, Record & Hand-Off
 - Refactor for clarity while keeping all tests green and coverage at 100%.
@@ -100,8 +104,9 @@ A phase is **NOT** complete until **all** of the following pass cleanly:
 - Instead, implement variadic ClearWin+ calls (`winio$`, `winop$`) using:
   - Fixed-maximum-arity `OPTIONAL` dummy arguments (up to 64 positional arguments) passing Fortran 2018 assumed-type/assumed-rank descriptors (`TYPE(*), DIMENSION(..), OPTIONAL`) to C via `CFI_cdesc_t`, preserving exact types, kinds, array extents, and `CHARACTER` lengths with zero ABI guessing.
   - A lightweight Fortran callback wrapper `cw_cb(proc)` returning `TYPE(cw_callback_t)` (containing a `TYPE(c_funptr)` and callback signature tag) so callbacks pass cleanly through the same positional argument list alongside data arguments.
-- **Dual Naming Surface in `USE clearwin`**:
-  - Silverfrost external-compiler `$`-suffixed names (`winio$`, `winop$`, `window_update$`, `clearwin_info$`, `clearwin_string$`, etc.), compiled with `-fdollar-ok` under `gfortran` and natively supported by Intel `ifx`/`ifort`.
+- **Dual Naming Surface in `USE clrwin` (and `USE clearwin` alias)**:
+  - Official Silverfrost module name `USE clrwin`, plus `USE clearwin` re-exporting all symbols.
+  - Silverfrost external-compiler `$`-suffixed names (`winio$`, `winop$`, `window_update$`, `clearwin_info$`, `clearwin_string$`, etc.) matching Silverfrost's exact documented argument order and return types, compiled with `-fdollar-ok` under `gfortran` and natively supported by Intel `ifx`/`ifort`.
   - Clean standard-Fortran suffixless aliases (`winio`, `winop`, `window_update`, `clearwin_info`, `clearwin_string`, etc.; or `cw_`-prefixed only if a name would clash with a Fortran intrinsic).
 - **Legacy FTN95 `@` Preprocessor**:
   - `ofui-preproc` (pure C17 tool in `src/tools/preproc/`) translates legacy `@`-suffixed ClearWin+ identifiers (e.g., `winio@` -> `winio$`) while accurately preserving Fortran comments, character literals, and fixed/free source form.
@@ -119,9 +124,12 @@ A phase is **NOT** complete until **all** of the following pass cleanly:
 openfortranui/
 ├── AGENTS.md                  # This handbook
 ├── PLAN.md                    # Living 17-phase master roadmap & parity matrix
+├── NOT_IMPLEMENTED.md         # Strictly Win32-only symbols deferred to Milestone 2
 ├── README.md                  # Project overview
 ├── LICENSE                    # Apache 2.0
 ├── CMakeLists.txt             # Top-level C17 + Fortran 2018 CMake build
+├── docs/
+│   └── clearwin_parity_matrix.json # Machine-checked 721-symbol ClearWin+ Reference Index
 ├── specs/                     # Approved per-phase specs (PHASE-00-SPEC.md .. PHASE-16-SPEC.md)
 ├── include/
 │   └── ofui/                  # Public C17 headers (status, str, ctx, ast, layout, pal, graphics, ...)
@@ -142,7 +150,8 @@ openfortranui/
 │   ├── backend/               # Native backend offscreen/automated tests
 │   └── compliance/            # End-to-end ClearWin+ specification & example compliance suite
 └── scripts/
-    └── check_coverage.py      # Automated 100% line/function & branch coverage gate script
+    ├── check_coverage.py      # Automated 100% line/function & branch coverage gate script
+    └── check_parity.py        # Machine-checked ClearWin+ Reference Index parity verifier
 ```
 
 ---
@@ -163,6 +172,9 @@ ctest --test-dir build --output-on-failure
 
 # Enforce 100% line & function coverage gate (+ branch tracking)
 python3 scripts/check_coverage.py --build-dir build --min-line 100.0 --min-func 100.0 --min-core-branch 100.0 --min-branch 95.0
+
+# Enforce ClearWin+ Reference Index parity gate (0 M1 defects, NOT_IMPLEMENTED.md synced)
+python3 scripts/check_parity.py --strict
 ```
 
 ---

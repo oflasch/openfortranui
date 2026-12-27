@@ -217,21 +217,23 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 
 ## 4. ClearWin+ 100% Feature Parity Compliance Matrix
 
+> **Machine-Checked Reference Matrix**: All 721 official ClearWin+ Reference Index symbols (`%xx` format codes, `WINOP$`/`%pl` options, `CLEARWIN_INFO$`/`CLEARWIN_STRING$` keys, `CALLBACK_REASON` values, standard callbacks, Fortran routines, and `USE clrwin`) are tracked individually in [`docs/clearwin_parity_matrix.json`](docs/clearwin_parity_matrix.json) and verified on every CI run via `python3 scripts/check_parity.py --strict`. All 97 strictly Win32-only symbols deferred to Milestone 2 are listed in [`NOT_IMPLEMENTED.md`](NOT_IMPLEMENTED.md).
+
 | ClearWin+ Subsystem | Documented Features / Codes / Routines | Owning Phase(s) | macOS ARM64 | Windows x64 |
 | :--- | :--- | :--- | :---: | :---: |
-| **Format Grammar** | All `%xx` codes, modifiers, widths/precisions, nested `[...]`, options | Phase 1 | `[x]` | `[ ]` |
-| **Fortran API & Legacy `@`** | `winio$`, `winop$`, `window_update$`, suffixless aliases, `cw_cb()`, `ofui-preproc` | Phase 2 | `[x]` | `[ ]` |
-| **Layout & Styling** | `%nl`, `%cn`, `%rj`, `%sp`, `%ob`/`%cb`, `%ff`, `%fn`, `%fs`/`%ts`, `%fb`/`%fi`/`%fu`, `%tc`/`%fg`/`%bg` | Phase 3 | `[x]` | `[ ]` |
-| **Windows, Events & Info** | `%ca`, `%lw`, `%ww`/`%wh`/`%xy`, `%md`/`%ch`, `%cc`/`%ce`, `clearwin_info$`, `clearwin_string$` | Phase 4, 14 | `[x]` | `[ ]` |
-| **Basic Controls** | `%st`, `%bt`, `%pb`, `%bb`, `%id`, `%tt`, `%ck`, `%rb`, `%rs`/`%rd`/`%rf`/`%ed`/`%ef`/`%dd`/`%df`, `%if` | Phase 5, 14 | `[x]` | `[ ]` |
-| **Extended Controls** | `%eb`, `%re`, `%ls`, `%co`, `%sc`, `%sl`, `%ud`, `%pr`, `%dt` | Phase 6, 15 | `[x]` | `[ ]` |
-| **Menus, Toolbars & Status** | `%mn`, `%em`, `popup_menu$`, dynamic menu ops, accelerators, `%tb`, `%sb` | Phase 7, 15 | `[x]` | `[ ]` |
-| **Structured Containers** | Tabs/Property Sheets, Splitters, `%lv` List View, `%gd` Data Grid, `%tv` Tree View | Phase 8, 15 | `[x]` | `[ ]` |
-| **Dialogs & OS Services** | `message_box$`, `get_file_name$`, `get_filtered_file$`, `get_colour$`, `get_font$`, Clipboard, Timers, Sound, Drag-Drop, Settings, Help | Phase 9, 15 | `[x]` | `[ ]` |
-| **2D Graphics & Bitmaps** | `%gr`, `draw_*$`, `fill_*$`, `set_pen$`, `set_brush$`, `%bm`, `import/export/get_bitmap$` | Phase 10, 15 | `[x]` | `[ ]` |
-| **Scientific Plotting (`%pl`)** | SIMPLEPLOT parity: 2D X-Y, bar, histogram, pie, error bars, polar, contour, 3D surface/mesh | Phase 11 | `[x]` | `[ ]` |
-| **OpenGL (`%og`) & Printing** | `%og` 3D context, `open_printer$`, `print_window$`, `print_graphics$`, Metafiles (`PDF`/`SVG`/`EMF`) | Phase 12, 15, 16 | `[x]` | `[ ]` |
-| **Win32-Only APIs** | `%dw`/HWND, `send_message$`, EMF/WMF, Registry, `.chm` Help, DDE, ActiveX/COM (`%ax`/`%oc`) | Phase 13 (stubs), Phase 16 (native) | `[x]` *(stub)* | `[ ]` *(native)* |
+| **Format Grammar** | All 132 cross-platform `%xx` codes, modifiers, widths/precisions, nested `[...]`, options | Phase 1 | `[x]` | `[ ]` |
+| **Fortran API & Legacy `@`** | `USE clrwin` / `USE clearwin`, 263 cross-platform routines (`$` + standard aliases), `cw_cb()`, `ofui-preproc` | Phase 2 | `[x]` | `[ ]` |
+| **Layout & Styling** | `%nl`, `%cn`, `%rj`, `%rp`, `%dy`, `%ap`, `%sp`, `%sz`, `%ta`, `%ob`/`%cb`, `%ff`, `%fn`/`%fb`/`%sf`/`%fd`, `%ts`, `%bf`/`%it`/`%ul`, `%sd`/`%su`, `%tc`/`%bg`/`%bc` | Phase 3 | `[x]` | `[ ]` |
+| **Windows, Events & Info** | `%ca`, `%lw`, `%ww`, `%sy`, `%fr`/`%aw`/`%ch`, `%cc`/`%\`cc`, `%sc`, 64-bit `clearwin_info$` (63 keys), `clearwin_string$` function (13 keys), `clearwin_float$`, 63 `CALLBACK_REASON`s | Phase 4, 14 | `[x]` | `[ ]` |
+| **Basic Controls** | `%st`/`%ws`/`%wc`/`%wd`/`%we`/`%wf`/`%wg`/`%wx`, `%bt`/`%bn`/`%bb`/`%tb`/`%ib`, `%id`, `%th`, `%rb`/`%\`rb`, `%rs`/`%rd`/`%rf`/`%dd`/`%df`, `%if`, `%ic`/`%si` | Phase 5, 14 | `[x]` | `[ ]` |
+| **Extended Controls** | `%eb`, `%re`, `%ls`, `%el`, `%ms`, `%hx`/`%vx`, `%sl`, `%br`, `%ld`, `%tx`/`%ty`, `%ht`, `%eq`, `%pb`/`%dp`/`%fp`/`%ep`/`%tp`/`%up` | Phase 6, 15 | `[x]` | `[ ]` |
+| **Menus, Toolbars & Status** | `%mn`, `%em`, `%pm`, `display_popup_menu$`, `add_menu_item$`/`remove_menu_item$`, `%ac`, `%mb`/`%tt`, `%sb`/`set_status_text$` | Phase 7, 15 | `[x]` | `[ ]` |
+| **Structured Containers** | `%ps`/`%sh` Property Sheets (`new_tab$`/`current_tab$`/`delete_tab$`), `%lv` List View, `%gd` Data Grid, `%tv`/`%bv` Tree View | Phase 8, 15 | `[x]` | `[ ]` |
+| **Dialogs & OS Services** | `choose_colour$`, `choose_font$`, `get_filtered_file$`, `browse_for_folder1$`, `find_file$`, Clipboard (32/64-bit), Timers, Sound/WAV, Drag-Drop, Help | Phase 9, 15 | `[x]` | `[ ]` |
+| **2D Graphics & Bitmaps** | `%gr`, `draw_line_between$`, `draw_rectangle$`, `draw_filled_rectangle$`, `draw_ellipse$`, `draw_filled_ellipse$`, `draw_polyline$`, `draw_bezier$`, `draw_characters$`, `draw_point$`/`get_point$`, `%bm`/`%gi`, BMP/GIF/PCX/Image | Phase 10, 15 | `[x]` | `[ ]` |
+| **Scientific Plotting (`%pl`)** | All 50 cross-platform `%pl` / `WINOP$` options, `symbol=0..13`, `winop_int$/flt$/clr$/str$/fun$`, `change_plot_*$`, `get_plot_point$`/`get_plot_data$` | Phase 11 | `[x]` | `[ ]` |
+| **OpenGL (`%og`) & Printing** | `%og` 3D context, `open_printer$`/`open_printer1$`, `print_graphics$`, `open_metafile$`/`close_metafile$`, `open_svg$`/`open_svg1$`/`close_svg$` | Phase 12, 15, 16 | `[x]` | `[ ]` |
+| **Win32-Only APIs (97 symbols)** | `%ax`/`%oc` ActiveX/COM, DDE, raw Win32 `HWND`/`HDC`, Registry, `.chm` HtmlHelp, Win32 EMF (see [`NOT_IMPLEMENTED.md`](NOT_IMPLEMENTED.md)) | Phase 13 (stubs), Phase 16 (native) | `[x]` *(stub)* | `[ ]` *(native)* |
 
 ---
 

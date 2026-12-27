@@ -161,19 +161,13 @@ ofui_status_t ofui_style_apply_directive(const ofui_style_t *in_style,
     bool neg = (node->flags & OFUI_FLAG_TILDE) != 0u;
     const char *c = node->code;
 
-    if (strcmp(c, "fn") == 0) {
+    if (strcmp(c, "fn") == 0 || strcmp(c, "fb") == 0) {
         ofui_sv_copy_to_buf(ofui_sv_trim(node->raw_bracket), out_style->font.family,
                             sizeof(out_style->font.family));
         return OFUI_OK;
     }
-    if (strcmp(c, "fs") == 0) {
-        double sz = 0.0;
-        if (!parse_positive_double(node->raw_bracket, &sz)) {
-            ofui_diag_set(diag, OFUI_ERR_LAYOUT, node->offset, node->line, node->col,
-                          "invalid font size");
-            return OFUI_ERR_LAYOUT;
-        }
-        out_style->font.size_pt = sz;
+    if (strcmp(c, "sf") == 0 || strcmp(c, "fd") == 0) {
+        out_style->font = ofui_style_default().font;
         return OFUI_OK;
     }
     if (strcmp(c, "ts") == 0) {
@@ -186,16 +180,20 @@ ofui_status_t ofui_style_apply_directive(const ofui_style_t *in_style,
         out_style->font.scale = sc;
         return OFUI_OK;
     }
-    if (strcmp(c, "fb") == 0) {
+    if (strcmp(c, "bf") == 0) {
         out_style->font.bold = !neg;
         return OFUI_OK;
     }
-    if (strcmp(c, "fi") == 0) {
+    if (strcmp(c, "it") == 0) {
         out_style->font.italic = !neg;
         return OFUI_OK;
     }
-    if (strcmp(c, "fu") == 0) {
+    if (strcmp(c, "ul") == 0) {
         out_style->font.underline = !neg;
+        return OFUI_OK;
+    }
+    if (strcmp(c, "sd") == 0 || strcmp(c, "su") == 0) {
+        out_style->font.scale = neg ? 1.0 : 0.75;
         return OFUI_OK;
     }
     if (strcmp(c, "tc") == 0) {
@@ -204,17 +202,10 @@ ofui_status_t ofui_style_apply_directive(const ofui_style_t *in_style,
                           "invalid text color");
             return OFUI_ERR_LAYOUT;
         }
+        out_style->fg = out_style->text_color;
         return OFUI_OK;
     }
-    if (strcmp(c, "fg") == 0) {
-        if (ofui_color_parse(node->raw_bracket, &out_style->fg) != OFUI_OK) {
-            ofui_diag_set(diag, OFUI_ERR_LAYOUT, node->offset, node->line, node->col,
-                          "invalid foreground color");
-            return OFUI_ERR_LAYOUT;
-        }
-        return OFUI_OK;
-    }
-    if (strcmp(c, "bg") == 0) {
+    if (strcmp(c, "bg") == 0 || strcmp(c, "bc") == 0) {
         if (ofui_color_parse(node->raw_bracket, &out_style->bg) != OFUI_OK) {
             ofui_diag_set(diag, OFUI_ERR_LAYOUT, node->offset, node->line, node->col,
                           "invalid background color");
