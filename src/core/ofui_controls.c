@@ -5,6 +5,8 @@
 #include <string.h>
 
 #include "ofui/ast.h"
+#include "ofui/containers.h"
+#include "ofui/controls_ext.h"
 #include "ofui/registry.h"
 #include "ofui/runtime.h"
 
@@ -38,6 +40,7 @@ static bool parse_f64_strict(const char *s, double *out) {
 
 static bool classify_ctrl_code(const ofui_node_t *n,
                                ofui_ctrl_kind_t *out_kind,
+                               int32_t *out_native_kind,
                                bool *out_read_only,
                                bool *out_takes_arg,
                                bool *out_is_cb) {
@@ -47,58 +50,86 @@ static bool classify_ctrl_code(const ofui_node_t *n,
     *out_is_cb = false;
     if (strcmp(c, "st") == 0 || strcmp(c, "ws") == 0 || strcmp(c, "wc") == 0) {
         *out_kind = OFUI_CTRL_STATIC;
+        *out_native_kind = (int32_t)OFUI_CTRL_STATIC;
         *out_read_only = true;
         *out_takes_arg = !n->has_bracket;
         return true;
     }
     if (strcmp(c, "wd") == 0 || strcmp(c, "wx") == 0) {
         *out_kind = OFUI_CTRL_EDIT_INT;
+        *out_native_kind = (int32_t)OFUI_CTRL_STATIC;
         *out_read_only = true;
         *out_takes_arg = true;
         return true;
     }
     if (strcmp(c, "we") == 0 || strcmp(c, "wf") == 0 || strcmp(c, "wg") == 0) {
         *out_kind = OFUI_CTRL_EDIT_REAL;
+        *out_native_kind = (int32_t)OFUI_CTRL_STATIC;
         *out_read_only = true;
         *out_takes_arg = true;
         return true;
     }
     if (strcmp(c, "ic") == 0 || strcmp(c, "si") == 0) {
         *out_kind = OFUI_CTRL_ICON;
+        *out_native_kind = (int32_t)OFUI_CTRL_ICON;
         *out_read_only = true;
         return true;
     }
     if (strcmp(c, "bt") == 0 || strcmp(c, "bn") == 0) {
         *out_kind = OFUI_CTRL_BUTTON;
+        *out_native_kind = (int32_t)OFUI_CTRL_BUTTON;
         *out_takes_arg = true;
         *out_is_cb = true;
         return true;
     }
     if (strcmp(c, "bb") == 0 || strcmp(c, "tb") == 0 || strcmp(c, "ib") == 0) {
         *out_kind = OFUI_CTRL_BITMAP_BUTTON;
+        *out_native_kind = (int32_t)OFUI_CTRL_BITMAP_BUTTON;
         *out_takes_arg = true;
         *out_is_cb = true;
         return true;
     }
     if (strcmp(c, "rb") == 0) {
         *out_kind = ((n->flags & OFUI_FLAG_BACKTICK) != 0u) ? OFUI_CTRL_CHECKBOX : OFUI_CTRL_RADIO;
+        *out_native_kind = (int32_t)(*out_kind);
         *out_takes_arg = true;
         return true;
     }
     if (strcmp(c, "rs") == 0) {
         *out_kind = OFUI_CTRL_EDIT_STR;
+        *out_native_kind = (int32_t)OFUI_CTRL_EDIT_STR;
         *out_takes_arg = true;
         return true;
     }
     if (strcmp(c, "rd") == 0 || strcmp(c, "dd") == 0) {
         *out_kind = OFUI_CTRL_EDIT_INT;
+        *out_native_kind = (int32_t)OFUI_CTRL_EDIT_INT;
         *out_takes_arg = true;
         return true;
     }
     if (strcmp(c, "rf") == 0 || strcmp(c, "df") == 0) {
         *out_kind = OFUI_CTRL_EDIT_REAL;
+        *out_native_kind = (int32_t)OFUI_CTRL_EDIT_REAL;
         *out_takes_arg = true;
         return true;
+    }
+    static const struct { const char *code; int32_t nkind; } k_ext_map[] = {
+        {"eb", OFUI_EXT_MULTILINE}, {"re", OFUI_EXT_RICH_EDIT},
+        {"ls", OFUI_EXT_LISTBOX},   {"ms", OFUI_EXT_LISTBOX},
+        {"el", OFUI_EXT_COMBOBOX},  {"hx", OFUI_EXT_SCROLLBAR},
+        {"vx", OFUI_EXT_SCROLLBAR}, {"sl", OFUI_EXT_SLIDER},
+        {"br", OFUI_EXT_PROGRESS},  {"ln", OFUI_EXT_SEPARATOR},
+        {"bx", OFUI_EXT_SEPARATOR}, {"ps", OFUI_CONT_TABS},
+        {"sh", OFUI_CONT_TABS},     {"lv", OFUI_CONT_LISTVIEW},
+        {"gd", OFUI_CONT_GRID},     {"tv", OFUI_CONT_TREEVIEW},
+        {"bv", OFUI_CONT_TREEVIEW}
+    };
+    for (size_t i = 0u; i < sizeof(k_ext_map) / sizeof(k_ext_map[0]); i++) {
+        if (strcmp(c, k_ext_map[i].code) == 0) {
+            *out_kind = OFUI_CTRL_EDIT_STR;
+            *out_native_kind = k_ext_map[i].nkind;
+            return true;
+        }
     }
     return false;
 }
@@ -285,6 +316,7 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
 
         if (n->kind == OFUI_NODE_TEXT) {
             ctrl.kind = OFUI_CTRL_STATIC;
+            ctrl.native_kind = (int32_t)OFUI_CTRL_STATIC;
             ctrl.read_only = true;
             ofui_sv_copy_to_buf(n->text, ctrl.label, sizeof(ctrl.label));
             ofui_sv_copy_to_buf(n->text, ctrl.text_value, sizeof(ctrl.text_value));
@@ -330,7 +362,7 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             continue;
         } else {
             bool ro = false, takes_arg = false, is_cb = false;
-            if (!classify_ctrl_code(n, &ctrl.kind, &ro, &takes_arg, &is_cb)) {
+            if (!classify_ctrl_code(n, &ctrl.kind, &ctrl.native_kind, &ro, &takes_arg, &is_cb)) {
                 prev_was_radio = false;
                 continue;
             }
@@ -408,7 +440,7 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
         if (pal->control_create != NULL && window_handle != 0u) {
             const char *init_text =
                 ctrl.text_value[0] != '\0' ? ctrl.text_value : ctrl.label;
-            (void)pal->control_create(pal->backend_data, window_handle, (int32_t)ctrl.kind,
+            (void)pal->control_create(pal->backend_data, window_handle, ctrl.native_kind,
                                       ctrl.rect.x, ctrl.rect.y, ctrl.rect.w, ctrl.rect.h,
                                       init_text, ctrl.tooltip, ctrl.password, &ctrl.native_handle);
             push_ctrl_style(pal, &ctrl);

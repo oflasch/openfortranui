@@ -80,7 +80,7 @@ static void test_menus_and_cocoa_nsmenu(void) {
     ofui_runtime_string_query(rt, ofui_sv_from_cstr("CURRENT_MENU_ITEM"), sbuf, sizeof(sbuf));
     OFUI_ASSERT_EQ_STR(sbuf, "Open");
     ofui_runtime_string_query(rt, ofui_sv_from_cstr("CALLBACK_REASON"), sbuf, sizeof(sbuf));
-    OFUI_ASSERT_EQ_STR(sbuf, "MENU");
+    OFUI_ASSERT_EQ_STR(sbuf, "MENU_SELECTION");
 
     /* Trigger item without callback, without rt/out_ret */
     OFUI_ASSERT_EQ_INT(ofui_menu_trigger(menu, 6, NULL, NULL), OFUI_OK);

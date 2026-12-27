@@ -36,6 +36,14 @@ program test_phase_r1_cocoa_f95
     call get_window_location$(999_8, x, y, w, h)
     call ftn_assert_eq_int(w, 420, 'get_window_location$ fallback keeps last width')
 
+    ! Phase R3 live Cocoa controls sync (progress bar + %eb editor)
+    rc = winio$('%ca[R3 Cocoa]%lw%eb%br%bt[OK]')
+    call ftn_assert_eq_int(rc, 1, 'R3 Cocoa %eb/%br window opened')
+    call progress_bar$(0.75)
+    call insert_edit_string$('Cocoa Edit')
+    call edit_refresh$()
+    call stop$()
+
     call ftn_test_summary()
 contains
     ! Pure Fortran 95 callbacks — NO iso_c_binding, NO bind(c)!

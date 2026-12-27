@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "ofui/ast.h"
+#include "ofui/registry.h"
 
 static ofui_menu_bar_t *g_active_menu = NULL;
 static ofui_statusbar_t *g_active_sb = NULL;
@@ -170,13 +171,16 @@ ofui_status_t ofui_menu_trigger(ofui_menu_bar_t *menu,
     if (rt != NULL) {
         ofui_event_state_t ev;
         memset(&ev, 0, sizeof(ev));
-        ofui_sv_copy_to_buf(ofui_sv_from_cstr("MENU"), ev.callback_reason,
+        ofui_sv_copy_to_buf(ofui_sv_from_cstr("MENU_SELECTION"), ev.callback_reason,
                             sizeof(ev.callback_reason));
         ofui_sv_copy_to_buf(ofui_sv_from_cstr(it->clean_label), ev.current_menu_item,
                             sizeof(ev.current_menu_item));
         ev.control_id = item_id;
         ofui_runtime_set_event_state(rt, &ev);
     }
+    ofui_cb_reason_emit(ofui_kv_default_get(), "MENU_SELECTION");
+    (void)ofui_kv_set_str(ofui_kv_default_get(), ofui_sv_from_cstr("CURRENT_MENU_ITEM"),
+                          ofui_sv_from_cstr(it->clean_label));
     int32_t ret = 0;
     if (it->has_callback) {
         (void)ofui_arg_invoke_cb(&it->callback, item_id, &ret);

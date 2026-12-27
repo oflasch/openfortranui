@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "ofui/ast.h"
+#include "ofui/chrome.h"
 #include "ofui/controls.h"
 #include "ofui/registry.h"
 
@@ -12,6 +13,9 @@ typedef struct ofui_window_slot {
     uintptr_t native_handle;
     ofui_win_desc_t desc;
     ofui_form_t *form;
+    ofui_menu_bar_t *menu;
+    ofui_toolbar_t *toolbar;
+    ofui_statusbar_t *statusbar;
     ofui_runtime_t *owner;
     bool visible;
     bool enabled;
@@ -79,6 +83,36 @@ static bool win_cb_should_close(void *user_data) {
     return true;
 }
 
+static void destroy_slot_chrome(ofui_window_slot_t *slot) {
+    if (slot->menu != NULL) {
+        if (ofui_chrome_get_active_menu() == slot->menu) {
+            ofui_chrome_set_active_menu(NULL);
+        }
+        ofui_menu_destroy(slot->menu);
+        slot->menu = NULL;
+    }
+    if (slot->toolbar != NULL) {
+        ofui_toolbar_destroy(slot->toolbar);
+        slot->toolbar = NULL;
+    }
+    if (slot->statusbar != NULL) {
+        if (ofui_chrome_get_active_statusbar() == slot->statusbar) {
+            ofui_chrome_set_active_statusbar(NULL);
+        }
+        ofui_statusbar_destroy(slot->statusbar);
+        slot->statusbar = NULL;
+    }
+}
+
+static void win_on_menu_click(void *user_data, int32_t item_id) {
+    ofui_window_slot_t *slot = (ofui_window_slot_t *)user_data;
+    int32_t ret = 1;
+    (void)ofui_menu_trigger(slot->menu, item_id, slot->owner, &ret);
+    if (ret == 0) {
+        ofui_runtime_stop_all(slot->owner);
+    }
+}
+
 static void win_cb_will_close(void *user_data) {
     ofui_window_slot_t *slot = (ofui_window_slot_t *)user_data;
     if (slot->has_exit_cb) {
@@ -92,6 +126,7 @@ static void win_cb_will_close(void *user_data) {
         ofui_form_destroy(slot->form);
         slot->form = NULL;
     }
+    destroy_slot_chrome(slot);
     slot->open = false;
     const ofui_pal_t *pal = ofui_ctx_pal(slot->owner->ctx);
     if (pal->stop_modal != NULL) {
@@ -165,6 +200,7 @@ void ofui_runtime_destroy(ofui_runtime_t *rt) {
                 ofui_form_destroy(rt->windows[i].form);
                 rt->windows[i].form = NULL;
             }
+            destroy_slot_chrome(&rt->windows[i]);
             pal->window_destroy(pal->backend_data, rt->windows[i].native_handle);
             rt->windows[i].open = false;
         }
@@ -214,6 +250,9 @@ ofui_status_t ofui_runtime_open_window(ofui_runtime_t *rt,
     ofui_arg_t ce_arg;
     bool has_mv = false;
     ofui_arg_t mv_arg;
+    bool has_menu = false;
+    bool has_toolbar = false;
+    bool has_statusbar = false;
     memset(&cc_arg, 0, sizeof(cc_arg));
     memset(&ce_arg, 0, sizeof(ce_arg));
     memset(&mv_arg, 0, sizeof(mv_arg));
@@ -264,6 +303,13 @@ ofui_status_t ofui_runtime_open_window(ofui_runtime_t *rt,
             mv_arg = args->items[cb_cursor++];
         } else if (strcmp(n->code, "sc") == 0) {
             ofui_cb_reason_emit(ofui_kv_default_get(), "WINDOW_STARTUP");
+        } else if (strcmp(n->code, "mn") == 0 || strcmp(n->code, "em") == 0 ||
+                   strcmp(n->code, "pm") == 0) {
+            has_menu = true;
+        } else if (strcmp(n->code, "mb") == 0 || strcmp(n->code, "tt") == 0) {
+            has_toolbar = true;
+        } else if (strcmp(n->code, "sb") == 0) {
+            has_statusbar = true;
         }
     }
 
@@ -318,6 +364,22 @@ ofui_status_t ofui_runtime_open_window(ofui_runtime_t *rt,
     ofui_diag_t form_diag;
     if (ofui_form_build(rt->ctx, native_handle, fmt, args, &slot->form, &form_diag) == OFUI_OK) {
         ofui_form_set_active(slot->form);
+    }
+
+    /* Build and attach menus, toolbars, and status bars when declared */
+    if (has_menu && ofui_menu_build(rt->ctx, fmt, args, &slot->menu, &form_diag) == OFUI_OK) {
+        ofui_chrome_set_active_menu(slot->menu);
+        if (pal->menu_attach != NULL) {
+            (void)pal->menu_attach(pal->backend_data, native_handle, slot->menu, win_on_menu_click,
+                                   slot);
+        }
+    }
+    if (has_toolbar) {
+        (void)ofui_toolbar_build(rt->ctx, fmt, args, &slot->toolbar, &form_diag);
+    }
+    if (has_statusbar &&
+        ofui_statusbar_create(rt->ctx, 3u, NULL, &slot->statusbar, &form_diag) == OFUI_OK) {
+        ofui_chrome_set_active_statusbar(slot->statusbar);
     }
 
     rt->active_win_id = slot->id;

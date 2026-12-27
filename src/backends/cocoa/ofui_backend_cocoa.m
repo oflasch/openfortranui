@@ -127,6 +127,16 @@ static void cocoa_shutdown(void *backend_data) {
                 st->delegates[i] = NULL;
             }
         }
+        if (st->active_menu != NULL) {
+            NSMenu *m = (__bridge_transfer NSMenu *)st->active_menu;
+            (void)m;
+            st->active_menu = NULL;
+        }
+        if (st->active_menu_proxy != NULL) {
+            id p = (__bridge_transfer id)st->active_menu_proxy;
+            (void)p;
+            st->active_menu_proxy = NULL;
+        }
     }
     st->window_count = 0u;
     st->initialized = false;
@@ -620,6 +630,11 @@ static ofui_status_t cocoa_ctrl_set_text(void *backend_data,
             [(NSTextField *)view setStringValue:nsText];
         } else if ([view isKindOfClass:[NSButton class]]) {
             [(NSButton *)view setTitle:nsText];
+        } else if ([view isKindOfClass:[NSScrollView class]]) {
+            NSView *doc = [(NSScrollView *)view documentView];
+            if ([doc isKindOfClass:[NSTextView class]]) {
+                [(NSTextView *)doc setString:nsText];
+            }
         }
     }
     return OFUI_OK;
@@ -811,6 +826,159 @@ void ofui_cocoa_simulate_ctrl_event(uintptr_t ctrl_handle, int32_t ev_kind, cons
     }
 }
 
+@interface OFUIMenuProxy : NSObject
+@property (nonatomic, assign) ofui_menu_click_fn onClick;
+@property (nonatomic, assign) void *userData;
+- (void)onMenuAction:(id)sender;
+@end
+
+@implementation OFUIMenuProxy
+- (void)onMenuAction:(id)sender {
+    NSMenuItem *item = (NSMenuItem *)sender;
+    if (self.onClick != NULL) {
+        self.onClick(self.userData, (int32_t)[item tag]);
+    }
+}
+@end
+
+static ofui_status_t cocoa_ctrl_set_double(void *backend_data,
+                                           uintptr_t ctrl_handle,
+                                           double val) {
+    if (backend_data == NULL || ctrl_handle == 0u) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        if ([view isKindOfClass:[NSProgressIndicator class]]) {
+            [(NSProgressIndicator *)view setDoubleValue:val];
+        } else if ([view isKindOfClass:[NSControl class]]) {
+            [(NSControl *)view setDoubleValue:val];
+        }
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_ctrl_add_item(void *backend_data,
+                                         uintptr_t ctrl_handle,
+                                         const char *item) {
+    if (backend_data == NULL || ctrl_handle == 0u || item == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        NSString *ns = [NSString stringWithUTF8String:item];
+        if ([view isKindOfClass:[NSComboBox class]]) {
+            [(NSComboBox *)view addItemWithObjectValue:ns];
+        } else if ([view isKindOfClass:[NSTabView class]]) {
+            NSTabViewItem *ti = [[NSTabViewItem alloc] initWithIdentifier:ns];
+            [ti setLabel:ns];
+            [(NSTabView *)view addTabViewItem:ti];
+        }
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_ctrl_set_selection(void *backend_data,
+                                              uintptr_t ctrl_handle,
+                                              int32_t index_1based) {
+    if (backend_data == NULL || ctrl_handle == 0u || index_1based < 1) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        NSInteger idx = (NSInteger)(index_1based - 1);
+        if ([view isKindOfClass:[NSComboBox class]]) {
+            NSComboBox *cb = (NSComboBox *)view;
+            if (idx < [cb numberOfItems]) {
+                [cb selectItemAtIndex:idx];
+            }
+        } else if ([view isKindOfClass:[NSTabView class]]) {
+            NSTabView *tv = (NSTabView *)view;
+            if (idx < [tv numberOfTabViewItems]) {
+                [tv selectTabViewItemAtIndex:idx];
+            }
+        }
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_menu_attach(void *backend_data,
+                                       uintptr_t win_handle,
+                                       const void *menu_bar_ptr,
+                                       ofui_menu_click_fn on_click,
+                                       void *user_data) {
+    (void)win_handle;
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    const ofui_menu_bar_t *menu = (const ofui_menu_bar_t *)menu_bar_ptr;
+    if (st == NULL || menu == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        if (st->active_menu != NULL) {
+            NSMenu *oldM = (__bridge_transfer NSMenu *)st->active_menu;
+            (void)oldM;
+            st->active_menu = NULL;
+        }
+        if (st->active_menu_proxy != NULL) {
+            OFUIMenuProxy *oldP = (__bridge_transfer OFUIMenuProxy *)st->active_menu_proxy;
+            (void)oldP;
+            st->active_menu_proxy = NULL;
+        }
+        OFUIMenuProxy *proxy = [[OFUIMenuProxy alloc] init];
+        proxy.onClick = on_click;
+        proxy.userData = user_data;
+
+        NSMenu *root = [[NSMenu alloc] initWithTitle:@"MainMenu"];
+        NSMenu *submenus[OFUI_MAX_MENU_ITEMS];
+        for (size_t i = 0u; i < OFUI_MAX_MENU_ITEMS; i++) {
+            submenus[i] = nil;
+        }
+        for (size_t i = 0u; i < menu->count; i++) {
+            const ofui_menu_item_t *it = &menu->items[i];
+            NSMenu *parent = (it->parent_index >= 0 && (size_t)it->parent_index < i &&
+                              submenus[it->parent_index] != nil)
+                                 ? submenus[it->parent_index]
+                                 : root;
+            if (it->is_separator) {
+                [parent addItem:[NSMenuItem separatorItem]];
+                continue;
+            }
+            NSString *title = [NSString stringWithUTF8String:it->clean_label];
+            NSMenuItem *nsItem = [[NSMenuItem alloc] initWithTitle:title
+                                                            action:@selector(onMenuAction:)
+                                                     keyEquivalent:@""];
+            [nsItem setTag:(NSInteger)it->id];
+            [nsItem setTarget:proxy];
+            [nsItem setEnabled:it->enabled ? YES : NO];
+            [nsItem setState:it->checked ? NSControlStateValueOn : NSControlStateValueOff];
+            if (it->parent_index < 0) {
+                NSMenu *sub = [[NSMenu alloc] initWithTitle:title];
+                [nsItem setSubmenu:sub];
+                submenus[i] = sub;
+            }
+            [parent addItem:nsItem];
+        }
+        if (!st->offscreen_mode) {
+            [NSApp setMainMenu:root];
+        }
+        st->active_menu = (__bridge_retained void *)root;
+        st->active_menu_proxy = (__bridge_retained void *)proxy;
+    }
+    return OFUI_OK;
+}
+
+void ofui_cocoa_simulate_menu_click(ofui_cocoa_state_t *st, int32_t item_id) {
+    if (st == NULL || st->active_menu_proxy == NULL) {
+        return;
+    }
+    @autoreleasepool {
+        OFUIMenuProxy *proxy = (__bridge OFUIMenuProxy *)st->active_menu_proxy;
+        NSMenuItem *fake = [[NSMenuItem alloc] initWithTitle:@"" action:nil keyEquivalent:@""];
+        [fake setTag:(NSInteger)item_id];
+        [proxy onMenuAction:fake];
+    }
+}
+
 static void cocoa_ctrl_destroy(void *backend_data, uintptr_t ctrl_handle) {
     if (backend_data == NULL || ctrl_handle == 0u) {
         return;
@@ -850,6 +1018,10 @@ ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state) {
     pal.control_set_style = cocoa_ctrl_set_style;
     pal.control_set_callbacks = cocoa_ctrl_set_callbacks;
     pal.control_create_box = cocoa_ctrl_create_box;
+    pal.control_set_double = cocoa_ctrl_set_double;
+    pal.control_add_item = cocoa_ctrl_add_item;
+    pal.control_set_selection = cocoa_ctrl_set_selection;
+    pal.menu_attach = cocoa_menu_attach;
     pal.control_destroy = cocoa_ctrl_destroy;
     return pal;
 }

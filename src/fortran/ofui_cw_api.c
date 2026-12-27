@@ -7,7 +7,10 @@
 
 #include "ofui/arg.h"
 #include "ofui/chrome.h"
+#include "ofui/containers.h"
 #include "ofui/controls.h"
+#include "ofui/controls_ext.h"
+#include "ofui/editor.h"
 #include "ofui/gl_print.h"
 #include "ofui/graphics.h"
 #include "ofui/plot.h"
@@ -289,6 +292,17 @@ void ofui_cw_unfreeze_window_contents(int64_t hwnd) {
 
 void ofui_cw_progress_bar(float x) {
     g_cw.progress = (double)x;
+    ofui_form_t *form = ofui_form_get_active();
+    if (form != NULL && form->ctx != NULL) {
+        const ofui_pal_t *pal = ofui_ctx_pal(form->ctx);
+        for (size_t i = 0u; i < form->control_count; i++) {
+            if (form->controls[i].native_kind == OFUI_EXT_PROGRESS &&
+                pal->control_set_double != NULL) {
+                (void)pal->control_set_double(pal->backend_data, form->controls[i].native_handle,
+                                              (double)x * 100.0);
+            }
+        }
+    }
 }
 
 void ofui_cw_adjust_ib_sizes(int64_t hwnd) {
@@ -328,23 +342,55 @@ int32_t ofui_cw_wkey_waiting(void) {
 }
 
 void ofui_cw_add_menu_item(int64_t hwnd, const CFI_cdesc_t * name, int32_t enable, int32_t check, ofui_cw_cb_fn cb) {
-    (void)hwnd; (void)enable; (void)check; (void)cb; (void)ofui_kv_set_str(ofui_kv_default_get(), ofui_sv_from_cstr("CURRENT_MENU_ITEM"), ofui_cfi_char_view(name));
+    char t[64];
+    ofui_str_view_t sv = ofui_cfi_char_view(name);
+    ofui_sv_copy_to_buf(sv, t, sizeof(t));
+    (void)ofui_kv_set_str(ofui_kv_default_get(), ofui_sv_from_cstr("CURRENT_MENU_ITEM"), sv);
+    ofui_menu_bar_t *menu = ofui_chrome_get_active_menu();
+    if (menu != NULL) {
+        int32_t new_id = 0;
+        if (ofui_menu_append_item(menu, (int32_t)hwnd, t, &new_id) == OFUI_OK) {
+            (void)ofui_menu_enable_item(menu, new_id, enable != 0);
+            (void)ofui_menu_check_item(menu, new_id, check != 0);
+            if (cb != NULL && new_id > 0 && (size_t)new_id <= menu->count) {
+                ofui_menu_item_t *it = &menu->items[(size_t)(new_id - 1)];
+                it->has_callback = true;
+                it->callback.kind = OFUI_ARG_CALLBACK;
+                it->callback.cb.sig = OFUI_CB_NOARG;
+                it->callback.cb.fn_noarg = cb;
+            }
+        }
+    }
+    g_cw.menu_ops++;
 }
 
 void ofui_cw_remove_menu_item(int64_t hwnd) {
-    (void)hwnd; g_cw.menu_ops++;
+    ofui_menu_bar_t *menu = ofui_chrome_get_active_menu();
+    if (menu != NULL) {
+        (void)ofui_menu_enable_item(menu, (int32_t)hwnd, false);
+    }
+    g_cw.menu_ops++;
 }
 
 void ofui_cw_replace_enhanced_menu(int64_t hwnd, const CFI_cdesc_t * menu) {
-    (void)hwnd; (void)ofui_cfi_char_view(menu); g_cw.menu_ops++;
+    (void)hwnd;
+    (void)ofui_cfi_char_view(menu);
+    g_cw.menu_ops++;
 }
 
 void ofui_cw_replace_enhanced_popup_menu(int64_t hwnd, const CFI_cdesc_t * menu) {
-    (void)hwnd; (void)ofui_cfi_char_view(menu); g_cw.menu_ops++;
+    (void)hwnd;
+    (void)ofui_cfi_char_view(menu);
+    g_cw.menu_ops++;
 }
 
 void ofui_cw_display_popup_menu(void) {
-    g_cw.menu_ops++; ofui_cb_reason_emit(ofui_kv_default_get(), "MENU_SELECTION");
+    g_cw.menu_ops++;
+    ofui_menu_bar_t *menu = ofui_chrome_get_active_menu();
+    if (menu != NULL) {
+        (void)ofui_menu_popup(menu, 0, 0, 0, ofui_runtime_default_get(), NULL);
+    }
+    ofui_cb_reason_emit(ofui_kv_default_get(), "MENU_SELECTION");
 }
 
 void ofui_cw_set_status_text(int64_t hwnd, int32_t panel, const CFI_cdesc_t * text) {
@@ -407,19 +453,33 @@ int32_t ofui_cw_current_tab(void) {
 }
 
 int32_t ofui_cw_new_tab(int32_t idx, const CFI_cdesc_t * caption) {
-    (void)ofui_cfi_char_view(caption); g_cw.tab_count++; (void)ofui_kv_set_int(ofui_kv_default_get(), ofui_sv_from_cstr("SHEET_NO"), idx); return g_cw.tab_count;
+    char t[64];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(caption), t, sizeof(t));
+    ofui_tabs_t *tabs = ofui_cont_default_tabs();
+    (void)ofui_tabs_add(tabs, t);
+    g_cw.tab_count = (int32_t)tabs->count;
+    (void)ofui_kv_set_int(ofui_kv_default_get(), ofui_sv_from_cstr("SHEET_NO"), idx);
+    return g_cw.tab_count;
 }
 
 void ofui_cw_delete_tab(int32_t idx) {
-    (void)idx; if (g_cw.tab_count > 0) g_cw.tab_count--;
+    (void)idx;
+    ofui_tabs_t *tabs = ofui_cont_default_tabs();
+    if (tabs->count > 0u) {
+        tabs->count--;
+        g_cw.tab_count = (int32_t)tabs->count;
+    }
 }
 
 void ofui_cw_see_propertysheet_page(int32_t sheet_n) {
+    ofui_tabs_t *tabs = ofui_cont_default_tabs();
+    (void)ofui_tabs_set_active(tabs, sheet_n);
     (void)ofui_kv_set_int(ofui_kv_default_get(), ofui_sv_from_cstr("SHEET_NO"), sheet_n);
 }
 
 void ofui_cw_see_treeview_selection(int32_t pt) {
     g_cw.tree_sel = pt;
+    (void)ofui_treeview_select(ofui_cont_default_tree(), pt);
 }
 
 void ofui_cw_add_hypertext(const CFI_cdesc_t * buf, int32_t sz, const CFI_cdesc_t * name) {
@@ -839,104 +899,173 @@ void ofui_cw_simpleplot_redraw(void) {
     ofui_cb_reason_emit(ofui_kv_default_get(), "PLOT_ADJUST"); g_cw.plot_redraws++;
 }
 
+static void sync_editor_to_active_control(void) {
+    ofui_form_t *form = ofui_form_get_active();
+    if (form == NULL || form->ctx == NULL) {
+        return;
+    }
+    const ofui_pal_t *pal = ofui_ctx_pal(form->ctx);
+    if (pal->control_set_text == NULL) {
+        return;
+    }
+    char buf[1024];
+    (void)ofui_editor_get_text(ofui_editor_default_get(), buf, sizeof(buf));
+    for (size_t i = 0u; i < form->control_count; i++) {
+        if (form->controls[i].native_kind == OFUI_EXT_MULTILINE ||
+            form->controls[i].native_kind == OFUI_EXT_RICH_EDIT) {
+            (void)pal->control_set_text(pal->backend_data, form->controls[i].native_handle, buf);
+        }
+    }
+}
+
 void ofui_cw_advance_edit_buffer(int32_t n) {
-    g_cw.eb_pos += n;
+    ofui_editor_advance(ofui_editor_default_get(), n);
+    g_cw.eb_pos = (int32_t)ofui_editor_default_get()->cur_line;
 }
 
 void ofui_cw_scroll_edit_buffer(int32_t n) {
-    g_cw.eb_top += n;
+    ofui_editor_scroll(ofui_editor_default_get(), n);
+    g_cw.eb_top = (int32_t)ofui_editor_default_get()->top_line;
 }
 
 void ofui_cw_set_edit_first_line(int32_t n) {
-    g_cw.eb_top = n;
+    ofui_editor_set_top_line(ofui_editor_default_get(), n > 0 ? (size_t)n : 0u);
+    g_cw.eb_top = (int32_t)ofui_editor_default_get()->top_line;
 }
 
 void ofui_cw_edit_window_top_left(int32_t * line, int32_t * col) {
-    *line = g_cw.eb_top; *col = 0;
+    ofui_editor_t *ed = ofui_editor_default_get();
+    *line = (int32_t)(ed->top_line + 1u);
+    *col = (int32_t)(ed->cur_col + 1u);
 }
 
 void ofui_cw_edit_move_end(void) {
-    g_cw.eb_pos = (int32_t)strlen(g_cw.eb_text);
+    ofui_editor_move_end(ofui_editor_default_get());
 }
 
 void ofui_cw_edit_move_home(void) {
-    g_cw.eb_pos = 0;
+    ofui_editor_move_home(ofui_editor_default_get());
 }
 
 void ofui_cw_edit_move_bof(void) {
-    g_cw.eb_pos = (int32_t)strlen(g_cw.eb_text);
+    ofui_editor_move_bof(ofui_editor_default_get());
 }
 
 void ofui_cw_edit_move_tof(void) {
-    g_cw.eb_pos = 0; g_cw.eb_top = 0;
+    ofui_editor_move_tof(ofui_editor_default_get());
 }
 
 void ofui_cw_edit_delete_lines(int32_t n) {
-    (void)n; g_cw.eb_text[0] = '\0'; g_cw.eb_modified = true;
+    ofui_editor_delete_lines(ofui_editor_default_get(), n > 0 ? (size_t)n : 1u);
+    sync_editor_to_active_control();
 }
 
 void ofui_cw_edit_clipboard_copy(void) {
-    (void)ofui_svc_clipboard_set(ofui_services_default_get(), g_cw.eb_text);
+    char buf[1024];
+    (void)ofui_editor_get_text(ofui_editor_default_get(), buf, sizeof(buf));
+    (void)ofui_svc_clipboard_set(ofui_services_default_get(), buf);
 }
 
 void ofui_cw_edit_clipboard_cut(void) {
-    (void)ofui_svc_clipboard_set(ofui_services_default_get(), g_cw.eb_text); g_cw.eb_text[0] = '\0'; g_cw.eb_modified = true;
+    ofui_cw_edit_clipboard_copy();
+    ofui_editor_delete_lines(ofui_editor_default_get(), ofui_editor_default_get()->line_count);
+    sync_editor_to_active_control();
 }
 
 void ofui_cw_edit_clipboard_paste(void) {
-    (void)ofui_svc_clipboard_get(ofui_services_default_get(), g_cw.eb_text, sizeof(g_cw.eb_text)); g_cw.eb_modified = true;
+    char buf[512];
+    if (ofui_svc_clipboard_get(ofui_services_default_get(), buf, sizeof(buf)) == OFUI_OK) {
+        ofui_editor_insert(ofui_editor_default_get(), buf);
+        sync_editor_to_active_control();
+    }
 }
 
 void ofui_cw_edit_open_line_mark(void) {
-    g_cw.eb_mark = true;
+    ofui_editor_mark_open(ofui_editor_default_get(), false);
 }
 
 void ofui_cw_edit_open_block_mark(void) {
-    g_cw.eb_mark = true;
+    ofui_editor_mark_open(ofui_editor_default_get(), true);
 }
 
 void ofui_cw_edit_close_mark(void) {
-    g_cw.eb_mark = false;
+    ofui_editor_mark_close(ofui_editor_default_get());
 }
 
 void ofui_cw_edit_refresh(void) {
+    sync_editor_to_active_control();
     g_cw.eb_ops++;
 }
 
 int32_t ofui_cw_editfilecloseprompt(int64_t hwnd) {
-    (void)hwnd; return g_cw.eb_modified ? 1 : 0;
+    (void)hwnd;
+    return ofui_editor_default_get()->modified ? 1 : 0;
 }
 
 int32_t ofui_cw_editfilemodified(int64_t hwnd) {
-    (void)hwnd; return g_cw.eb_modified ? 1 : 0;
+    (void)hwnd;
+    return ofui_editor_default_get()->modified ? 1 : 0;
 }
 
 int32_t ofui_cw_editfilesave(int64_t hwnd) {
-    (void)hwnd; g_cw.eb_modified = false; return 1;
+    (void)hwnd;
+    ofui_editor_t *ed = ofui_editor_default_get();
+    if (ed->file_path[0] != '\0') {
+        return ofui_editor_save_file(ed, NULL) == OFUI_OK ? 1 : 0;
+    }
+    ed->modified = false;
+    return 1;
 }
 
 int32_t ofui_cw_editfilesaveas(int64_t hwnd) {
-    (void)hwnd; g_cw.eb_modified = false; return 1;
+    (void)hwnd;
+    ofui_editor_t *ed = ofui_editor_default_get();
+    char out_path[256];
+    (void)ofui_svc_get_file_name(ofui_services_default_get(), "Save As", "*.*", true, out_path,
+                                 sizeof(out_path));
+    const char *target = out_path[0] != '\0' ? out_path : ed->file_path;
+    (void)ofui_editor_save_file(ed, target);
+    ed->modified = false;
+    return 1;
 }
 
 void ofui_cw_getedittext(int64_t hwnd, CFI_cdesc_t * buf) {
-    (void)hwnd; ofui_cfi_write_char(buf, ofui_sv_from_cstr(g_cw.eb_text));
+    (void)hwnd;
+    char text[1024];
+    (void)ofui_editor_get_text(ofui_editor_default_get(), text, sizeof(text));
+    ofui_cfi_write_char(buf, ofui_sv_from_cstr(text));
 }
 
 int32_t ofui_cw_open_edit_file(const CFI_cdesc_t * fname) {
-    ofui_sv_copy_to_buf(ofui_cfi_char_view(fname), g_cw.eb_file, sizeof(g_cw.eb_file)); g_cw.eb_modified = false; return 1;
+    char p[256];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(fname), p, sizeof(p));
+    ofui_editor_t *ed = ofui_editor_default_get();
+    (void)ofui_editor_load_file(ed, p);
+    sync_editor_to_active_control();
+    return 1;
 }
 
 void ofui_cw_insert_edit_string(const CFI_cdesc_t * s) {
-    ofui_sv_copy_to_buf(ofui_cfi_char_view(s), g_cw.eb_text, sizeof(g_cw.eb_text)); g_cw.eb_modified = true;
+    char t[256];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(s), t, sizeof(t));
+    ofui_editor_insert(ofui_editor_default_get(), t);
+    sync_editor_to_active_control();
 }
 
 int32_t ofui_cw_find_edit_string(const CFI_cdesc_t * s) {
-    char needle[128]; ofui_sv_copy_to_buf(ofui_cfi_char_view(s), needle, sizeof(needle)); return strstr(g_cw.eb_text, needle) != NULL ? 1 : 0;
+    char needle[128];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(s), needle, sizeof(needle));
+    return ofui_editor_find(ofui_editor_default_get(), needle) ? 1 : 0;
 }
 
 int32_t ofui_cw_find_replace_edit_string(const CFI_cdesc_t * find_s, const CFI_cdesc_t * rep_s) {
-    (void)ofui_cfi_char_view(find_s); ofui_sv_copy_to_buf(ofui_cfi_char_view(rep_s), g_cw.eb_text, sizeof(g_cw.eb_text)); g_cw.eb_modified = true; return 1;
+    char needle[128];
+    char rep[128];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(find_s), needle, sizeof(needle));
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(rep_s), rep, sizeof(rep));
+    bool ok = ofui_editor_find_replace(ofui_editor_default_get(), needle, rep);
+    sync_editor_to_active_control();
+    return ok ? 1 : 0;
 }
 
 void ofui_cw_next_edit_operation(void) {
@@ -944,7 +1073,9 @@ void ofui_cw_next_edit_operation(void) {
 }
 
 void ofui_cw_undo_edit_change(void) {
-    g_cw.eb_modified = false; g_cw.eb_ops++;
+    ofui_editor_undo(ofui_editor_default_get());
+    sync_editor_to_active_control();
+    g_cw.eb_ops++;
 }
 
 int32_t ofui_cw_choose_colour(void) {

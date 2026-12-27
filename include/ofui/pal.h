@@ -130,6 +130,21 @@ typedef ofui_status_t (*ofui_pal_ctrl_create_box_fn)(void *backend_data,
                                                      const char *title,
                                                      int32_t box_style,
                                                      uintptr_t *out_handle);
+typedef void (*ofui_menu_click_fn)(void *user_data, int32_t item_id);
+typedef ofui_status_t (*ofui_pal_menu_attach_fn)(void *backend_data,
+                                                 uintptr_t win_handle,
+                                                 const void *menu_bar,
+                                                 ofui_menu_click_fn on_click,
+                                                 void *user_data);
+typedef ofui_status_t (*ofui_pal_ctrl_set_double_fn)(void *backend_data,
+                                                     uintptr_t ctrl_handle,
+                                                     double val);
+typedef ofui_status_t (*ofui_pal_ctrl_add_item_fn)(void *backend_data,
+                                                   uintptr_t ctrl_handle,
+                                                   const char *item);
+typedef ofui_status_t (*ofui_pal_ctrl_set_selection_fn)(void *backend_data,
+                                                        uintptr_t ctrl_handle,
+                                                        int32_t index_1based);
 typedef void (*ofui_pal_ctrl_destroy_fn)(void *backend_data, uintptr_t ctrl_handle);
 
 struct ofui_pal {
@@ -158,6 +173,10 @@ struct ofui_pal {
     ofui_pal_ctrl_set_style_fn control_set_style;
     ofui_pal_ctrl_set_callbacks_fn control_set_callbacks;
     ofui_pal_ctrl_create_box_fn control_create_box;
+    ofui_pal_ctrl_set_double_fn control_set_double;
+    ofui_pal_ctrl_add_item_fn control_add_item;
+    ofui_pal_ctrl_set_selection_fn control_set_selection;
+    ofui_pal_menu_attach_fn menu_attach;
     ofui_pal_ctrl_destroy_fn control_destroy;
 };
 

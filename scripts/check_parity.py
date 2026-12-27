@@ -42,6 +42,9 @@ def scan_codebase(root: str):
         txt = open(fn, encoding="utf-8", errors="ignore").read()
         for m in re.findall(r'strcmp\([^,]+,\s*"([a-z]{2})"\)', txt):
             strcmp_codes.add("%" + m)
+        if not fn.endswith("ofui_registry.c"):
+            for m in re.findall(r'\{\s*"([a-z]{2})"\s*,\s*OFUI_', txt):
+                strcmp_codes.add("%" + m)
 
     reg_path = os.path.join(root, "src/core/ofui_registry.c")
     reg_txt = open(reg_path, encoding="utf-8", errors="ignore").read() if os.path.exists(reg_path) else ""

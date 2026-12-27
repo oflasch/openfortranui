@@ -26,6 +26,7 @@ typedef enum ofui_ctrl_kind {
 typedef struct ofui_ctrl {
     int32_t id;
     ofui_ctrl_kind_t kind;
+    int32_t native_kind;
     ofui_rect_t rect;
     char label[128];
     char tooltip[128];

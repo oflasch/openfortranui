@@ -120,8 +120,8 @@
       "official_syntax": "winio@('% N br[ options ]',\u00a0 fill ,\u00a0 colour_value )   double\u00a0precision\u00a0 fill \u00a0\u00a0\u00a0\u00a0\u00a0(input)   integer\u00a0 colour_value \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_br.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -140,8 +140,8 @@
       "official_syntax": "winio@('%bv[ options ]', width , height , items , num_items , sel   )   winio@('%`bv[ options ]', width , height , items , num_items , sel , bmp_str   )   chara",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_bv.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -150,8 +150,8 @@
       "official_syntax": "winio@('%bx',\u00a0 depth )   double\u00a0precision\u00a0 depth\u00a0\u00a0\u00a0\u00a0 \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_bx.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -360,8 +360,8 @@
       "official_syntax": "winio@('% N.M eb[ options ]', buffer ,\u00a0 buff_size )   winio@('%` N.M eb[ options ]', buffer ,\u00a0 buff_size,\u00a0edit_info )   character(*)\u00a0 buffer \u00a0\u00a0\u00a0\u00a0\u00a0(input/output)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_eb.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -370,8 +370,8 @@
       "official_syntax": "winio@('% n . m el[option]', items , num_items , cur_item )   winio@('%~ n . m el[option]', items , num_items , cur_item,grey_ctrl )   character* n \u00a0items( num_",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_el.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -380,8 +380,8 @@
       "official_syntax": "winio@('%em[ options ]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_em.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -550,8 +550,8 @@
       "official_syntax": "winio@('%gd')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_gd.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -630,8 +630,8 @@
       "official_syntax": "winio@('%hx',\u00a0 page_step ,\u00a0 max_val ,\u00a0 cur_val )   integer\u00a0 page_step ,\u00a0 max_val \u00a0\u00a0\u00a0\u00a0\u00a0(input)   integer\u00a0 cur_val \u00a0\u00a0\u00a0\u00a0\u00a0(input/output)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_hx.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -720,8 +720,8 @@
       "official_syntax": "winio@('%n.mLN')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ln.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -730,8 +730,8 @@
       "official_syntax": "winio@('% n . m ls[options]', items , num_items , cur_item )   winio@('%~ n . m ls[options]', items , num_items , cur_item,grey_ctrl )   character* n \u00a0items( nu",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ls.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -740,8 +740,8 @@
       "official_syntax": "winio@('%lv[ options ]', width , height , items , num_items , sel,view )   winio@('%`lv[ options ]', width , height , items , num_items , sel,   view,icon_str )",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_lv.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -760,8 +760,8 @@
       "official_syntax": "winio@(\"%*mb[options], N, BITMAP_INDEX, BUTTON_STYLE, [BITMAP_NAME,] [BUTTON_STATE,] [BUTTON_ORDER])   integer,parameter::N   integer BITMAP_INDEX(N), BUTTON_ST",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_mb.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -790,8 +790,8 @@
       "official_syntax": "winio@('%mn[ menu_spec ]',\u00a0.\u00a0.\u00a0.)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_mn.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -800,8 +800,8 @@
       "official_syntax": "winio@('% n . m ms[ options ]',\u00a0 items ,\u00a0 num_items ,\u00a0 sel )   character* n \u00a0items( num_items )\u00a0\u00a0\u00a0\u00a0(input)   integer\u00a0 num_items \u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0(input\u00a0parameter)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ms.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -930,8 +930,8 @@
       "official_syntax": "winio@('%pm[ menu_spec ]',\u00a0...)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_pm.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -940,8 +940,8 @@
       "official_syntax": "winio@('% N ps[ option ]',\u00a0 sheet1 ,\u00a0 sheet2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0 sheetN )   winio@('%` N ps[ option ]',\u00a0 sheet1 ,\u00a0 sheet2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0 sheetN,\u00a0sheet_n )   integer\u00a0 sheet1 ",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ps.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -990,8 +990,8 @@
       "official_syntax": "winio@('% N . M re[ options ]',\u00a0 buffer )   winio@('%~ N.M re[ options ]',\u00a0 buffer,\u00a0grey_ctrl )   character(*)\u00a0 buffer \u00a0\u00a0\u00a0\u00a0\u00a0(input/output)   integer\u00a0 grey_ctrl ",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_re.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -1060,8 +1060,8 @@
       "official_syntax": "winio@('%Nsb' [,iar])",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_sb.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -1090,8 +1090,8 @@
       "official_syntax": "winio@('%sh',\u00a0 var )   integer\u00a0 var",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_sh.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -1110,8 +1110,8 @@
       "official_syntax": "winio@('% N sl[ option ]',\u00a0 value ,\u00a0 min ,\u00a0 max )   double\u00a0precision\u00a0 min ,\u00a0 max \u00a0\u00a0\u00a0\u00a0\u00a0(input)   double\u00a0precision\u00a0 value \u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0(input/output)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_sl.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -1280,8 +1280,8 @@
       "official_syntax": "winio@('%tt[ button_text ]')   winio@('%~tt[ button_text ]',\u00a0 grey_ctrl )   integer\u00a0 grey_ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_tt.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -1290,8 +1290,8 @@
       "official_syntax": "winio@('% N . M tv[ options ]',\u00a0 tree ,\u00a0 nitems ,\u00a0 sel )   character(*)\u00a0 tree ( nitems )\u00a0\u00a0\u00a0\u00a0\u00a0(input/output)   integer\u00a0 nitems \u00a0\u00a0\u00a0\u00a0\u00a0(input\u00a0parameter)   integer\u00a0 ",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_tv.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -1360,8 +1360,8 @@
       "official_syntax": "winio@('%vx',\u00a0 page_step ,\u00a0 max_val ,\u00a0 cur_val )   integer\u00a0 page_step ,\u00a0 max_val \u00a0\u00a0\u00a0\u00a0\u00a0(input)   integer\u00a0 cur_val \u00a0\u00a0\u00a0\u00a0\u00a0(input/output)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_vx.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "format_code",
@@ -2640,8 +2640,8 @@
       "official_syntax": "CLEARWIN_INFO@('SHEET_NO')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "info_key",
@@ -2810,8 +2810,8 @@
       "official_syntax": "CLEARWIN_STRING@('CURRENT_MENU_ITEM')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV store, but not consistently updated by real Cocoa events/dialogs."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "string_key",
@@ -3430,8 +3430,8 @@
       "official_syntax": "SUBROUTINE\u00a0ADD_MENU_ITEM@(\u00a0HANDLE,\u00a0NAME,\u00a0ENABLE,   +\u00a0CHECK,\u00a0CALLBACK_FUNCTION)  \u00a0INTEGER(7) HANDLE   \u00a0INTEGER\u00a0ENABLE,\u00a0CHECK,\u00a0CALLBACK_FUNCTION   \u00a0CHARACTER(*)\u00a0\u00a0NAME",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/add_menu_item_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -3450,8 +3450,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/bufferpositioning_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -3800,8 +3800,8 @@
       "official_syntax": "winio@('% N ps[ option ]',\u00a0 sheet1 ,\u00a0 sheet2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0 sheetN )   winio@('%` N ps[ option ]',\u00a0 sheet1 ,\u00a0 sheet2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0 sheetN,\u00a0sheet_n )   integer\u00a0 sheet1 ,\u00a0 sheet2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ps.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -3830,8 +3830,8 @@
       "official_syntax": "winio@('% N ps[ option ]',\u00a0 sheet1 ,\u00a0 sheet2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0 sheetN )   winio@('%` N ps[ option ]',\u00a0 sheet1 ,\u00a0 sheet2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0 sheetN,\u00a0sheet_n )   integer\u00a0 sheet1 ,\u00a0 sheet2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ps.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -3870,8 +3870,8 @@
       "official_syntax": "SUBROUTINE\u00a0DISPLAY_POPUP_MENU@(\u00a0)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/display_popup_menu_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4020,8 +4020,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/deletingtext_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4030,8 +4030,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/clipboardcut_paste.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4040,8 +4040,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/clipboardcut_paste.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4050,8 +4050,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/clipboardcut_paste.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4060,8 +4060,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/markingblocks_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4070,8 +4070,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/markingblocks_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4080,8 +4080,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/markingblocks_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4090,8 +4090,8 @@
       "official_syntax": "winio@('% N.M eb[ options ]', buffer ,\u00a0 buff_size )   winio@('%` N.M eb[ options ]', buffer ,\u00a0 buff_size,\u00a0edit_info )   character(*)\u00a0 buffer \u00a0\u00a0\u00a0\u00a0\u00a0(input/output)   integer\u00a0 buff_siz",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_eb.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4100,8 +4100,8 @@
       "official_syntax": "winio@('% N.M eb[ options ]', buffer ,\u00a0 buff_size )   winio@('%` N.M eb[ options ]', buffer ,\u00a0 buff_size,\u00a0edit_info )   character(*)\u00a0 buffer \u00a0\u00a0\u00a0\u00a0\u00a0(input/output)   integer\u00a0 buff_siz",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_eb.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4110,8 +4110,8 @@
       "official_syntax": "winio@('% N.M eb[ options ]', buffer ,\u00a0 buff_size )   winio@('%` N.M eb[ options ]', buffer ,\u00a0 buff_size,\u00a0edit_info )   character(*)\u00a0 buffer \u00a0\u00a0\u00a0\u00a0\u00a0(input/output)   integer\u00a0 buff_siz",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_eb.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4120,8 +4120,8 @@
       "official_syntax": "winio@('% N.M eb[ options ]', buffer ,\u00a0 buff_size )   winio@('%` N.M eb[ options ]', buffer ,\u00a0 buff_size,\u00a0edit_info )   character(*)\u00a0 buffer \u00a0\u00a0\u00a0\u00a0\u00a0(input/output)   integer\u00a0 buff_siz",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_eb.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4130,8 +4130,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/movingaroundthedisplay_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4140,8 +4140,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/movingaroundthedisplay_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4150,8 +4150,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/movingaroundthedisplay_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4160,8 +4160,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/movingaroundthedisplay_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4170,8 +4170,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/clipboardcut_paste.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4180,8 +4180,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/scrollposition.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4250,8 +4250,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/textsearch_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4270,8 +4270,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/textsearch_replace_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4360,8 +4360,8 @@
       "official_syntax": "winio@('% N.M eb[ options ]', buffer ,\u00a0 buff_size )   winio@('%` N.M eb[ options ]', buffer ,\u00a0 buff_size,\u00a0edit_info )   character(*)\u00a0 buffer \u00a0\u00a0\u00a0\u00a0\u00a0(input/output)   integer\u00a0 buff_siz",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_eb.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4710,8 +4710,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/insertingtext_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4890,8 +4890,8 @@
       "official_syntax": "winio@('% N ps[ option ]',\u00a0 sheet1 ,\u00a0 sheet2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0 sheetN )   winio@('%` N ps[ option ]',\u00a0 sheet1 ,\u00a0 sheet2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0 sheetN,\u00a0sheet_n )   integer\u00a0 sheet1 ,\u00a0 sheet2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ps.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4900,8 +4900,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/undooperations_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -4920,8 +4920,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/openingafile_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -5190,8 +5190,8 @@
       "official_syntax": "SUBROUTINE PROGRESS_BAR@(X)   REAL(2) X",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/progress_bar_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -5310,8 +5310,8 @@
       "official_syntax": "SUBROUTINE\u00a0REMOVE_MENU_ITEM@(\u00a0HANDLE\u00a0)   INTEGER(7)\u00a0\u00a0HANDLE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/remove_menu_item_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -5320,8 +5320,8 @@
       "official_syntax": "SUBROUTINE\u00a0REPLACE_ENHANCED_MENU@(HANDLE, MENU)   INTEGER(7) \u00a0HANDLE   CHARACTER(*) MENU",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/replace_enhanced_menu_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -5330,8 +5330,8 @@
       "official_syntax": "SUBROUTINE\u00a0REPLACE_ENHANCED_POPUP_MENU@(HANDLE, MENU)   INTEGER(7) \u00a0HANDLE   CHARACTER(*) MENU",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/replace_enhanced_popup_menu_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -5400,8 +5400,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/bufferpositioning_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -5420,8 +5420,8 @@
       "official_syntax": "SUBROUTINE\u00a0SEE_PROPERTYSHEET_PAGE@(\u00a0SHEET_N\u00a0)   INTEGER\u00a0SHEET_N",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/see_propertysheet_page_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -5430,8 +5430,8 @@
       "official_syntax": "SUBROUTINE\u00a0SEE_TREEVIEW_SELECTION@(\u00a0POINT\u00a0)   INTEGER\u00a0POINT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/see_treeview_selection_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -5660,8 +5660,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/scrollposition.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -5870,8 +5870,8 @@
       "official_syntax": "winio@('%Nsb' [,iar])   Modifiers   Grave accent (%`sb) - indicates that the first panel of the status bar is to be used for help strings.",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_sb.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -5880,8 +5880,8 @@
       "official_syntax": "winio@('% N ps[ option ]',\u00a0 sheet1 ,\u00a0 sheet2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0 sheetN )   winio@('%` N ps[ option ]',\u00a0 sheet1 ,\u00a0 sheet2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0 sheetN,\u00a0sheet_n )   integer\u00a0 sheet1 ,\u00a0 sheet2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ps.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -6140,8 +6140,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/d6eb/undooperations_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "routine",
@@ -6910,8 +6910,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MENU_SELECTION'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Emitted in core/unit paths, not yet driven by live Cocoa GUI events."
+      "status": "verified",
+      "notes": "Phase R3: live Cocoa menus/chrome/containers/extended controls + real multiline editor."
     },
     {
       "category": "callback_reason",
