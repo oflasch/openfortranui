@@ -1,0 +1,410 @@
+#include "ofui/runtime.h"
+
+#include <string.h>
+
+#include "ofui/ast.h"
+
+typedef struct ofui_window_slot {
+    bool open;
+    int32_t id;
+    uintptr_t native_handle;
+    ofui_win_desc_t desc;
+    bool visible;
+    bool enabled;
+    bool has_close_cb;
+    ofui_arg_t close_cb;
+    bool has_exit_cb;
+    ofui_arg_t exit_cb;
+} ofui_window_slot_t;
+
+struct ofui_runtime {
+    ofui_ctx_t *ctx;
+    ofui_window_slot_t windows[OFUI_PAL_MAX_WINDOWS];
+    int32_t next_win_id;
+    int32_t active_win_id;
+    int32_t last_arg_count;
+    int32_t update_count;
+    char last_format[512];
+    ofui_event_state_t ev;
+};
+
+static ofui_runtime_t *g_default_rt = NULL;
+static bool g_default_rt_owned = false;
+
+static ofui_window_slot_t *find_slot(ofui_runtime_t *rt, int32_t win_id) {
+    for (size_t i = 0u; i < OFUI_PAL_MAX_WINDOWS; i++) {
+        if (rt->windows[i].open && rt->windows[i].id == win_id) {
+            return &rt->windows[i];
+        }
+    }
+    return NULL;
+}
+
+static const ofui_window_slot_t *find_slot_const(const ofui_runtime_t *rt, int32_t win_id) {
+    for (size_t i = 0u; i < OFUI_PAL_MAX_WINDOWS; i++) {
+        if (rt->windows[i].open && rt->windows[i].id == win_id) {
+            return &rt->windows[i];
+        }
+    }
+    return NULL;
+}
+
+static int32_t count_open_windows(const ofui_runtime_t *rt) {
+    int32_t n = 0;
+    for (size_t i = 0u; i < OFUI_PAL_MAX_WINDOWS; i++) {
+        if (rt->windows[i].open) {
+            n++;
+        }
+    }
+    return n;
+}
+
+ofui_status_t ofui_runtime_create(ofui_ctx_t *ctx,
+                                  ofui_runtime_t **out_rt,
+                                  ofui_diag_t *diag) {
+    ofui_diag_clear(diag);
+    if (ctx == NULL || out_rt == NULL) {
+        ofui_diag_set(diag, OFUI_ERR_INVALID_ARG, 0u, 0u, 0u, "runtime_create invalid arg");
+        return OFUI_ERR_INVALID_ARG;
+    }
+    *out_rt = NULL;
+
+    ofui_runtime_t *rt =
+        (ofui_runtime_t *)ofui_mem_alloc(ofui_ctx_alloc(ctx), sizeof(ofui_runtime_t));
+    if (rt == NULL) {
+        ofui_diag_set(diag, OFUI_ERR_OUT_OF_MEMORY, 0u, 0u, 0u, "failed to allocate runtime");
+        return OFUI_ERR_OUT_OF_MEMORY;
+    }
+    memset(rt, 0, sizeof(*rt));
+    rt->ctx = ctx;
+    rt->next_win_id = 1;
+    *out_rt = rt;
+    return OFUI_OK;
+}
+
+void ofui_runtime_destroy(ofui_runtime_t *rt) {
+    if (rt == NULL) {
+        return;
+    }
+    const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+    for (size_t i = 0u; i < OFUI_PAL_MAX_WINDOWS; i++) {
+        if (rt->windows[i].open) {
+            pal->window_destroy(pal->backend_data, rt->windows[i].native_handle);
+            rt->windows[i].open = false;
+        }
+    }
+    ofui_alloc_t alloc = *ofui_ctx_alloc(rt->ctx);
+    ofui_mem_free(&alloc, rt);
+}
+
+ofui_status_t ofui_runtime_open_window(ofui_runtime_t *rt,
+                                       ofui_str_view_t fmt,
+                                       ofui_arg_list_t *args,
+                                       int32_t *out_win_id,
+                                       ofui_diag_t *diag) {
+    ofui_diag_clear(diag);
+    if (rt == NULL) {
+        ofui_diag_set(diag, OFUI_ERR_INVALID_ARG, 0u, 0u, 0u, "runtime is NULL");
+        return OFUI_ERR_INVALID_ARG;
+    }
+
+    const ofui_alloc_t *alloc = ofui_ctx_alloc(rt->ctx);
+    ofui_ast_t ast;
+    ofui_status_t st = ofui_parse_format(alloc, fmt, &ast, diag);
+    if (st != OFUI_OK) {
+        return st;
+    }
+
+    ofui_layout_result_t layout;
+    st = ofui_layout_solve(alloc, &ast, NULL, &layout, diag);
+    if (st != OFUI_OK) {
+        ofui_ast_free(alloc, &ast);
+        return st;
+    }
+
+    ofui_win_desc_t desc;
+    memset(&desc, 0, sizeof(desc));
+    ofui_sv_copy_to_buf(ofui_sv_from_cstr("OpenFortranUI"), desc.caption, sizeof(desc.caption));
+    desc.w = layout.window_w;
+    desc.h = layout.window_h;
+    desc.x = layout.window_x;
+    desc.y = layout.window_y;
+    desc.has_pos = layout.has_explicit_pos;
+    desc.sysmenu = true;
+
+    bool has_cc = false;
+    ofui_arg_t cc_arg;
+    bool has_ce = false;
+    ofui_arg_t ce_arg;
+    memset(&cc_arg, 0, sizeof(cc_arg));
+    memset(&ce_arg, 0, sizeof(ce_arg));
+    size_t cb_cursor = 0u;
+
+    for (size_t i = 0u; i < ast.node_count; i++) {
+        const ofui_node_t *n = &ast.nodes[i];
+        if (n->kind != OFUI_NODE_DIRECTIVE) {
+            continue;
+        }
+        if (strcmp(n->code, "ca") == 0) {
+            ofui_sv_copy_to_buf(n->raw_bracket, desc.caption, sizeof(desc.caption));
+        } else if (strcmp(n->code, "lw") == 0) {
+            desc.leave_open = true;
+        } else if (strcmp(n->code, "mi") == 0) {
+            desc.minimizable = true;
+        } else if (strcmp(n->code, "ma") == 0) {
+            desc.maximizable = true;
+        } else if (strcmp(n->code, "sy") == 0) {
+            desc.sysmenu = true;
+        } else if (strcmp(n->code, "sz") == 0) {
+            desc.resizable = true;
+        } else if (strcmp(n->code, "ch") == 0 || strcmp(n->code, "md") == 0) {
+            desc.is_child = true;
+        } else if (strcmp(n->code, "cc") == 0 && args != NULL && cb_cursor < args->count) {
+            has_cc = true;
+            cc_arg = args->items[cb_cursor++];
+        } else if (strcmp(n->code, "ce") == 0 && args != NULL && cb_cursor < args->count) {
+            has_ce = true;
+            ce_arg = args->items[cb_cursor++];
+        }
+    }
+
+    ofui_layout_free(alloc, &layout);
+    ofui_ast_free(alloc, &ast);
+
+    ofui_window_slot_t *slot = NULL;
+    for (size_t i = 0u; i < OFUI_PAL_MAX_WINDOWS; i++) {
+        if (!rt->windows[i].open) {
+            slot = &rt->windows[i];
+            break;
+        }
+    }
+    if (slot == NULL) {
+        ofui_diag_set(diag, OFUI_ERR_STATE, 0u, 0u, 0u, "maximum open windows reached");
+        return OFUI_ERR_STATE;
+    }
+
+    const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+    uintptr_t native_handle = 0u;
+    st = pal->window_create(pal->backend_data, &desc, &native_handle, diag);
+    if (st != OFUI_OK) {
+        return st;
+    }
+
+    memset(slot, 0, sizeof(*slot));
+    slot->open = true;
+    slot->id = rt->next_win_id++;
+    slot->native_handle = native_handle;
+    slot->desc = desc;
+    slot->visible = true;
+    slot->enabled = true;
+    slot->has_close_cb = has_cc;
+    slot->close_cb = cc_arg;
+    slot->has_exit_cb = has_ce;
+    slot->exit_cb = ce_arg;
+
+    rt->active_win_id = slot->id;
+    rt->last_arg_count = args != NULL ? (int32_t)args->count : 0;
+    ofui_sv_copy_to_buf(fmt, rt->last_format, sizeof(rt->last_format));
+
+    if (out_win_id != NULL) {
+        *out_win_id = slot->id;
+    }
+
+    if (!desc.leave_open) {
+        pal->poll_events(pal->backend_data);
+        bool ignored_closed = false;
+        (void)ofui_runtime_close_window(rt, slot->id, &ignored_closed);
+    }
+
+    return OFUI_OK;
+}
+
+ofui_status_t ofui_runtime_close_window(ofui_runtime_t *rt, int32_t win_id, bool *out_closed) {
+    if (rt == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_window_slot_t *slot = find_slot(rt, win_id);
+    if (slot == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    if (slot->has_close_cb) {
+        int32_t allow = 1;
+        (void)ofui_arg_invoke_cb(&slot->close_cb, win_id, &allow);
+        if (allow == 0) {
+            if (out_closed != NULL) {
+                *out_closed = false;
+            }
+            return OFUI_OK;
+        }
+    }
+    if (slot->has_exit_cb) {
+        (void)ofui_arg_invoke_cb(&slot->exit_cb, win_id, NULL);
+    }
+    const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+    pal->window_destroy(pal->backend_data, slot->native_handle);
+    slot->open = false;
+    if (out_closed != NULL) {
+        *out_closed = true;
+    }
+    return OFUI_OK;
+}
+
+ofui_status_t ofui_runtime_set_window_text(ofui_runtime_t *rt, int32_t win_id, const char *text) {
+    if (rt == NULL || text == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_window_slot_t *slot = find_slot(rt, win_id);
+    if (slot == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    ofui_sv_copy_to_buf(ofui_sv_from_cstr(text), slot->desc.caption, sizeof(slot->desc.caption));
+    const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+    return pal->window_set_text(pal->backend_data, slot->native_handle, text);
+}
+
+ofui_status_t ofui_runtime_show_window(ofui_runtime_t *rt, int32_t win_id, bool visible) {
+    if (rt == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_window_slot_t *slot = find_slot(rt, win_id);
+    if (slot == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    slot->visible = visible;
+    const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+    return pal->window_show(pal->backend_data, slot->native_handle, visible);
+}
+
+ofui_status_t ofui_runtime_enable_window(ofui_runtime_t *rt, int32_t win_id, bool enabled) {
+    if (rt == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_window_slot_t *slot = find_slot(rt, win_id);
+    if (slot == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    slot->enabled = enabled;
+    const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+    return pal->window_enable(pal->backend_data, slot->native_handle, enabled);
+}
+
+ofui_status_t ofui_runtime_window_update(ofui_runtime_t *rt, int32_t win_id) {
+    if (rt == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_window_slot_t *slot = find_slot(rt, win_id);
+    if (slot == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    rt->update_count++;
+    const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+    return pal->window_update(pal->backend_data, slot->native_handle);
+}
+
+int64_t ofui_runtime_get_window_handle(const ofui_runtime_t *rt, int32_t win_id) {
+    if (rt == NULL) {
+        return 0;
+    }
+    const ofui_window_slot_t *slot = find_slot_const(rt, win_id);
+    if (slot == NULL) {
+        return 0;
+    }
+    return (int64_t)slot->native_handle;
+}
+
+void ofui_runtime_set_event_state(ofui_runtime_t *rt, const ofui_event_state_t *ev) {
+    if (rt == NULL || ev == NULL) {
+        return;
+    }
+    rt->ev = *ev;
+}
+
+int32_t ofui_runtime_info_query(const ofui_runtime_t *rt, ofui_str_view_t key) {
+    if (rt == NULL) {
+        return 0;
+    }
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("KEYBOARD_KEY"))) {
+        return rt->ev.keyboard_key;
+    }
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("MOUSE_X"))) {
+        return rt->ev.mouse_x;
+    }
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("MOUSE_Y"))) {
+        return rt->ev.mouse_y;
+    }
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("ROW_NUMBER"))) {
+        return rt->ev.row_number;
+    }
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("COLUMN_NUMBER"))) {
+        return rt->ev.column_number;
+    }
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("CONTROL_ID"))) {
+        return rt->ev.control_id;
+    }
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("OPEN_WINDOWS"))) {
+        return count_open_windows(rt);
+    }
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("WINDOW_ID"))) {
+        return rt->active_win_id;
+    }
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("ARG_COUNT"))) {
+        return rt->last_arg_count;
+    }
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("UPDATE_COUNT"))) {
+        return rt->update_count;
+    }
+    const ofui_window_slot_t *active = find_slot_const(rt, rt->active_win_id);
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("WINDOW_WIDTH"))) {
+        return active != NULL ? active->desc.w : 0;
+    }
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("WINDOW_HEIGHT"))) {
+        return active != NULL ? active->desc.h : 0;
+    }
+    return 0;
+}
+
+void ofui_runtime_string_query(const ofui_runtime_t *rt,
+                               ofui_str_view_t key,
+                               char *out_buf,
+                               size_t cap) {
+    if (rt == NULL || out_buf == NULL || cap == 0u) {
+        return;
+    }
+    out_buf[0] = '\0';
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("CALLBACK_REASON"))) {
+        ofui_sv_copy_to_buf(ofui_sv_from_cstr(rt->ev.callback_reason), out_buf, cap);
+    } else if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("CURRENT_MENU_ITEM"))) {
+        ofui_sv_copy_to_buf(ofui_sv_from_cstr(rt->ev.current_menu_item), out_buf, cap);
+    } else if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("LAST_FORMAT"))) {
+        ofui_sv_copy_to_buf(ofui_sv_from_cstr(rt->last_format), out_buf, cap);
+    } else if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("BACKEND_NAME"))) {
+        ofui_sv_copy_to_buf(ofui_sv_from_cstr(ofui_ctx_pal_name(rt->ctx)), out_buf, cap);
+    } else if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("WINDOW_TEXT"))) {
+        const ofui_window_slot_t *active = find_slot_const(rt, rt->active_win_id);
+        if (active != NULL) {
+            ofui_sv_copy_to_buf(ofui_sv_from_cstr(active->desc.caption), out_buf, cap);
+        }
+    }
+}
+
+ofui_runtime_t *ofui_runtime_default_get(void) {
+    if (g_default_rt == NULL) {
+        ofui_ctx_t *ctx = ofui_ctx_default_get();
+        ofui_diag_t diag;
+        (void)ofui_runtime_create(ctx, &g_default_rt, &diag);
+        g_default_rt_owned = true;
+    }
+    return g_default_rt;
+}
+
+void ofui_runtime_bind_default(ofui_runtime_t *rt) {
+    if (g_default_rt != NULL && g_default_rt_owned) {
+        ofui_runtime_destroy(g_default_rt);
+    }
+    g_default_rt = rt;
+    g_default_rt_owned = false;
+}
+
+void ofui_runtime_default_reset(void) {
+    ofui_runtime_bind_default(NULL);
+}

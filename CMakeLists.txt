@@ -57,6 +57,7 @@ add_library(ofui_core STATIC
     src/core/ofui_arg.c
     src/core/ofui_style.c
     src/core/ofui_layout.c
+    src/core/ofui_runtime.c
 )
 target_include_directories(ofui_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(ofui_core PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
@@ -69,6 +70,26 @@ add_library(ofui_pal STATIC
 target_include_directories(ofui_pal PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(ofui_pal PUBLIC ofui_core)
 target_compile_options(ofui_pal PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
+
+# macOS Cocoa backend (plain Objective-C, zero C++)
+set(OFUI_OBJC_COV_LINK_LIBS "")
+if(APPLE)
+    add_library(ofui_backend_cocoa STATIC
+        src/backends/cocoa/ofui_backend_cocoa.m
+    )
+    target_include_directories(ofui_backend_cocoa PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_link_libraries(ofui_backend_cocoa PUBLIC ofui_pal "-framework Cocoa")
+    target_compile_options(ofui_backend_cocoa PRIVATE -Wall -Wextra -Werror -fobjc-arc)
+    if(OFUI_ENABLE_COVERAGE)
+        target_compile_options(ofui_backend_cocoa PRIVATE --coverage -O0 -g)
+        execute_process(
+            COMMAND ${CMAKE_OBJC_COMPILER} -print-resource-dir
+            OUTPUT_VARIABLE OFUI_CLANG_RES_DIR
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+        set(OFUI_OBJC_COV_LINK_LIBS "${OFUI_CLANG_RES_DIR}/lib/darwin/libclang_rt.profile_osx.a")
+    endif()
+endif()
 
 # Preprocessor library & CLI tool
 add_library(ofui_preproc_lib STATIC
@@ -136,6 +157,22 @@ if(OFUI_BUILD_TESTS)
     target_link_options(test_phase03_layout PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase03_layout COMMAND test_phase03_layout)
 
+    add_executable(test_phase04_runtime tests/unit/test_phase04_runtime.c)
+    target_include_directories(test_phase04_runtime PRIVATE tests/harness)
+    target_link_libraries(test_phase04_runtime PRIVATE ofui_pal m)
+    target_compile_options(test_phase04_runtime PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase04_runtime PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase04_runtime COMMAND test_phase04_runtime)
+
+    if(APPLE)
+        add_executable(test_phase04_cocoa tests/backend/test_phase04_cocoa.c)
+        target_include_directories(test_phase04_cocoa PRIVATE tests/harness)
+        target_link_libraries(test_phase04_cocoa PRIVATE ofui_backend_cocoa ${OFUI_OBJC_COV_LINK_LIBS} m)
+        target_compile_options(test_phase04_cocoa PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
+        target_link_options(test_phase04_cocoa PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+        add_test(NAME test_phase04_cocoa COMMAND test_phase04_cocoa)
+    endif()
+
     add_executable(test_phase00_fortran tests/fortran/test_phase00_fortran.f90)
     target_link_libraries(test_phase00_fortran PRIVATE ofui_fortran ofui_ftn_test_harness)
     target_compile_options(test_phase00_fortran PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
@@ -147,6 +184,12 @@ if(OFUI_BUILD_TESTS)
     target_compile_options(test_phase02_clearwin PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase02_clearwin PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase02_clearwin COMMAND test_phase02_clearwin)
+
+    add_executable(test_phase04_windows tests/fortran/test_phase04_windows.f90)
+    target_link_libraries(test_phase04_windows PRIVATE ofui_fortran ofui_ftn_test_harness)
+    target_compile_options(test_phase04_windows PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase04_windows PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase04_windows COMMAND test_phase04_windows)
 
     add_test(NAME test_phase02_preproc_cli
         COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/test_preproc_cli.py $<TARGET_FILE:ofui-preproc>

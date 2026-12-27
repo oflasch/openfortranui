@@ -171,17 +171,23 @@ static void test_ctx_and_headless_pal(void) {
     OFUI_ASSERT_EQ_INT(diag.status, OFUI_ERR_INVALID_ARG);
 
     /* Invalid custom PAL (missing name / init / shutdown) */
-    ofui_pal_t bad_pal1 = {NULL, NULL, NULL, NULL};
+    ofui_pal_t bad_pal1;
+    memset(&bad_pal1, 0, sizeof(bad_pal1));
     OFUI_ASSERT_EQ_INT(ofui_ctx_create(NULL, &bad_pal1, &ctx, &diag), OFUI_ERR_INVALID_ARG);
-    ofui_pal_t bad_pal2 = {"bad", NULL, NULL, NULL};
+    ofui_pal_t bad_pal2;
+    memset(&bad_pal2, 0, sizeof(bad_pal2));
+    bad_pal2.name = "bad";
     OFUI_ASSERT_EQ_INT(ofui_ctx_create(NULL, &bad_pal2, &ctx, &diag), OFUI_ERR_INVALID_ARG);
-    ofui_headless_state_t tmp_h = {false, 0u, 0u, false};
+    ofui_headless_state_t tmp_h;
+    memset(&tmp_h, 0, sizeof(tmp_h));
     ofui_pal_t bad_pal3 = ofui_pal_headless_make(&tmp_h);
     bad_pal3.shutdown = NULL;
     OFUI_ASSERT_EQ_INT(ofui_ctx_create(NULL, &bad_pal3, &ctx, &diag), OFUI_ERR_INVALID_ARG);
 
     /* Headless PAL init failure injection */
-    ofui_headless_state_t hstate = {false, 0u, 0u, true};
+    ofui_headless_state_t hstate;
+    memset(&hstate, 0, sizeof(hstate));
+    hstate.fail_next_init = true;
     ofui_pal_t hpal = ofui_pal_headless_make(&hstate);
     OFUI_ASSERT_EQ_INT(ofui_ctx_create(NULL, &hpal, &ctx, &diag), OFUI_ERR_BACKEND);
     OFUI_ASSERT(ctx == NULL);

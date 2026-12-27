@@ -120,7 +120,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Deterministic geometry tests with mock font metrics covering nested boxes, alignment combinations, wrapping, color parsing, resize recalculations, and invalid option errors (100% line/function/branch).
 - **Exit Criteria**: Pure layout & style solver verified headlessly with 100% coverage.
 
-#### `[ ]` Phase 4 — Window Lifecycle, Event Loop, Callbacks, Info/String Queries & macOS Cocoa Backend Core
+#### `[x]` Phase 4 — Window Lifecycle, Event Loop, Callbacks, Info/String Queries & macOS Cocoa Backend Core
 - **Goal**: Implement window lifecycle management, modal/modeless event loops, callback dispatch, runtime state querying, and the first native macOS AppKit/Cocoa backend slice.
 - **ClearWin+ Coverage**: `%ca` (caption), `%lw` (leave window open), `%ww`/`%wh`/`%xy`, `%mi`/`%ma`/`%sy`/`%sz` (minimize/maximize/sysmenu/resizable), `%md`/`%ch` (MDI/child windows), `%ic` (window icon), `%cc`/`%ce` (close/exit callbacks); routines `open_window$`, `close_window$`, `window_update$`, `get_window_handle$`, `set_window_text$`, `enable_window$`, `show_window$`, `clearwin_info$`, `clearwin_string$` (`CALLBACK_REASON`, `CURRENT_MENU_ITEM`, `KEYBOARD_KEY`, `MOUSE_X`, `MOUSE_Y`, `ROW_NUMBER`, `COLUMN_NUMBER`, `CONTROL_ID`, `WINDOW_WIDTH`, `WINDOW_HEIGHT`, etc.).
 - **Deliverables**: `src/core/ofui_window.c`, `src/core/ofui_event.c`, `src/core/ofui_info.c`, headless backend window/event simulation, and `src/backends/cocoa/ofui_backend_cocoa.m` (`NSApplication`/`NSWindow` lifecycle + automated offscreen/non-interactive Cocoa test harness).
@@ -222,7 +222,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 | **Format Grammar** | All `%xx` codes, modifiers, widths/precisions, nested `[...]`, options | Phase 1 | `[x]` | `[ ]` |
 | **Fortran API & Legacy `@`** | `winio$`, `winop$`, `window_update$`, suffixless aliases, `cw_cb()`, `ofui-preproc` | Phase 2 | `[x]` | `[ ]` |
 | **Layout & Styling** | `%nl`, `%cn`, `%rj`, `%sp`, `%ob`/`%cb`, `%ff`, `%fn`, `%fs`/`%ts`, `%fb`/`%fi`/`%fu`, `%tc`/`%fg`/`%bg` | Phase 3 | `[x]` | `[ ]` |
-| **Windows, Events & Info** | `%ca`, `%lw`, `%ww`/`%wh`/`%xy`, `%md`/`%ch`, `%cc`/`%ce`, `clearwin_info$`, `clearwin_string$` | Phase 4, 14 | `[ ]` | `[ ]` |
+| **Windows, Events & Info** | `%ca`, `%lw`, `%ww`/`%wh`/`%xy`, `%md`/`%ch`, `%cc`/`%ce`, `clearwin_info$`, `clearwin_string$` | Phase 4, 14 | `[x]` | `[ ]` |
 | **Basic Controls** | `%st`, `%bt`, `%pb`, `%bb`, `%id`, `%tt`, `%ck`, `%rb`, `%rs`/`%rd`/`%rf`/`%ed`/`%ef`/`%dd`/`%df`, `%if` | Phase 5, 14 | `[ ]` | `[ ]` |
 | **Extended Controls** | `%eb`, `%re`, `%ls`, `%co`, `%sc`, `%sl`, `%ud`, `%pr`, `%dt` | Phase 6, 15 | `[ ]` | `[ ]` |
 | **Menus, Toolbars & Status** | `%mn`, `%em`, `popup_menu$`, dynamic menu ops, accelerators, `%tb`, `%sb` | Phase 7, 15 | `[ ]` | `[ ]` |

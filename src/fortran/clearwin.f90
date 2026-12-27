@@ -31,6 +31,12 @@ module clearwin
     public :: window_update$, window_update
     public :: clearwin_info$, clearwin_info
     public :: clearwin_string$, clearwin_string
+    public :: open_window$, open_window
+    public :: close_window$, close_window
+    public :: get_window_handle$, get_window_handle
+    public :: set_window_text$, set_window_text
+    public :: show_window$, show_window
+    public :: enable_window$, enable_window
 
     interface
         integer(c_int32_t) function c_ofui_cfi_winio(fmt, &
@@ -106,6 +112,68 @@ module clearwin
             character(len=*, kind=c_char), intent(in) :: key
             character(len=*, kind=c_char), intent(out) :: out_str
         end subroutine clearwin_string
+
+        integer(c_int32_t) function open_window$(fmt) bind(c, name='ofui_cfi_open_window')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: fmt
+        end function open_window$
+
+        integer(c_int32_t) function open_window(fmt) bind(c, name='ofui_cfi_open_window')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: fmt
+        end function open_window
+
+        subroutine close_window$(win_id) bind(c, name='ofui_cfi_close_window')
+            import c_int32_t
+            integer(c_int32_t), value :: win_id
+        end subroutine close_window$
+
+        subroutine close_window(win_id) bind(c, name='ofui_cfi_close_window')
+            import c_int32_t
+            integer(c_int32_t), value :: win_id
+        end subroutine close_window
+
+        integer(c_int64_t) function get_window_handle$(win_id) bind(c, name='ofui_cfi_get_window_handle')
+            import c_int32_t, c_int64_t
+            integer(c_int32_t), value :: win_id
+        end function get_window_handle$
+
+        integer(c_int64_t) function get_window_handle(win_id) bind(c, name='ofui_cfi_get_window_handle')
+            import c_int32_t, c_int64_t
+            integer(c_int32_t), value :: win_id
+        end function get_window_handle
+
+        subroutine set_window_text$(win_id, text) bind(c, name='ofui_cfi_set_window_text')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: win_id
+            character(len=*, kind=c_char), intent(in) :: text
+        end subroutine set_window_text$
+
+        subroutine set_window_text(win_id, text) bind(c, name='ofui_cfi_set_window_text')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: win_id
+            character(len=*, kind=c_char), intent(in) :: text
+        end subroutine set_window_text
+
+        subroutine show_window$(win_id, visible) bind(c, name='ofui_cfi_show_window')
+            import c_int32_t
+            integer(c_int32_t), value :: win_id, visible
+        end subroutine show_window$
+
+        subroutine show_window(win_id, visible) bind(c, name='ofui_cfi_show_window')
+            import c_int32_t
+            integer(c_int32_t), value :: win_id, visible
+        end subroutine show_window
+
+        subroutine enable_window$(win_id, enabled) bind(c, name='ofui_cfi_enable_window')
+            import c_int32_t
+            integer(c_int32_t), value :: win_id, enabled
+        end subroutine enable_window$
+
+        subroutine enable_window(win_id, enabled) bind(c, name='ofui_cfi_enable_window')
+            import c_int32_t
+            integer(c_int32_t), value :: win_id, enabled
+        end subroutine enable_window
     end interface
 
 contains

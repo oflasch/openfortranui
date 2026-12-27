@@ -4,6 +4,7 @@
 
 #include "ofui/arg.h"
 #include "ofui/ast.h"
+#include "ofui/runtime.h"
 
 static int32_t g_last_arg_count = 0;
 static char g_last_format[512] = "";
@@ -164,8 +165,15 @@ void ofui_cfi_winop(const CFI_cdesc_t *fmt, OFUI_CFI_64_PARAMS) {
 void ofui_cfi_window_update(const CFI_cdesc_t *target) {
     g_last_update_count++;
     ofui_arg_t decoded;
+    bool has_arg = decode_cfi_arg(target, &decoded);
     if (g_update_hook != NULL) {
-        g_update_hook(decode_cfi_arg(target, &decoded) ? &decoded : NULL);
+        g_update_hook(has_arg ? &decoded : NULL);
+        return;
+    }
+    int64_t wid = 0;
+    if (has_arg && ofui_arg_read_int(&decoded, &wid) == OFUI_OK) {
+        ofui_runtime_t *rt = ofui_runtime_default_get();
+        (void)ofui_runtime_window_update(rt, (int32_t)wid);
     }
 }
 
@@ -180,7 +188,7 @@ int32_t ofui_cfi_clearwin_info(const CFI_cdesc_t *key) {
     if (ofui_sv_equals_ci(ksv, ofui_sv_from_cstr("UPDATE_COUNT"))) {
         return g_last_update_count;
     }
-    return 0;
+    return ofui_runtime_info_query(ofui_runtime_default_get(), ksv);
 }
 
 void ofui_cfi_clearwin_string(const CFI_cdesc_t *key, CFI_cdesc_t *out_str) {
@@ -195,6 +203,40 @@ void ofui_cfi_clearwin_string(const CFI_cdesc_t *key, CFI_cdesc_t *out_str) {
         g_string_hook(ksv, buf, sizeof(buf));
     } else if (ofui_sv_equals_ci(ksv, ofui_sv_from_cstr("LAST_FORMAT"))) {
         ofui_sv_copy_to_buf(ofui_sv_from_cstr(g_last_format), buf, sizeof(buf));
+    } else {
+        ofui_runtime_string_query(ofui_runtime_default_get(), ksv, buf, sizeof(buf));
     }
     (void)ofui_arg_write_str(&out_arg, ofui_sv_from_cstr(buf));
+}
+
+int32_t ofui_cfi_open_window(const CFI_cdesc_t *fmt) {
+    ofui_str_view_t fsv = cfi_char_view(fmt);
+    ofui_runtime_t *rt = ofui_runtime_default_get();
+    ofui_diag_t diag;
+    int32_t wid = 0;
+    ofui_status_t st = ofui_runtime_open_window(rt, fsv, NULL, &wid, &diag);
+    return st == OFUI_OK ? wid : 0;
+}
+
+void ofui_cfi_close_window(int32_t win_id) {
+    (void)ofui_runtime_close_window(ofui_runtime_default_get(), win_id, NULL);
+}
+
+int64_t ofui_cfi_get_window_handle(int32_t win_id) {
+    return ofui_runtime_get_window_handle(ofui_runtime_default_get(), win_id);
+}
+
+void ofui_cfi_set_window_text(int32_t win_id, const CFI_cdesc_t *text) {
+    ofui_str_view_t tsv = cfi_char_view(text);
+    char buf[256];
+    ofui_sv_copy_to_buf(tsv, buf, sizeof(buf));
+    (void)ofui_runtime_set_window_text(ofui_runtime_default_get(), win_id, buf);
+}
+
+void ofui_cfi_show_window(int32_t win_id, int32_t visible) {
+    (void)ofui_runtime_show_window(ofui_runtime_default_get(), win_id, visible != 0);
+}
+
+void ofui_cfi_enable_window(int32_t win_id, int32_t enabled) {
+    (void)ofui_runtime_enable_window(ofui_runtime_default_get(), win_id, enabled != 0);
 }
