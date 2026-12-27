@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "ofui/chrome.h"
 #include "ofui/controls.h"
 #include "ofui/controls_ext.h"
 #include "ofui/pal_cocoa.h"
@@ -361,4 +362,29 @@ ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state) {
     pal.control_set_text = cocoa_ctrl_set_text;
     pal.control_destroy = cocoa_ctrl_destroy;
     return pal;
+}
+
+size_t ofui_cocoa_build_nsmenu(const ofui_menu_bar_t *menu) {
+    if (menu == NULL) {
+        return 0u;
+    }
+    @autoreleasepool {
+        NSMenu *root = [[NSMenu alloc] initWithTitle:@"MainMenu"];
+        for (size_t i = 0u; i < menu->count; i++) {
+            const ofui_menu_item_t *it = &menu->items[i];
+            if (it->is_separator) {
+                [root addItem:[NSMenuItem separatorItem]];
+            } else {
+                NSString *title = [NSString stringWithUTF8String:it->clean_label];
+                NSString *keyEq = it->accel[0] != '\0' ? [NSString stringWithUTF8String:it->accel] : @"";
+                NSMenuItem *nsItem = [[NSMenuItem alloc] initWithTitle:title
+                                                                action:nil
+                                                         keyEquivalent:keyEq];
+                [nsItem setEnabled:it->enabled ? YES : NO];
+                [nsItem setState:it->checked ? NSControlStateValueOn : NSControlStateValueOff];
+                [root addItem:nsItem];
+            }
+        }
+        return (size_t)[root numberOfItems];
+    }
 }

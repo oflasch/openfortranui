@@ -4,6 +4,7 @@
 
 #include "ofui/arg.h"
 #include "ofui/ast.h"
+#include "ofui/chrome.h"
 #include "ofui/controls.h"
 #include "ofui/controls_ext.h"
 #include "ofui/runtime.h"
@@ -320,4 +321,29 @@ void ofui_cfi_list_set_selection(int32_t ctrl_id, int32_t idx) {
 
 int32_t ofui_cfi_list_get_selection(int32_t ctrl_id) {
     return ofui_ext_list_get_selection(ofui_ext_find_default(ctrl_id));
+}
+
+void ofui_cfi_enable_menu_item(int32_t item_id, int32_t enabled) {
+    (void)ofui_menu_enable_item(ofui_chrome_get_active_menu(), item_id, enabled != 0);
+}
+
+void ofui_cfi_check_menu_item(int32_t item_id, int32_t checked) {
+    (void)ofui_menu_check_item(ofui_chrome_get_active_menu(), item_id, checked != 0);
+}
+
+void ofui_cfi_set_menu_text(int32_t item_id, const CFI_cdesc_t *text) {
+    char buf[64];
+    ofui_sv_copy_to_buf(cfi_char_view(text), buf, sizeof(buf));
+    (void)ofui_menu_set_text(ofui_chrome_get_active_menu(), item_id, buf);
+}
+
+void ofui_cfi_popup_menu(int32_t x, int32_t y) {
+    (void)ofui_menu_popup(ofui_chrome_get_active_menu(), x, y, 0, ofui_runtime_default_get(), NULL);
+}
+
+void ofui_cfi_set_status_text(int32_t pane_idx, const CFI_cdesc_t *text) {
+    char buf[128];
+    ofui_sv_copy_to_buf(cfi_char_view(text), buf, sizeof(buf));
+    (void)ofui_statusbar_set_text(ofui_chrome_get_active_statusbar(),
+                                  pane_idx >= 0 ? (size_t)pane_idx : 0u, buf);
 }

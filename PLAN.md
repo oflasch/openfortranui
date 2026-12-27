@@ -141,7 +141,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Full Fortran & C tests for array-bound list/combo updates, range clamping, slider/spinner callbacks, rich-text styling, and Cocoa widget lifecycles at 100% coverage.
 - **Exit Criteria**: All standard ClearWin+ input/selection controls complete on headless & macOS ARM64 at 100% coverage.
 
-#### `[ ]` Phase 7 — Menus, Context Menus, Toolbars, Status Bars & Accelerators
+#### `[x]` Phase 7 — Menus, Context Menus, Toolbars, Status Bars & Accelerators
 - **Goal**: Implement full application chrome: menu bars, submenus, popup menus, toolbars, status bars, and keyboard shortcuts.
 - **ClearWin+ Coverage**: `%mn` hierarchical menu parser-to-widget binding, separators, check/radio items, `&` mnemonics, accelerator parsing (`Ctrl+`/`Alt+`/`Shift+` with macOS Command key mapping option), menu icons (`%em`), popup/context menus (`popup_menu$`), dynamic menu routines (`enable_menu_item$`, `check_menu_item$`, `set_menu_text$`, `append_menu_item$`), toolbars (`%tb` with icons, tooltips, toggle states, separators), status bars (`%sb`, multi-pane widths, `set_status_text$`).
 - **Deliverables**: `src/core/ofui_menu.c`, `src/core/ofui_chrome.c`, headless menu/toolbar/status simulation, Cocoa `NSMenu`/`NSMenuItem`, toolbar strip, and status bar adapters.
@@ -225,7 +225,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 | **Windows, Events & Info** | `%ca`, `%lw`, `%ww`/`%wh`/`%xy`, `%md`/`%ch`, `%cc`/`%ce`, `clearwin_info$`, `clearwin_string$` | Phase 4, 14 | `[x]` | `[ ]` |
 | **Basic Controls** | `%st`, `%bt`, `%pb`, `%bb`, `%id`, `%tt`, `%ck`, `%rb`, `%rs`/`%rd`/`%rf`/`%ed`/`%ef`/`%dd`/`%df`, `%if` | Phase 5, 14 | `[x]` | `[ ]` |
 | **Extended Controls** | `%eb`, `%re`, `%ls`, `%co`, `%sc`, `%sl`, `%ud`, `%pr`, `%dt` | Phase 6, 15 | `[x]` | `[ ]` |
-| **Menus, Toolbars & Status** | `%mn`, `%em`, `popup_menu$`, dynamic menu ops, accelerators, `%tb`, `%sb` | Phase 7, 15 | `[ ]` | `[ ]` |
+| **Menus, Toolbars & Status** | `%mn`, `%em`, `popup_menu$`, dynamic menu ops, accelerators, `%tb`, `%sb` | Phase 7, 15 | `[x]` | `[ ]` |
 | **Structured Containers** | Tabs/Property Sheets, Splitters, `%lv` List View, `%gd` Data Grid, `%tv` Tree View | Phase 8, 15 | `[ ]` | `[ ]` |
 | **Dialogs & OS Services** | `message_box$`, `get_file_name$`, `get_filtered_file$`, `get_colour$`, `get_font$`, Clipboard, Timers, Sound, Drag-Drop, Settings, Help | Phase 9, 15 | `[ ]` | `[ ]` |
 | **2D Graphics & Bitmaps** | `%gr`, `draw_*$`, `fill_*$`, `set_pen$`, `set_brush$`, `%bm`, `import/export/get_bitmap$` | Phase 10, 15 | `[ ]` | `[ ]` |

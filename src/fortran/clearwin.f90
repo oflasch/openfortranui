@@ -47,6 +47,11 @@ module clearwin
     public :: list_add_item$, list_add_item
     public :: list_set_selection$, list_set_selection
     public :: list_get_selection$, list_get_selection
+    public :: enable_menu_item$, enable_menu_item
+    public :: check_menu_item$, check_menu_item
+    public :: set_menu_text$, set_menu_text
+    public :: popup_menu$, popup_menu
+    public :: set_status_text$, set_status_text
 
     interface
         integer(c_int32_t) function c_ofui_cfi_winio(fmt, &
@@ -290,6 +295,60 @@ module clearwin
             import c_int32_t
             integer(c_int32_t), value :: ctrl_id
         end function list_get_selection
+
+        subroutine enable_menu_item$(item_id, enabled) bind(c, name='ofui_cfi_enable_menu_item')
+            import c_int32_t
+            integer(c_int32_t), value :: item_id, enabled
+        end subroutine enable_menu_item$
+
+        subroutine enable_menu_item(item_id, enabled) bind(c, name='ofui_cfi_enable_menu_item')
+            import c_int32_t
+            integer(c_int32_t), value :: item_id, enabled
+        end subroutine enable_menu_item
+
+        subroutine check_menu_item$(item_id, checked) bind(c, name='ofui_cfi_check_menu_item')
+            import c_int32_t
+            integer(c_int32_t), value :: item_id, checked
+        end subroutine check_menu_item$
+
+        subroutine check_menu_item(item_id, checked) bind(c, name='ofui_cfi_check_menu_item')
+            import c_int32_t
+            integer(c_int32_t), value :: item_id, checked
+        end subroutine check_menu_item
+
+        subroutine set_menu_text$(item_id, text) bind(c, name='ofui_cfi_set_menu_text')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: item_id
+            character(len=*, kind=c_char), intent(in) :: text
+        end subroutine set_menu_text$
+
+        subroutine set_menu_text(item_id, text) bind(c, name='ofui_cfi_set_menu_text')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: item_id
+            character(len=*, kind=c_char), intent(in) :: text
+        end subroutine set_menu_text
+
+        subroutine popup_menu$(x, y) bind(c, name='ofui_cfi_popup_menu')
+            import c_int32_t
+            integer(c_int32_t), value :: x, y
+        end subroutine popup_menu$
+
+        subroutine popup_menu(x, y) bind(c, name='ofui_cfi_popup_menu')
+            import c_int32_t
+            integer(c_int32_t), value :: x, y
+        end subroutine popup_menu
+
+        subroutine set_status_text$(pane_idx, text) bind(c, name='ofui_cfi_set_status_text')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: pane_idx
+            character(len=*, kind=c_char), intent(in) :: text
+        end subroutine set_status_text$
+
+        subroutine set_status_text(pane_idx, text) bind(c, name='ofui_cfi_set_status_text')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: pane_idx
+            character(len=*, kind=c_char), intent(in) :: text
+        end subroutine set_status_text
     end interface
 
 contains
