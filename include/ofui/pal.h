@@ -26,6 +26,16 @@ typedef struct ofui_win_desc {
     uintptr_t parent_handle;
 } ofui_win_desc_t;
 
+typedef struct ofui_win_callbacks {
+    bool (*on_should_close)(void *user_data);
+    void (*on_will_close)(void *user_data);
+    void (*on_resize)(void *user_data, int32_t w, int32_t h);
+    void (*on_move)(void *user_data, int32_t x, int32_t y);
+    void *user_data;
+} ofui_win_callbacks_t;
+
+typedef bool (*ofui_modal_continue_fn)(void *user_data);
+
 typedef ofui_status_t (*ofui_pal_init_fn)(void *backend_data, ofui_diag_t *diag);
 typedef void (*ofui_pal_shutdown_fn)(void *backend_data);
 typedef ofui_status_t (*ofui_pal_win_create_fn)(void *backend_data,
@@ -39,7 +49,28 @@ typedef ofui_status_t (*ofui_pal_win_set_text_fn)(void *backend_data,
 typedef ofui_status_t (*ofui_pal_win_show_fn)(void *backend_data, uintptr_t handle, bool visible);
 typedef ofui_status_t (*ofui_pal_win_enable_fn)(void *backend_data, uintptr_t handle, bool enabled);
 typedef ofui_status_t (*ofui_pal_win_update_fn)(void *backend_data, uintptr_t handle);
+typedef ofui_status_t (*ofui_pal_win_move_fn)(void *backend_data,
+                                              uintptr_t handle,
+                                              int32_t x,
+                                              int32_t y);
+typedef ofui_status_t (*ofui_pal_win_resize_fn)(void *backend_data,
+                                                uintptr_t handle,
+                                                int32_t w,
+                                                int32_t h);
+typedef ofui_status_t (*ofui_pal_win_get_rect_fn)(void *backend_data,
+                                                  uintptr_t handle,
+                                                  int32_t *out_x,
+                                                  int32_t *out_y,
+                                                  int32_t *out_w,
+                                                  int32_t *out_h);
+typedef ofui_status_t (*ofui_pal_win_set_callbacks_fn)(void *backend_data,
+                                                       uintptr_t handle,
+                                                       const ofui_win_callbacks_t *cbs);
 typedef void (*ofui_pal_poll_events_fn)(void *backend_data);
+typedef void (*ofui_pal_run_modal_fn)(void *backend_data,
+                                      ofui_modal_continue_fn should_continue,
+                                      void *user_data);
+typedef void (*ofui_pal_stop_modal_fn)(void *backend_data);
 typedef ofui_status_t (*ofui_pal_ctrl_create_fn)(void *backend_data,
                                                  uintptr_t win_handle,
                                                  int32_t kind,
@@ -67,7 +98,13 @@ struct ofui_pal {
     ofui_pal_win_show_fn window_show;
     ofui_pal_win_enable_fn window_enable;
     ofui_pal_win_update_fn window_update;
+    ofui_pal_win_move_fn window_move;
+    ofui_pal_win_resize_fn window_resize;
+    ofui_pal_win_get_rect_fn window_get_rect;
+    ofui_pal_win_set_callbacks_fn window_set_callbacks;
     ofui_pal_poll_events_fn poll_events;
+    ofui_pal_run_modal_fn run_modal;
+    ofui_pal_stop_modal_fn stop_modal;
     ofui_pal_ctrl_create_fn control_create;
     ofui_pal_ctrl_set_text_fn control_set_text;
     ofui_pal_ctrl_destroy_fn control_destroy;
@@ -80,6 +117,7 @@ typedef struct ofui_headless_win {
     bool visible;
     bool enabled;
     uint32_t update_calls;
+    ofui_win_callbacks_t cbs;
 } ofui_headless_win_t;
 
 typedef struct ofui_headless_state {
@@ -90,6 +128,8 @@ typedef struct ofui_headless_state {
     bool fail_next_win_create;
     uintptr_t next_handle;
     uint32_t poll_calls;
+    uint32_t modal_calls;
+    uint32_t stop_modal_calls;
     ofui_headless_win_t windows[OFUI_PAL_MAX_WINDOWS];
 } ofui_headless_state_t;
 

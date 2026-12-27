@@ -138,12 +138,114 @@ static ofui_status_t headless_win_update(void *backend_data, uintptr_t handle) {
     return OFUI_OK;
 }
 
+static ofui_status_t headless_win_move(void *backend_data,
+                                       uintptr_t handle,
+                                       int32_t x,
+                                       int32_t y) {
+    ofui_headless_state_t *st = (ofui_headless_state_t *)backend_data;
+    if (st == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_headless_win_t *w = find_win(st, handle);
+    if (w == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    w->desc.x = x;
+    w->desc.y = y;
+    w->desc.has_pos = true;
+    if (w->cbs.on_move != NULL) {
+        w->cbs.on_move(w->cbs.user_data, x, y);
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t headless_win_resize(void *backend_data,
+                                         uintptr_t handle,
+                                         int32_t w_px,
+                                         int32_t h_px) {
+    ofui_headless_state_t *st = (ofui_headless_state_t *)backend_data;
+    if (st == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_headless_win_t *w = find_win(st, handle);
+    if (w == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    w->desc.w = w_px;
+    w->desc.h = h_px;
+    if (w->cbs.on_resize != NULL) {
+        w->cbs.on_resize(w->cbs.user_data, w_px, h_px);
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t headless_win_get_rect(void *backend_data,
+                                           uintptr_t handle,
+                                           int32_t *out_x,
+                                           int32_t *out_y,
+                                           int32_t *out_w,
+                                           int32_t *out_h) {
+    ofui_headless_state_t *st = (ofui_headless_state_t *)backend_data;
+    if (st == NULL || out_x == NULL || out_y == NULL || out_w == NULL || out_h == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_headless_win_t *w = find_win(st, handle);
+    if (w == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    *out_x = w->desc.x;
+    *out_y = w->desc.y;
+    *out_w = w->desc.w;
+    *out_h = w->desc.h;
+    return OFUI_OK;
+}
+
+static ofui_status_t headless_win_set_callbacks(void *backend_data,
+                                                uintptr_t handle,
+                                                const ofui_win_callbacks_t *cbs) {
+    ofui_headless_state_t *st = (ofui_headless_state_t *)backend_data;
+    if (st == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_headless_win_t *w = find_win(st, handle);
+    if (w == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    if (cbs != NULL) {
+        w->cbs = *cbs;
+    } else {
+        memset(&w->cbs, 0, sizeof(w->cbs));
+    }
+    return OFUI_OK;
+}
+
 static void headless_poll_events(void *backend_data) {
     ofui_headless_state_t *st = (ofui_headless_state_t *)backend_data;
     if (st == NULL) {
         return;
     }
     st->poll_calls++;
+}
+
+static void headless_run_modal(void *backend_data,
+                               ofui_modal_continue_fn should_continue,
+                               void *user_data) {
+    ofui_headless_state_t *st = (ofui_headless_state_t *)backend_data;
+    if (st == NULL) {
+        return;
+    }
+    st->modal_calls++;
+    if (should_continue != NULL && should_continue(user_data)) {
+        st->poll_calls++;
+    }
+}
+
+static void headless_stop_modal(void *backend_data) {
+    ofui_headless_state_t *st = (ofui_headless_state_t *)backend_data;
+    if (st == NULL) {
+        return;
+    }
+    st->stop_modal_calls++;
 }
 
 ofui_pal_t ofui_pal_headless_make(ofui_headless_state_t *state) {
@@ -159,6 +261,12 @@ ofui_pal_t ofui_pal_headless_make(ofui_headless_state_t *state) {
     pal.window_show = headless_win_show;
     pal.window_enable = headless_win_enable;
     pal.window_update = headless_win_update;
+    pal.window_move = headless_win_move;
+    pal.window_resize = headless_win_resize;
+    pal.window_get_rect = headless_win_get_rect;
+    pal.window_set_callbacks = headless_win_set_callbacks;
     pal.poll_events = headless_poll_events;
+    pal.run_modal = headless_run_modal;
+    pal.stop_modal = headless_stop_modal;
     return pal;
 }

@@ -13,6 +13,69 @@
 #include "ofui/pal_cocoa.h"
 #include "ofui/services.h"
 
+@interface OFUIFlippedView : NSView
+@end
+
+@implementation OFUIFlippedView
+- (BOOL)isFlipped {
+    return YES;
+}
+@end
+
+@interface OFUIWindowDelegate : NSObject <NSWindowDelegate>
+@property (nonatomic, assign) ofui_win_callbacks_t callbacks;
+@property (nonatomic, assign) ofui_cocoa_state_t *cocoaState;
+@property (nonatomic, assign) int cocoaSlot;
+@end
+
+@implementation OFUIWindowDelegate
+- (BOOL)windowShouldClose:(NSWindow *)sender {
+    (void)sender;
+    if (self.callbacks.on_should_close != NULL) {
+        return self.callbacks.on_should_close(self.callbacks.user_data) ? YES : NO;
+    }
+    return YES;
+}
+
+- (void)windowWillClose:(NSNotification *)notification {
+    (void)notification;
+    if (self.cocoaState != NULL && self.cocoaSlot >= 0 &&
+        self.cocoaState->windows[self.cocoaSlot] != NULL) {
+        NSWindow *win = (__bridge_transfer NSWindow *)self.cocoaState->windows[self.cocoaSlot];
+        [win setDelegate:nil];
+        self.cocoaState->windows[self.cocoaSlot] = NULL;
+        self.cocoaState->window_count--;
+        if (self.cocoaState->delegates[self.cocoaSlot] != NULL) {
+            OFUIWindowDelegate *selfRef =
+                (__bridge_transfer OFUIWindowDelegate *)self.cocoaState->delegates[self.cocoaSlot];
+            (void)selfRef;
+            self.cocoaState->delegates[self.cocoaSlot] = NULL;
+        }
+    }
+    if (self.callbacks.on_will_close != NULL) {
+        self.callbacks.on_will_close(self.callbacks.user_data);
+    }
+}
+
+- (void)windowDidResize:(NSNotification *)notification {
+    NSWindow *win = (NSWindow *)[notification object];
+    if (self.callbacks.on_resize != NULL) {
+        NSRect content = [[win contentView] frame];
+        self.callbacks.on_resize(self.callbacks.user_data, (int32_t)content.size.width,
+                                 (int32_t)content.size.height);
+    }
+}
+
+- (void)windowDidMove:(NSNotification *)notification {
+    NSWindow *win = (NSWindow *)[notification object];
+    if (self.callbacks.on_move != NULL) {
+        NSRect frame = [win frame];
+        self.callbacks.on_move(self.callbacks.user_data, (int32_t)frame.origin.x,
+                               (int32_t)frame.origin.y);
+    }
+}
+@end
+
 static int find_cocoa_slot(ofui_cocoa_state_t *st, uintptr_t handle) {
     for (int i = 0; i < (int)OFUI_PAL_MAX_WINDOWS; i++) {
         if ((uintptr_t)st->windows[i] == handle && handle != 0u) {
@@ -37,7 +100,7 @@ static ofui_status_t cocoa_init(void *backend_data, ofui_diag_t *diag) {
         NSApplication *app = [NSApplication sharedApplication];
         NSApplicationActivationPolicy policy = st->offscreen_mode
             ? NSApplicationActivationPolicyProhibited
-            : NSApplicationActivationPolicyAccessory;
+            : NSApplicationActivationPolicyRegular;
         [app setActivationPolicy:policy];
     }
     st->initialized = true;
@@ -53,8 +116,14 @@ static void cocoa_shutdown(void *backend_data) {
         for (int i = 0; i < (int)OFUI_PAL_MAX_WINDOWS; i++) {
             if (st->windows[i] != NULL) {
                 NSWindow *win = (__bridge_transfer NSWindow *)st->windows[i];
+                [win setDelegate:nil];
                 [win close];
                 st->windows[i] = NULL;
+            }
+            if (st->delegates[i] != NULL) {
+                OFUIWindowDelegate *del = (__bridge_transfer OFUIWindowDelegate *)st->delegates[i];
+                (void)del;
+                st->delegates[i] = NULL;
             }
         }
     }
@@ -106,10 +175,17 @@ static ofui_status_t cocoa_win_create(void *backend_data,
                                                       backing:NSBackingStoreBuffered
                                                         defer:YES];
         [win setReleasedWhenClosed:NO];
+        OFUIFlippedView *flipped = [[OFUIFlippedView alloc] initWithFrame:NSMakeRect(0, 0, w, h)];
+        [win setContentView:flipped];
+        OFUIWindowDelegate *del = [[OFUIWindowDelegate alloc] init];
+        del.cocoaState = st;
+        del.cocoaSlot = slot;
+        [win setDelegate:del];
         NSString *title = [NSString stringWithUTF8String:desc->caption];
         [win setTitle:title];
         void *retained = (__bridge_retained void *)win;
         st->windows[slot] = retained;
+        st->delegates[slot] = (__bridge_retained void *)del;
         st->window_count++;
         *out_handle = (uintptr_t)retained;
     }
@@ -127,8 +203,14 @@ static void cocoa_win_destroy(void *backend_data, uintptr_t handle) {
     }
     @autoreleasepool {
         NSWindow *win = (__bridge_transfer NSWindow *)st->windows[slot];
+        [win setDelegate:nil];
         [win close];
         st->windows[slot] = NULL;
+        if (st->delegates[slot] != NULL) {
+            OFUIWindowDelegate *del = (__bridge_transfer OFUIWindowDelegate *)st->delegates[slot];
+            (void)del;
+            st->delegates[slot] = NULL;
+        }
     }
     st->window_count--;
 }
@@ -161,7 +243,8 @@ static ofui_status_t cocoa_win_show(void *backend_data, uintptr_t handle, bool v
     @autoreleasepool {
         NSWindow *win = (__bridge NSWindow *)st->windows[slot];
         if (visible && !st->offscreen_mode) {
-            [win orderFront:nil];
+            [win makeKeyAndOrderFront:nil];
+            [NSApp activateIgnoringOtherApps:YES];
         } else {
             [win orderOut:nil];
         }
@@ -201,6 +284,94 @@ static ofui_status_t cocoa_win_update(void *backend_data, uintptr_t handle) {
     return OFUI_OK;
 }
 
+static ofui_status_t cocoa_win_move(void *backend_data,
+                                    uintptr_t handle,
+                                    int32_t x,
+                                    int32_t y) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    int slot = find_cocoa_slot(st, handle);
+    if (slot < 0) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    @autoreleasepool {
+        NSWindow *win = (__bridge NSWindow *)st->windows[slot];
+        [win setFrameOrigin:NSMakePoint((CGFloat)x, (CGFloat)y)];
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_win_resize(void *backend_data,
+                                      uintptr_t handle,
+                                      int32_t w,
+                                      int32_t h) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    int slot = find_cocoa_slot(st, handle);
+    if (slot < 0) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    @autoreleasepool {
+        NSWindow *win = (__bridge NSWindow *)st->windows[slot];
+        [win setContentSize:NSMakeSize((CGFloat)(w > 0 ? w : 1), (CGFloat)(h > 0 ? h : 1))];
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_win_get_rect(void *backend_data,
+                                        uintptr_t handle,
+                                        int32_t *out_x,
+                                        int32_t *out_y,
+                                        int32_t *out_w,
+                                        int32_t *out_h) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL || out_x == NULL || out_y == NULL || out_w == NULL || out_h == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    int slot = find_cocoa_slot(st, handle);
+    if (slot < 0) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    @autoreleasepool {
+        NSWindow *win = (__bridge NSWindow *)st->windows[slot];
+        NSRect frame = [win frame];
+        NSRect content = [[win contentView] frame];
+        *out_x = (int32_t)frame.origin.x;
+        *out_y = (int32_t)frame.origin.y;
+        *out_w = (int32_t)content.size.width;
+        *out_h = (int32_t)content.size.height;
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_win_set_callbacks(void *backend_data,
+                                             uintptr_t handle,
+                                             const ofui_win_callbacks_t *cbs) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    int slot = find_cocoa_slot(st, handle);
+    if (slot < 0) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    @autoreleasepool {
+        OFUIWindowDelegate *del = (__bridge OFUIWindowDelegate *)st->delegates[slot];
+        if (cbs != NULL) {
+            del.callbacks = *cbs;
+        } else {
+            ofui_win_callbacks_t empty;
+            memset(&empty, 0, sizeof(empty));
+            del.callbacks = empty;
+        }
+    }
+    return OFUI_OK;
+}
+
 static void cocoa_poll_events(void *backend_data) {
     ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
     if (st == NULL) {
@@ -229,6 +400,55 @@ void ofui_cocoa_post_noop_event(void) {
                                             data1:0
                                             data2:0];
         [NSApp postEvent:ev atStart:NO];
+    }
+}
+
+static void cocoa_run_modal(void *backend_data,
+                            ofui_modal_continue_fn should_continue,
+                            void *user_data) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL || should_continue == NULL) {
+        return;
+    }
+    if (st->offscreen_mode) {
+        if (should_continue(user_data)) {
+            cocoa_poll_events(backend_data);
+        }
+        return;
+    }
+    while (should_continue(user_data)) {
+        @autoreleasepool {
+            NSEvent *ev = [NSApp nextEventMatchingMask:NSEventMaskAny
+                                             untilDate:[NSDate distantFuture]
+                                                inMode:NSDefaultRunLoopMode
+                                               dequeue:YES];
+            if (ev != nil) {
+                [NSApp sendEvent:ev];
+                [NSApp updateWindows];
+            }
+        }
+    }
+}
+
+static void cocoa_stop_modal(void *backend_data) {
+    if (backend_data == NULL) {
+        return;
+    }
+    ofui_cocoa_post_noop_event();
+}
+
+bool ofui_cocoa_simulate_close(uintptr_t handle) {
+    if (handle == 0u) {
+        return false;
+    }
+    @autoreleasepool {
+        NSWindow *win = (__bridge NSWindow *)(void *)handle;
+        id<NSWindowDelegate> del = [win delegate];
+        BOOL allow = [del windowShouldClose:win];
+        if (allow) {
+            [win close];
+        }
+        return allow ? true : false;
     }
 }
 
@@ -379,7 +599,13 @@ ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state) {
     pal.window_show = cocoa_win_show;
     pal.window_enable = cocoa_win_enable;
     pal.window_update = cocoa_win_update;
+    pal.window_move = cocoa_win_move;
+    pal.window_resize = cocoa_win_resize;
+    pal.window_get_rect = cocoa_win_get_rect;
+    pal.window_set_callbacks = cocoa_win_set_callbacks;
     pal.poll_events = cocoa_poll_events;
+    pal.run_modal = cocoa_run_modal;
+    pal.stop_modal = cocoa_stop_modal;
     pal.control_create = cocoa_ctrl_create;
     pal.control_set_text = cocoa_ctrl_set_text;
     pal.control_destroy = cocoa_ctrl_destroy;

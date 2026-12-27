@@ -13,6 +13,7 @@ typedef struct ofui_cocoa_state {
     bool fail_next_win_create;
     uint32_t window_count;
     void *windows[OFUI_PAL_MAX_WINDOWS];
+    void *delegates[OFUI_PAL_MAX_WINDOWS];
 } ofui_cocoa_state_t;
 
 ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state);

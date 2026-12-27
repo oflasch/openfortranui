@@ -19,10 +19,10 @@ program test_phase02_clearwin
     character(len=:), allocatable :: str_val
 
     res = winio$('%ca[Phase 2]%rd%rf%dd%rs%bt[Go]', i32, r32, r64, title, cw_cb(my_noarg_cb))
-    call ftn_assert_eq_int(res, 5, 'winio$ received 5 bound arguments')
+    call ftn_assert_eq_int(res, 1, 'winio$ succeeded with 5 bound arguments')
 
     res = winio('%ca[Alias]%id%dd%bt[Run]', i8, i16, i64, flag, arr1, arr2, cw_cb_int(my_int_cb))
-    call ftn_assert_eq_int(res, 7, 'winio standard alias received 7 bound arguments')
+    call ftn_assert_eq_int(res, 1, 'winio standard alias succeeded with 7 bound arguments')
 
     call winop$('%pl[frame,gridlines]', i32)
     call winop('%pl[colour=blue]', r64)
@@ -62,7 +62,8 @@ program test_phase02_clearwin
         complex :: z = (1.0, 2.0)
         character(len=16) :: padded_fmt = '%nl             '
         res = winio$(padded_fmt, z)
-        call ftn_assert_eq_int(res, 0, 'unsupported complex type ignored cleanly')
+        call ftn_assert_eq_int(res, 1, 'unsupported complex type ignored cleanly')
+        call ftn_assert_eq_int(int(clearwin_info$('ARG_COUNT')), 0, 'complex arg skipped')
     end block
 
     call ftn_test_summary()

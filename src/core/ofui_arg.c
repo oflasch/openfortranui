@@ -148,6 +148,11 @@ ofui_status_t ofui_arg_invoke_cb(const ofui_arg_t *arg, int32_t param, int32_t *
             return OFUI_ERR_BIND;
         }
         ret = arg->cb.fn_noarg();
+    } else if (arg->cb.sig == OFUI_CB_SLOT) {
+        if (arg->cb.fn_int == NULL) {
+            return OFUI_ERR_BIND;
+        }
+        ret = arg->cb.fn_int(arg->cb.slot_id);
     } else {
         if (arg->cb.fn_int == NULL) {
             return OFUI_ERR_BIND;
@@ -163,6 +168,10 @@ ofui_status_t ofui_arg_invoke_cb(const ofui_arg_t *arg, int32_t param, int32_t *
 void ofui_set_dispatch_hooks(ofui_winio_dispatch_fn winio_fn, ofui_winop_dispatch_fn winop_fn) {
     g_winio_hook = winio_fn;
     g_winop_hook = winop_fn;
+}
+
+bool ofui_has_winio_dispatch_hook(void) {
+    return g_winio_hook != NULL;
 }
 
 int32_t ofui_dispatch_winio(ofui_str_view_t fmt, ofui_arg_list_t *args) {

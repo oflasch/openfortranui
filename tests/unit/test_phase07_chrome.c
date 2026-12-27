@@ -42,7 +42,7 @@ static void test_menus_and_cocoa_nsmenu(void) {
     ofui_arg_list_t args;
     memset(&args, 0, sizeof(args));
     args.items[0] = (ofui_arg_t){OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL,
-                                 {OFUI_CB_INT, NULL, on_menu_item}};
+                                 {OFUI_CB_INT, NULL, on_menu_item, 0}};
     args.count = 1u;
 
     const char *fmt =
@@ -177,7 +177,7 @@ static void test_toolbar_statusbar_and_oom(void) {
     ofui_arg_list_t args;
     memset(&args, 0, sizeof(args));
     args.items[0] = (ofui_arg_t){OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL,
-                                 {OFUI_CB_INT, NULL, on_menu_item}};
+                                 {OFUI_CB_INT, NULL, on_menu_item, 0}};
     args.count = 1u;
 
     ofui_toolbar_t *tb = NULL;

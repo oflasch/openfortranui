@@ -63,16 +63,16 @@ static void test_basic_controls_and_two_way_sync(void) {
 
     ofui_arg_list_t args;
     memset(&args, 0, sizeof(args));
-    args.items[0] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &ivar, {OFUI_CB_NOARG, NULL, NULL}};
-    args.items[1] = (ofui_arg_t){OFUI_ARG_REAL64, 0u, {0u, 0u}, 8u, &rvar, {OFUI_CB_NOARG, NULL, NULL}};
-    args.items[2] = (ofui_arg_t){OFUI_ARG_CHAR, 0u, {0u, 0u}, 12u, svar, {OFUI_CB_NOARG, NULL, NULL}};
-    args.items[3] = (ofui_arg_t){OFUI_ARG_LOGICAL, 0u, {0u, 0u}, 4u, &bvar, {OFUI_CB_NOARG, NULL, NULL}};
-    args.items[4] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &rgroup, {OFUI_CB_NOARG, NULL, NULL}};
-    args.items[5] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &rgroup, {OFUI_CB_NOARG, NULL, NULL}};
-    args.items[6] = (ofui_arg_t){OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL, {OFUI_CB_NOARG, on_ok_click, NULL}};
-    args.items[7] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &ro_int, {OFUI_CB_NOARG, NULL, NULL}};
-    args.items[8] = (ofui_arg_t){OFUI_ARG_REAL64, 0u, {0u, 0u}, 8u, &ro_real, {OFUI_CB_NOARG, NULL, NULL}};
-    args.items[9] = (ofui_arg_t){OFUI_ARG_CHAR, 0u, {0u, 0u}, 8u, ro_str, {OFUI_CB_NOARG, NULL, NULL}};
+    args.items[0] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &ivar, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    args.items[1] = (ofui_arg_t){OFUI_ARG_REAL64, 0u, {0u, 0u}, 8u, &rvar, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    args.items[2] = (ofui_arg_t){OFUI_ARG_CHAR, 0u, {0u, 0u}, 12u, svar, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    args.items[3] = (ofui_arg_t){OFUI_ARG_LOGICAL, 0u, {0u, 0u}, 4u, &bvar, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    args.items[4] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &rgroup, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    args.items[5] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &rgroup, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    args.items[6] = (ofui_arg_t){OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL, {OFUI_CB_NOARG, on_ok_click, NULL, 0}};
+    args.items[7] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &ro_int, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    args.items[8] = (ofui_arg_t){OFUI_ARG_REAL64, 0u, {0u, 0u}, 8u, &ro_real, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    args.items[9] = (ofui_arg_t){OFUI_ARG_CHAR, 0u, {0u, 0u}, 8u, ro_str, {OFUI_CB_NOARG, NULL, NULL, 0}};
     args.count = 10u;
 
     const char *fmt =
@@ -232,14 +232,14 @@ static void test_form_errors_oom_and_cocoa_controls(void) {
         memset(&mis, 0, sizeof(mis));
         for (int i = 0; i < 5; i++) {
             mis.items[i] = (ofui_arg_t){OFUI_ARG_CHAR, 0u, {0u, 0u}, 4u, dummy_s,
-                                        {OFUI_CB_NOARG, NULL, NULL}};
+                                        {OFUI_CB_NOARG, NULL, NULL, 0}};
         }
         mis.items[5] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &pos_id,
-                                    {OFUI_CB_NOARG, NULL, NULL}};
+                                    {OFUI_CB_NOARG, NULL, NULL, 0}};
         mis.items[6] = (ofui_arg_t){OFUI_ARG_CHAR, 0u, {0u, 0u}, 4u, dummy_s,
-                                    {OFUI_CB_NOARG, NULL, NULL}};
+                                    {OFUI_CB_NOARG, NULL, NULL, 0}};
         mis.items[7] = (ofui_arg_t){OFUI_ARG_CHAR, 0u, {0u, 0u}, 4u, dummy_s,
-                                    {OFUI_CB_NOARG, NULL, NULL}};
+                                    {OFUI_CB_NOARG, NULL, NULL, 0}};
         mis.count = 8u;
         OFUI_ASSERT_EQ_INT(
             ofui_form_build(ctx, 0u,

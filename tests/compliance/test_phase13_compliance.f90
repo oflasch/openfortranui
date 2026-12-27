@@ -13,7 +13,7 @@ program test_phase13_compliance
     count_val = 42
     title = 'OpenFortranUI'
     rc = winio$('%ca[Compliance]%ob[Inputs]%rs%nl%rd%cb%bt[OK]', title, count_val)
-    call ftn_assert_eq_int(2, rc, 'compliance winio$ ok')
+    call ftn_assert_eq_int(1, rc, 'compliance winio$ ok')
 
     hwnd = create_window$('ComplianceWin', 10, 10, 640, 480)
     call ftn_assert_true(hwnd > 0_c_int64_t, 'create_window$ ok')

@@ -164,8 +164,8 @@ static void test_runtime_lifecycle_and_callbacks(void) {
         int32_t sw = 500, sh = 400;
         ofui_arg_list_t sz_args;
         memset(&sz_args, 0, sizeof(sz_args));
-        sz_args.items[0] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &sw, {OFUI_CB_NOARG, NULL, NULL}};
-        sz_args.items[1] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &sh, {OFUI_CB_NOARG, NULL, NULL}};
+        sz_args.items[0] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &sw, {OFUI_CB_NOARG, NULL, NULL, 0}};
+        sz_args.items[1] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &sh, {OFUI_CB_NOARG, NULL, NULL, 0}};
         sz_args.count = 2u;
         int32_t w_sz = 0;
         OFUI_ASSERT_EQ_INT(
@@ -176,12 +176,12 @@ static void test_runtime_lifecycle_and_callbacks(void) {
         OFUI_ASSERT_EQ_INT(ofui_runtime_close_window(rt, w_sz, NULL), OFUI_OK);
 
         double bad_d = 1.0;
-        sz_args.items[0] = (ofui_arg_t){OFUI_ARG_REAL64, 0u, {0u, 0u}, 8u, &bad_d, {OFUI_CB_NOARG, NULL, NULL}};
+        sz_args.items[0] = (ofui_arg_t){OFUI_ARG_REAL64, 0u, {0u, 0u}, 8u, &bad_d, {OFUI_CB_NOARG, NULL, NULL, 0}};
         OFUI_ASSERT_EQ_INT(
             ofui_runtime_open_window(rt, ofui_sv_from_cstr("%aw%sz"), &sz_args, NULL, &diag),
             OFUI_OK);
-        sz_args.items[0] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &sw, {OFUI_CB_NOARG, NULL, NULL}};
-        sz_args.items[1] = (ofui_arg_t){OFUI_ARG_REAL64, 0u, {0u, 0u}, 8u, &bad_d, {OFUI_CB_NOARG, NULL, NULL}};
+        sz_args.items[0] = (ofui_arg_t){OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &sw, {OFUI_CB_NOARG, NULL, NULL, 0}};
+        sz_args.items[1] = (ofui_arg_t){OFUI_ARG_REAL64, 0u, {0u, 0u}, 8u, &bad_d, {OFUI_CB_NOARG, NULL, NULL, 0}};
         OFUI_ASSERT_EQ_INT(
             ofui_runtime_open_window(rt, ofui_sv_from_cstr("%sz"), &sz_args, NULL, &diag),
             OFUI_OK);
@@ -199,7 +199,7 @@ static void test_runtime_lifecycle_and_callbacks(void) {
     ofui_arg_list_t empty_args;
     memset(&empty_args, 0, sizeof(empty_args));
     OFUI_ASSERT_EQ_INT(
-        ofui_runtime_open_window(rt, ofui_sv_from_cstr("%cc%`cc"), &empty_args, NULL, &diag),
+        ofui_runtime_open_window(rt, ofui_sv_from_cstr("%cc%`cc%mv"), &empty_args, NULL, &diag),
         OFUI_OK);
     OFUI_ASSERT(hst.poll_calls >= 2u);
 
@@ -236,8 +236,78 @@ static void test_runtime_lifecycle_and_callbacks(void) {
     OFUI_ASSERT_EQ_INT(ofui_runtime_enable_window(rt, 99, true), OFUI_ERR_NOT_FOUND);
     OFUI_ASSERT_EQ_INT(ofui_runtime_window_update(NULL, 1), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_runtime_window_update(rt, 99), OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(ofui_runtime_move_window(NULL, 1, 0, 0), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_runtime_move_window(rt, 99, 0, 0), OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(ofui_runtime_resize_window(NULL, 1, 10, 10), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_runtime_resize_window(rt, 99, 10, 10), OFUI_ERR_NOT_FOUND);
+    int32_t rx = 0, ry = 0, rw = 0, rh = 0;
+    OFUI_ASSERT_EQ_INT(ofui_runtime_get_window_rect(NULL, 1, &rx, &ry, &rw, &rh), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_runtime_get_window_rect(rt, 1, NULL, &ry, &rw, &rh), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_runtime_get_window_rect(rt, 1, &rx, NULL, &rw, &rh), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_runtime_get_window_rect(rt, 1, &rx, &ry, NULL, &rh), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_runtime_get_window_rect(rt, 1, &rx, &ry, &rw, NULL), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_runtime_get_window_rect(rt, 99, &rx, &ry, &rw, &rh), OFUI_ERR_NOT_FOUND);
+    ofui_runtime_run_until_closed(NULL);
+    ofui_runtime_yield(NULL);
+    ofui_runtime_stop_all(NULL);
     OFUI_ASSERT_EQ_INT((int)ofui_runtime_get_window_handle(NULL, 1), 0);
     OFUI_ASSERT_EQ_INT((int)ofui_runtime_get_window_handle(rt, 99), 0);
+
+    /* Live move/resize/get_rect, %mv callback, run_until_closed, yield, stop_all */
+    {
+        ofui_arg_list_t mv_args;
+        memset(&mv_args, 0, sizeof(mv_args));
+        mv_args.items[0].kind = OFUI_ARG_CALLBACK;
+        mv_args.items[0].cb.sig = OFUI_CB_NOARG;
+        mv_args.items[0].cb.fn_noarg = test_exit_cb;
+        mv_args.count = 1u;
+        int32_t wmv = 0;
+        OFUI_ASSERT_EQ_INT(ofui_runtime_open_window(rt, ofui_sv_from_cstr("%mv%lw"), &mv_args, &wmv, &diag),
+                           OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_runtime_move_window(rt, wmv, 25, 35), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_runtime_resize_window(rt, wmv, 450, 310), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_runtime_get_window_rect(rt, wmv, &rx, &ry, &rw, &rh), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(rx, 25);
+        OFUI_ASSERT_EQ_INT(ry, 35);
+        OFUI_ASSERT_EQ_INT(rw, 450);
+        OFUI_ASSERT_EQ_INT(rh, 310);
+        ofui_runtime_yield(rt);
+        ofui_runtime_run_until_closed(rt);
+        ofui_runtime_stop_all(rt);
+        ofui_runtime_run_until_closed(rt);
+        OFUI_ASSERT_EQ_INT(ofui_runtime_close_window(rt, wmv, NULL), OFUI_OK);
+        ofui_runtime_run_until_closed(rt);
+    }
+
+    /* Minimal PAL with NULL optional hooks covers all fallback branches in ofui_runtime.c */
+    {
+        ofui_headless_state_t hst2;
+        memset(&hst2, 0, sizeof(hst2));
+        ofui_pal_t minpal = ofui_pal_headless_make(&hst2);
+        minpal.window_move = NULL;
+        minpal.window_resize = NULL;
+        minpal.window_get_rect = NULL;
+        minpal.window_set_callbacks = NULL;
+        minpal.run_modal = NULL;
+        minpal.stop_modal = NULL;
+        ofui_ctx_t *mctx = NULL;
+        ofui_runtime_t *mrt = NULL;
+        OFUI_ASSERT_EQ_INT(ofui_ctx_create(NULL, &minpal, &mctx, &diag), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_runtime_create(mctx, &mrt, &diag), OFUI_OK);
+        int32_t mwid = 0;
+        OFUI_ASSERT_EQ_INT(ofui_runtime_open_window(mrt, ofui_sv_from_cstr("%mv%lw"), NULL, &mwid, &diag),
+                           OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_runtime_move_window(mrt, mwid, 1, 2), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_runtime_resize_window(mrt, mwid, 100, 80), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_runtime_get_window_rect(mrt, mwid, &rx, &ry, &rw, &rh), OFUI_OK);
+        ofui_runtime_run_until_closed(mrt);
+        ofui_runtime_stop_all(mrt);
+        OFUI_ASSERT_EQ_INT(ofui_runtime_open_window(mrt, ofui_sv_from_cstr("Modal"), NULL, NULL, &diag),
+                           OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_runtime_close_window(mrt, mwid, NULL), OFUI_OK);
+        ofui_runtime_destroy(mrt);
+        ofui_ctx_destroy(mctx);
+    }
 
     /* Backend create failure injection */
     hst.fail_next_win_create = true;
@@ -257,13 +327,32 @@ static void test_runtime_lifecycle_and_callbacks(void) {
     ofui_ctx_destroy(ctx);
 }
 
+static ofui_runtime_t *g_modal_close_rt = NULL;
+static int32_t g_modal_close_wid = 0;
+static bool g_modal_stop_first = false;
+
+static void modal_close_hook(void *backend_data,
+                             ofui_modal_continue_fn should_continue,
+                             void *user_data) {
+    (void)backend_data;
+    if (should_continue(user_data)) {
+        if (g_modal_stop_first) {
+            ofui_runtime_stop_all(g_modal_close_rt);
+            (void)should_continue(user_data);
+        } else {
+            (void)ofui_runtime_close_window(g_modal_close_rt, g_modal_close_wid, NULL);
+            (void)should_continue(user_data);
+        }
+    }
+}
+
 static void test_runtime_oom_and_headless_edge_cases(void) {
     ofui_diag_t diag;
     ofui_headless_state_t hst;
     memset(&hst, 0, sizeof(hst));
     ofui_pal_t hpal = ofui_pal_headless_make(&hst);
 
-    /* Runtime alloc OOM */
+    /* Runtime alloc OOM + form_build OOM inside open_window (covers slot->form == NULL paths) */
     fail_alloc_st_t fa = {0, 2};
     ofui_alloc_t alloc = {fa_alloc, fa_realloc, fa_free, &fa};
     ofui_ctx_t *ctx = NULL;
@@ -271,6 +360,53 @@ static void test_runtime_oom_and_headless_edge_cases(void) {
     ofui_runtime_t *rt = NULL;
     OFUI_ASSERT_EQ_INT(ofui_runtime_create(ctx, &rt, &diag), OFUI_ERR_OUT_OF_MEMORY);
     ofui_ctx_destroy(ctx);
+
+    {
+        /* Fail form allocation inside open_window -> cover slot->form == NULL in close & destroy */
+        for (int mode = 0; mode < 2; mode++) {
+            for (int k = 3; k <= 12; k++) {
+                fail_alloc_st_t fa2 = {0, k};
+                ofui_alloc_t al2 = {fa_alloc, fa_realloc, fa_free, &fa2};
+                ofui_ctx_t *c2 = NULL;
+                ofui_runtime_t *r2 = NULL;
+                if (ofui_ctx_create(&al2, &hpal, &c2, &diag) == OFUI_OK &&
+                    ofui_runtime_create(c2, &r2, &diag) == OFUI_OK) {
+                    int32_t w2 = 0;
+                    if (ofui_runtime_open_window(r2, ofui_sv_from_cstr("%lw%bt[A]"), NULL, &w2, &diag) == OFUI_OK) {
+                        (void)ofui_runtime_window_update(r2, w2);
+                        if (mode == 0) {
+                            (void)ofui_runtime_close_window(r2, w2, NULL);
+                        }
+                    }
+                    ofui_runtime_destroy(r2);
+                }
+                ofui_ctx_destroy(c2);
+            }
+        }
+    }
+
+    /* Modal close & stop_all during run_modal covers all modal_slot_continue branches */
+    {
+        ofui_headless_state_t mhst;
+        memset(&mhst, 0, sizeof(mhst));
+        ofui_pal_t mpal = ofui_pal_headless_make(&mhst);
+        mpal.run_modal = modal_close_hook;
+        ofui_ctx_t *mc = NULL;
+        ofui_runtime_t *mr = NULL;
+        OFUI_ASSERT_EQ_INT(ofui_ctx_create(NULL, &mpal, &mc, &diag), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_runtime_create(mc, &mr, &diag), OFUI_OK);
+        g_modal_close_rt = mr;
+        g_modal_close_wid = 1;
+        g_modal_stop_first = false;
+        OFUI_ASSERT_EQ_INT(ofui_runtime_open_window(mr, ofui_sv_from_cstr("Hi"), NULL, NULL, &diag),
+                           OFUI_OK);
+        g_modal_close_wid = 2;
+        g_modal_stop_first = true;
+        OFUI_ASSERT_EQ_INT(ofui_runtime_open_window(mr, ofui_sv_from_cstr("Hi2"), NULL, NULL, &diag),
+                           OFUI_OK);
+        ofui_runtime_destroy(mr);
+        ofui_ctx_destroy(mc);
+    }
 
     /* Headless PAL edge cases */
     ofui_pal_t null_pal = ofui_pal_headless_make(NULL);
@@ -290,13 +426,33 @@ static void test_runtime_oom_and_headless_edge_cases(void) {
     OFUI_ASSERT_EQ_INT(hpal.window_enable(&hst, 999u, true), OFUI_ERR_NOT_FOUND);
     OFUI_ASSERT_EQ_INT(null_pal.window_update(NULL, 1u), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(hpal.window_update(&hst, 999u), OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(null_pal.window_move(NULL, 1u, 0, 0), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(hpal.window_move(&hst, 999u, 0, 0), OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(null_pal.window_resize(NULL, 1u, 10, 10), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(hpal.window_resize(&hst, 999u, 10, 10), OFUI_ERR_NOT_FOUND);
+    int32_t hx = 0, hy = 0, hw = 0, hh = 0;
+    OFUI_ASSERT_EQ_INT(null_pal.window_get_rect(NULL, 1u, &hx, &hy, &hw, &hh), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(hpal.window_get_rect(&hst, 1u, NULL, &hy, &hw, &hh), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(hpal.window_get_rect(&hst, 1u, &hx, NULL, &hw, &hh), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(hpal.window_get_rect(&hst, 1u, &hx, &hy, NULL, &hh), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(hpal.window_get_rect(&hst, 1u, &hx, &hy, &hw, NULL), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(hpal.window_get_rect(&hst, 999u, &hx, &hy, &hw, &hh), OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(null_pal.window_set_callbacks(NULL, 1u, NULL), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(hpal.window_set_callbacks(&hst, 999u, NULL), OFUI_ERR_NOT_FOUND);
     null_pal.poll_events(NULL);
+    null_pal.run_modal(NULL, NULL, NULL);
+    hpal.run_modal(&hst, NULL, NULL);
+    null_pal.stop_modal(NULL);
+    hpal.stop_modal(&hst);
 
     /* Exhaust headless PAL window slots directly */
     uintptr_t handles[OFUI_PAL_MAX_WINDOWS];
     for (size_t i = 0u; i < OFUI_PAL_MAX_WINDOWS; i++) {
         OFUI_ASSERT_EQ_INT(hpal.window_create(&hst, &desc, &handles[i], &diag), OFUI_OK);
     }
+    OFUI_ASSERT_EQ_INT(hpal.window_set_callbacks(&hst, handles[0], NULL), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(hpal.window_move(&hst, handles[0], 5, 6), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(hpal.window_resize(&hst, handles[0], 50, 60), OFUI_OK);
     OFUI_ASSERT_EQ_INT(hpal.window_create(&hst, &desc, &h, &diag), OFUI_ERR_STATE);
     hpal.shutdown(&hst);
 

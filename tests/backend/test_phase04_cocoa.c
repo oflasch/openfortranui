@@ -5,6 +5,28 @@
 #include "ofui/runtime.h"
 
 extern void ofui_cocoa_post_noop_event(void);
+extern bool ofui_cocoa_simulate_close(uintptr_t handle);
+
+static int32_t g_cocoa_allow_close = 0;
+static int32_t cocoa_close_cb(void) {
+    return g_cocoa_allow_close;
+}
+
+static int g_cocoa_modal_ticks = 0;
+static bool cocoa_modal_once(void *ud) {
+    (void)ud;
+    if (g_cocoa_modal_ticks == 0) {
+        g_cocoa_modal_ticks++;
+        ofui_cocoa_post_noop_event();
+        return true;
+    }
+    return false;
+}
+
+static bool cocoa_modal_never(void *ud) {
+    (void)ud;
+    return false;
+}
 
 static void test_cocoa_backend_windows(void) {
     ofui_diag_t diag;
@@ -45,9 +67,30 @@ static void test_cocoa_backend_windows(void) {
     OFUI_ASSERT_EQ_INT(ofui_runtime_enable_window(rt, wid, true), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_runtime_window_update(rt, wid), OFUI_OK);
 
+    /* Move, resize, get_rect on live Cocoa window (exercises OFUIWindowDelegate too) */
+    OFUI_ASSERT_EQ_INT(ofui_runtime_move_window(rt, wid, 60, 70), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_runtime_resize_window(rt, wid, 380, 240), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_runtime_resize_window(rt, wid, 0, 0), OFUI_OK);
+    int32_t rx = 0, ry = 0, rw = 0, rh = 0;
+    OFUI_ASSERT_EQ_INT(ofui_runtime_get_window_rect(rt, wid, &rx, &ry, &rw, &rh), OFUI_OK);
+    OFUI_ASSERT(rw > 0 && rh > 0);
+
     /* Post a synthetic NSApplicationDefined event and pump it */
     ofui_cocoa_post_noop_event();
     cpal.poll_events(&cst);
+
+    /* Test Cocoa run_modal (offscreen true/false + interactive loop + stop_modal) */
+    cpal.run_modal(NULL, cocoa_modal_once, NULL);
+    cpal.run_modal(&cst, NULL, NULL);
+    cpal.run_modal(&cst, cocoa_modal_never, NULL);
+    g_cocoa_modal_ticks = 0;
+    cpal.run_modal(&cst, cocoa_modal_once, NULL);
+    cst.offscreen_mode = false;
+    g_cocoa_modal_ticks = 0;
+    cpal.run_modal(&cst, cocoa_modal_once, NULL);
+    cst.offscreen_mode = true;
+    cpal.stop_modal(NULL);
+    cpal.stop_modal(&cst);
 
     /* Non-resizable window without explicit position */
     int32_t wid2 = 0;
@@ -66,6 +109,26 @@ static void test_cocoa_backend_windows(void) {
     OFUI_ASSERT_EQ_INT(
         ofui_runtime_open_window(rt, ofui_sv_from_cstr("%lw"), NULL, &wid2, &diag),
         OFUI_ERR_BACKEND);
+
+    /* Simulate user clicking Cocoa close button (cancelled then allowed + NULL callbacks) */
+    OFUI_ASSERT(!ofui_cocoa_simulate_close(0u));
+    {
+        ofui_arg_list_t cargs;
+        memset(&cargs, 0, sizeof(cargs));
+        cargs.items[0].kind = OFUI_ARG_CALLBACK;
+        cargs.items[0].cb.sig = OFUI_CB_NOARG;
+        cargs.items[0].cb.fn_noarg = cocoa_close_cb;
+        cargs.count = 1u;
+        int32_t wclose = 0;
+        OFUI_ASSERT_EQ_INT(
+            ofui_runtime_open_window(rt, ofui_sv_from_cstr("%cc%lw"), &cargs, &wclose, &diag),
+            OFUI_OK);
+        uintptr_t hclose = (uintptr_t)ofui_runtime_get_window_handle(rt, wclose);
+        g_cocoa_allow_close = 0;
+        OFUI_ASSERT(!ofui_cocoa_simulate_close(hclose));
+        g_cocoa_allow_close = 1;
+        OFUI_ASSERT(ofui_cocoa_simulate_close(hclose));
+    }
 
     bool closed = false;
     OFUI_ASSERT_EQ_INT(ofui_runtime_close_window(rt, wid, &closed), OFUI_OK);
@@ -91,6 +154,21 @@ static void test_cocoa_backend_windows(void) {
     OFUI_ASSERT_EQ_INT(cpal.window_enable(&cst, 999999u, true), OFUI_ERR_NOT_FOUND);
     OFUI_ASSERT_EQ_INT(null_pal.window_update(NULL, 1u), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(cpal.window_update(&cst, 999999u), OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(null_pal.window_move(NULL, 1u, 0, 0), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.window_move(&cst, 999999u, 0, 0), OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(null_pal.window_resize(NULL, 1u, 10, 10), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.window_resize(&cst, 999999u, 10, 10), OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(null_pal.window_get_rect(NULL, 1u, &rx, &ry, &rw, &rh), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.window_get_rect(&cst, 1u, NULL, &ry, &rw, &rh), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.window_get_rect(&cst, 1u, &rx, NULL, &rw, &rh), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.window_get_rect(&cst, 1u, &rx, &ry, NULL, &rh), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.window_get_rect(&cst, 1u, &rx, &ry, &rw, NULL), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.window_get_rect(&cst, 999999u, &rx, &ry, &rw, &rh), OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(null_pal.window_set_callbacks(NULL, 1u, NULL), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(cpal.window_set_callbacks(&cst, 999999u, NULL), OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(cpal.window_set_callbacks(&cst, (uintptr_t)ofui_runtime_get_window_handle(rt, wid2), NULL),
+                       OFUI_OK);
+    OFUI_ASSERT(ofui_cocoa_simulate_close((uintptr_t)ofui_runtime_get_window_handle(rt, wid2)));
     null_pal.poll_events(NULL);
 
     ofui_runtime_destroy(rt);

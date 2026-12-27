@@ -10,7 +10,7 @@ program test_phase05_controls
     integer :: res
 
     res = winio$('%ca[Form]%id[100]%rd%id[101]%rs%id[102]%bt[Apply]', count_val, name_val, cw_cb(on_apply))
-    call ftn_assert_eq_int(res, 3, 'winio$ bound 3 args for form')
+    call ftn_assert_eq_int(res, 1, 'winio$ opened form with 3 args')
 
     call set_control_back_colour$(h, rgb$(240, 240, 240))
     call set_control_back_colour(h, rgb(255, 255, 255))

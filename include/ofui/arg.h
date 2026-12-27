@@ -26,7 +26,8 @@ typedef enum ofui_arg_kind {
 
 typedef enum ofui_cb_sig {
     OFUI_CB_NOARG = 0,
-    OFUI_CB_INT = 1
+    OFUI_CB_INT = 1,
+    OFUI_CB_SLOT = 2
 } ofui_cb_sig_t;
 
 typedef int32_t (*ofui_cb_noarg_fn)(void);
@@ -36,13 +37,14 @@ typedef struct ofui_callback {
     ofui_cb_sig_t sig;
     ofui_cb_noarg_fn fn_noarg;
     ofui_cb_int_fn fn_int;
+    int32_t slot_id;
 } ofui_callback_t;
 
 /* Binary-compatible with Fortran TYPE(cw_callback_t), BIND(C) */
 typedef struct ofui_cw_callback_box {
     int64_t magic;
     int32_t sig;
-    int32_t reserved;
+    int32_t slot_id;
     void (*fn_ptr)(void);
 } ofui_cw_callback_box_t;
 
@@ -79,6 +81,7 @@ typedef int32_t (*ofui_winio_dispatch_fn)(ofui_str_view_t fmt, ofui_arg_list_t *
 typedef void (*ofui_winop_dispatch_fn)(ofui_str_view_t fmt, ofui_arg_list_t *args);
 
 void ofui_set_dispatch_hooks(ofui_winio_dispatch_fn winio_fn, ofui_winop_dispatch_fn winop_fn);
+bool ofui_has_winio_dispatch_hook(void);
 int32_t ofui_dispatch_winio(ofui_str_view_t fmt, ofui_arg_list_t *args);
 void ofui_dispatch_winop(ofui_str_view_t fmt, ofui_arg_list_t *args);
 

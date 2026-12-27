@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "ofui/ast.h"
+#include "ofui/controls.h"
 #include "ofui/registry.h"
 
 typedef struct ofui_window_slot {
@@ -10,12 +11,16 @@ typedef struct ofui_window_slot {
     int32_t id;
     uintptr_t native_handle;
     ofui_win_desc_t desc;
+    ofui_form_t *form;
+    ofui_runtime_t *owner;
     bool visible;
     bool enabled;
     bool has_close_cb;
     ofui_arg_t close_cb;
     bool has_exit_cb;
     ofui_arg_t exit_cb;
+    bool has_move_cb;
+    ofui_arg_t move_cb;
 } ofui_window_slot_t;
 
 struct ofui_runtime {
@@ -25,6 +30,7 @@ struct ofui_runtime {
     int32_t active_win_id;
     int32_t last_arg_count;
     int32_t update_count;
+    bool stop_requested;
     char last_format[512];
     ofui_event_state_t ev;
 };
@@ -60,6 +66,68 @@ static int32_t count_open_windows(const ofui_runtime_t *rt) {
     return n;
 }
 
+static bool win_cb_should_close(void *user_data) {
+    ofui_window_slot_t *slot = (ofui_window_slot_t *)user_data;
+    if (slot->has_close_cb) {
+        ofui_cb_reason_emit(ofui_kv_default_get(), "WINDOW_CLOSE");
+        int32_t allow = 1;
+        (void)ofui_arg_invoke_cb(&slot->close_cb, slot->id, &allow);
+        if (allow == 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static void win_cb_will_close(void *user_data) {
+    ofui_window_slot_t *slot = (ofui_window_slot_t *)user_data;
+    if (slot->has_exit_cb) {
+        ofui_cb_reason_emit(ofui_kv_default_get(), "WINDOW_CLOSED");
+        (void)ofui_arg_invoke_cb(&slot->exit_cb, slot->id, NULL);
+    }
+    if (slot->form != NULL) {
+        if (ofui_form_get_active() == slot->form) {
+            ofui_form_set_active(NULL);
+        }
+        ofui_form_destroy(slot->form);
+        slot->form = NULL;
+    }
+    slot->open = false;
+    const ofui_pal_t *pal = ofui_ctx_pal(slot->owner->ctx);
+    if (pal->stop_modal != NULL) {
+        pal->stop_modal(pal->backend_data);
+    }
+}
+
+static void win_cb_resize(void *user_data, int32_t w, int32_t h) {
+    ofui_window_slot_t *slot = (ofui_window_slot_t *)user_data;
+    slot->desc.w = w;
+    slot->desc.h = h;
+    (void)ofui_kv_set_int(ofui_kv_default_get(), ofui_sv_from_cstr("GRAPHICS_WIDTH"), w);
+    (void)ofui_kv_set_int(ofui_kv_default_get(), ofui_sv_from_cstr("GRAPHICS_DEPTH"), h);
+    ofui_cb_reason_emit(ofui_kv_default_get(), "RESIZE");
+}
+
+static void win_cb_move(void *user_data, int32_t x, int32_t y) {
+    ofui_window_slot_t *slot = (ofui_window_slot_t *)user_data;
+    slot->desc.x = x;
+    slot->desc.y = y;
+    slot->desc.has_pos = true;
+    if (slot->has_move_cb) {
+        (void)ofui_arg_invoke_cb(&slot->move_cb, slot->id, NULL);
+    }
+}
+
+static bool modal_slot_continue(void *user_data) {
+    const ofui_window_slot_t *slot = (const ofui_window_slot_t *)user_data;
+    return slot->open && !slot->owner->stop_requested;
+}
+
+static bool loop_open_windows_continue(void *user_data) {
+    const ofui_runtime_t *rt = (const ofui_runtime_t *)user_data;
+    return count_open_windows(rt) > 0 && !rt->stop_requested;
+}
+
 ofui_status_t ofui_runtime_create(ofui_ctx_t *ctx,
                                   ofui_runtime_t **out_rt,
                                   ofui_diag_t *diag) {
@@ -90,6 +158,13 @@ void ofui_runtime_destroy(ofui_runtime_t *rt) {
     const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
     for (size_t i = 0u; i < OFUI_PAL_MAX_WINDOWS; i++) {
         if (rt->windows[i].open) {
+            if (rt->windows[i].form != NULL) {
+                if (ofui_form_get_active() == rt->windows[i].form) {
+                    ofui_form_set_active(NULL);
+                }
+                ofui_form_destroy(rt->windows[i].form);
+                rt->windows[i].form = NULL;
+            }
             pal->window_destroy(pal->backend_data, rt->windows[i].native_handle);
             rt->windows[i].open = false;
         }
@@ -137,8 +212,11 @@ ofui_status_t ofui_runtime_open_window(ofui_runtime_t *rt,
     ofui_arg_t cc_arg;
     bool has_ce = false;
     ofui_arg_t ce_arg;
+    bool has_mv = false;
+    ofui_arg_t mv_arg;
     memset(&cc_arg, 0, sizeof(cc_arg));
     memset(&ce_arg, 0, sizeof(ce_arg));
+    memset(&mv_arg, 0, sizeof(mv_arg));
     size_t cb_cursor = 0u;
 
     for (size_t i = 0u; i < ast.node_count; i++) {
@@ -181,6 +259,9 @@ ofui_status_t ofui_runtime_open_window(ofui_runtime_t *rt,
                 has_cc = true;
                 cc_arg = args->items[cb_cursor++];
             }
+        } else if (strcmp(n->code, "mv") == 0 && args != NULL && cb_cursor < args->count) {
+            has_mv = true;
+            mv_arg = args->items[cb_cursor++];
         } else if (strcmp(n->code, "sc") == 0) {
             ofui_cb_reason_emit(ofui_kv_default_get(), "WINDOW_STARTUP");
         }
@@ -213,25 +294,53 @@ ofui_status_t ofui_runtime_open_window(ofui_runtime_t *rt,
     slot->id = rt->next_win_id++;
     slot->native_handle = native_handle;
     slot->desc = desc;
+    slot->owner = rt;
     slot->visible = true;
     slot->enabled = true;
     slot->has_close_cb = has_cc;
     slot->close_cb = cc_arg;
     slot->has_exit_cb = has_ce;
     slot->exit_cb = ce_arg;
+    slot->has_move_cb = has_mv;
+    slot->move_cb = mv_arg;
+
+    if (pal->window_set_callbacks != NULL) {
+        ofui_win_callbacks_t cbs;
+        cbs.on_should_close = win_cb_should_close;
+        cbs.on_will_close = win_cb_will_close;
+        cbs.on_resize = win_cb_resize;
+        cbs.on_move = win_cb_move;
+        cbs.user_data = slot;
+        (void)pal->window_set_callbacks(pal->backend_data, native_handle, &cbs);
+    }
+
+    /* Populate controls on the live window handle */
+    ofui_diag_t form_diag;
+    if (ofui_form_build(rt->ctx, native_handle, fmt, args, &slot->form, &form_diag) == OFUI_OK) {
+        ofui_form_set_active(slot->form);
+    }
 
     rt->active_win_id = slot->id;
     rt->last_arg_count = args != NULL ? (int32_t)args->count : 0;
+    rt->stop_requested = false;
     ofui_sv_copy_to_buf(fmt, rt->last_format, sizeof(rt->last_format));
+
+    (void)pal->window_show(pal->backend_data, native_handle, true);
 
     if (out_win_id != NULL) {
         *out_win_id = slot->id;
     }
 
     if (!desc.leave_open) {
-        pal->poll_events(pal->backend_data);
-        bool ignored_closed = false;
-        (void)ofui_runtime_close_window(rt, slot->id, &ignored_closed);
+        if (pal->run_modal != NULL) {
+            pal->run_modal(pal->backend_data, modal_slot_continue, slot);
+        } else {
+            pal->poll_events(pal->backend_data);
+        }
+        if (slot->open) {
+            bool ignored_closed = false;
+            (void)ofui_runtime_close_window(rt, slot->id, &ignored_closed);
+        }
     }
 
     return OFUI_OK;
@@ -245,24 +354,15 @@ ofui_status_t ofui_runtime_close_window(ofui_runtime_t *rt, int32_t win_id, bool
     if (slot == NULL) {
         return OFUI_ERR_NOT_FOUND;
     }
-    if (slot->has_close_cb) {
-        ofui_cb_reason_emit(ofui_kv_default_get(), "WINDOW_CLOSE");
-        int32_t allow = 1;
-        (void)ofui_arg_invoke_cb(&slot->close_cb, win_id, &allow);
-        if (allow == 0) {
-            if (out_closed != NULL) {
-                *out_closed = false;
-            }
-            return OFUI_OK;
+    if (!win_cb_should_close(slot)) {
+        if (out_closed != NULL) {
+            *out_closed = false;
         }
+        return OFUI_OK;
     }
-    if (slot->has_exit_cb) {
-        ofui_cb_reason_emit(ofui_kv_default_get(), "WINDOW_CLOSED");
-        (void)ofui_arg_invoke_cb(&slot->exit_cb, win_id, NULL);
-    }
+    win_cb_will_close(slot);
     const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
     pal->window_destroy(pal->backend_data, slot->native_handle);
-    slot->open = false;
     if (out_closed != NULL) {
         *out_closed = true;
     }
@@ -316,9 +416,101 @@ ofui_status_t ofui_runtime_window_update(ofui_runtime_t *rt, int32_t win_id) {
     if (slot == NULL) {
         return OFUI_ERR_NOT_FOUND;
     }
+    if (slot->form != NULL) {
+        (void)ofui_form_sync_from_vars(slot->form);
+    }
     rt->update_count++;
     const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
     return pal->window_update(pal->backend_data, slot->native_handle);
+}
+
+ofui_status_t ofui_runtime_move_window(ofui_runtime_t *rt, int32_t win_id, int32_t x, int32_t y) {
+    if (rt == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_window_slot_t *slot = find_slot(rt, win_id);
+    if (slot == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    slot->desc.x = x;
+    slot->desc.y = y;
+    slot->desc.has_pos = true;
+    const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+    if (pal->window_move != NULL) {
+        return pal->window_move(pal->backend_data, slot->native_handle, x, y);
+    }
+    return OFUI_OK;
+}
+
+ofui_status_t ofui_runtime_resize_window(ofui_runtime_t *rt, int32_t win_id, int32_t w, int32_t h) {
+    if (rt == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_window_slot_t *slot = find_slot(rt, win_id);
+    if (slot == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    slot->desc.w = w;
+    slot->desc.h = h;
+    const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+    if (pal->window_resize != NULL) {
+        return pal->window_resize(pal->backend_data, slot->native_handle, w, h);
+    }
+    return OFUI_OK;
+}
+
+ofui_status_t ofui_runtime_get_window_rect(const ofui_runtime_t *rt,
+                                           int32_t win_id,
+                                           int32_t *out_x,
+                                           int32_t *out_y,
+                                           int32_t *out_w,
+                                           int32_t *out_h) {
+    if (rt == NULL || out_x == NULL || out_y == NULL || out_w == NULL || out_h == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    const ofui_window_slot_t *slot = find_slot_const(rt, win_id);
+    if (slot == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+    if (pal->window_get_rect != NULL) {
+        return pal->window_get_rect(pal->backend_data, slot->native_handle, out_x, out_y, out_w,
+                                    out_h);
+    }
+    *out_x = slot->desc.x;
+    *out_y = slot->desc.y;
+    *out_w = slot->desc.w;
+    *out_h = slot->desc.h;
+    return OFUI_OK;
+}
+
+void ofui_runtime_run_until_closed(ofui_runtime_t *rt) {
+    if (rt == NULL) {
+        return;
+    }
+    const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+    if (pal->run_modal != NULL) {
+        pal->run_modal(pal->backend_data, loop_open_windows_continue, rt);
+    }
+}
+
+void ofui_runtime_yield(ofui_runtime_t *rt) {
+    if (rt == NULL) {
+        return;
+    }
+    const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+    pal->poll_events(pal->backend_data);
+}
+
+void ofui_runtime_stop_all(ofui_runtime_t *rt) {
+    if (rt == NULL) {
+        return;
+    }
+    rt->stop_requested = true;
+    const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+    if (pal->stop_modal != NULL) {
+        pal->stop_modal(pal->backend_data);
+    }
 }
 
 int64_t ofui_runtime_get_window_handle(const ofui_runtime_t *rt, int32_t win_id) {

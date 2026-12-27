@@ -51,7 +51,7 @@ static void test_tabs_splitter_and_listview(void) {
     OFUI_ASSERT_EQ_INT(ofui_tabs_get_active(NULL), 0);
     tabs->has_cb = true;
     tabs->cb = (ofui_arg_t){OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL,
-                            {OFUI_CB_INT, NULL, on_tab_change}};
+                            {OFUI_CB_INT, NULL, on_tab_change, 0}};
     OFUI_ASSERT_EQ_INT(ofui_tabs_set_active(tabs, 2), OFUI_OK);
     OFUI_ASSERT_EQ_INT(g_last_tab, 2);
     tabs->has_cb = false;
@@ -160,7 +160,7 @@ static void test_grid_treeview_oom_and_cocoa(void) {
     OFUI_ASSERT_EQ_INT(ofui_grid_create(ctx, 0u, 3u, 3u, &g, &diag), OFUI_OK);
 
     double mat[4] = {0.0, 0.0, 0.0, 0.0}; /* 2x2 column-major */
-    ofui_arg_t a2d = {OFUI_ARG_REAL64, 2u, {2u, 2u}, 8u, mat, {OFUI_CB_NOARG, NULL, NULL}};
+    ofui_arg_t a2d = {OFUI_ARG_REAL64, 2u, {2u, 2u}, 8u, mat, {OFUI_CB_NOARG, NULL, NULL, 0}};
     OFUI_ASSERT_EQ_INT(ofui_grid_bind_2d(g, a2d), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_grid_set_cell(g, 2u, 1u, "9.5", 13, rt), OFUI_OK);
     OFUI_ASSERT_NEAR(mat[1], 9.5, 1e-6); /* (row=2, col=1) -> index 1 */
@@ -175,13 +175,13 @@ static void test_grid_treeview_oom_and_cocoa(void) {
     OFUI_ASSERT_EQ_INT(ofui_runtime_info_query(rt, ofui_sv_from_cstr("KEYBOARD_KEY")), 13);
 
     int32_t imat[4] = {0, 0, 0, 0};
-    ofui_arg_t i2d = {OFUI_ARG_INT32, 2u, {2u, 2u}, 4u, imat, {OFUI_CB_NOARG, NULL, NULL}};
+    ofui_arg_t i2d = {OFUI_ARG_INT32, 2u, {2u, 2u}, 4u, imat, {OFUI_CB_NOARG, NULL, NULL, 0}};
     OFUI_ASSERT_EQ_INT(ofui_grid_bind_2d(g, i2d), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_grid_set_cell(g, 2u, 2u, "77", 0, NULL), OFUI_OK);
     OFUI_ASSERT_EQ_INT(imat[3], 77);
 
     char dummy_c[5] = "abcd";
-    ofui_arg_t c2d = {OFUI_ARG_CHAR, 2u, {2u, 2u}, 1u, dummy_c, {OFUI_CB_NOARG, NULL, NULL}};
+    ofui_arg_t c2d = {OFUI_ARG_CHAR, 2u, {2u, 2u}, 1u, dummy_c, {OFUI_CB_NOARG, NULL, NULL, 0}};
     OFUI_ASSERT_EQ_INT(ofui_grid_bind_2d(g, c2d), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_grid_set_cell(g, 1u, 1u, "Z", 0, NULL), OFUI_OK);
 
@@ -190,8 +190,8 @@ static void test_grid_treeview_oom_and_cocoa(void) {
     OFUI_ASSERT_EQ_STR(cbuf, "77");
 
     /* Grid errors */
-    ofui_arg_t bad1d = {OFUI_ARG_INT32, 1u, {2u, 0u}, 4u, imat, {OFUI_CB_NOARG, NULL, NULL}};
-    ofui_arg_t badnull = {OFUI_ARG_INT32, 2u, {2u, 2u}, 4u, NULL, {OFUI_CB_NOARG, NULL, NULL}};
+    ofui_arg_t bad1d = {OFUI_ARG_INT32, 1u, {2u, 0u}, 4u, imat, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    ofui_arg_t badnull = {OFUI_ARG_INT32, 2u, {2u, 2u}, 4u, NULL, {OFUI_CB_NOARG, NULL, NULL, 0}};
     OFUI_ASSERT_EQ_INT(ofui_grid_bind_2d(NULL, i2d), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_grid_bind_2d(g, bad1d), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_grid_bind_2d(g, badnull), OFUI_ERR_INVALID_ARG);

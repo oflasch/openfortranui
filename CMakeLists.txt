@@ -72,15 +72,6 @@ add_library(ofui_core STATIC
 target_include_directories(ofui_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(ofui_core PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
 
-# Headless PAL & default context bridge
-add_library(ofui_pal STATIC
-    src/pal/ofui_default_ctx.c
-    src/backends/headless/ofui_backend_headless.c
-)
-target_include_directories(ofui_pal PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_libraries(ofui_pal PUBLIC ofui_core)
-target_compile_options(ofui_pal PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
-
 # macOS Cocoa backend (plain Objective-C, zero C++)
 set(OFUI_OBJC_COV_LINK_LIBS "")
 if(APPLE)
@@ -88,7 +79,7 @@ if(APPLE)
         src/backends/cocoa/ofui_backend_cocoa.m
     )
     target_include_directories(ofui_backend_cocoa PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-    target_link_libraries(ofui_backend_cocoa PUBLIC ofui_pal "-framework Cocoa" "-framework OpenGL")
+    target_link_libraries(ofui_backend_cocoa PUBLIC ofui_core "-framework Cocoa" "-framework OpenGL")
     target_compile_options(ofui_backend_cocoa PRIVATE -Wall -Wextra -Werror -Wno-deprecated-declarations -fobjc-arc)
     if(OFUI_ENABLE_COVERAGE)
         target_compile_options(ofui_backend_cocoa PRIVATE --coverage -O0 -g)
@@ -100,6 +91,19 @@ if(APPLE)
         set(OFUI_OBJC_COV_LINK_LIBS "${OFUI_CLANG_RES_DIR}/lib/darwin/libclang_rt.profile_osx.a")
     endif()
 endif()
+
+# Headless PAL & default context bridge (defaults to Cocoa on macOS unless OFUI_BACKEND=headless)
+add_library(ofui_pal STATIC
+    src/pal/ofui_default_ctx.c
+    src/backends/headless/ofui_backend_headless.c
+)
+target_include_directories(ofui_pal PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+if(APPLE)
+    target_link_libraries(ofui_pal PUBLIC ofui_core ofui_backend_cocoa ${OFUI_OBJC_COV_LINK_LIBS})
+else()
+    target_link_libraries(ofui_pal PUBLIC ofui_core)
+endif()
+target_compile_options(ofui_pal PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
 
 # Preprocessor library & CLI tool
 add_library(ofui_preproc_lib STATIC
@@ -177,66 +181,42 @@ if(OFUI_BUILD_TESTS)
 
     add_executable(test_phase05_controls tests/unit/test_phase05_controls.c)
     target_include_directories(test_phase05_controls PRIVATE tests/harness)
-    if(APPLE)
-        target_link_libraries(test_phase05_controls PRIVATE ofui_backend_cocoa ${OFUI_OBJC_COV_LINK_LIBS} m)
-    else()
-        target_link_libraries(test_phase05_controls PRIVATE ofui_pal m)
-    endif()
+    target_link_libraries(test_phase05_controls PRIVATE ofui_pal m)
     target_compile_options(test_phase05_controls PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase05_controls PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase05_controls COMMAND test_phase05_controls)
 
     add_executable(test_phase06_controls_ext tests/unit/test_phase06_controls_ext.c)
     target_include_directories(test_phase06_controls_ext PRIVATE tests/harness)
-    if(APPLE)
-        target_link_libraries(test_phase06_controls_ext PRIVATE ofui_backend_cocoa ${OFUI_OBJC_COV_LINK_LIBS} m)
-    else()
-        target_link_libraries(test_phase06_controls_ext PRIVATE ofui_pal m)
-    endif()
+    target_link_libraries(test_phase06_controls_ext PRIVATE ofui_pal m)
     target_compile_options(test_phase06_controls_ext PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase06_controls_ext PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase06_controls_ext COMMAND test_phase06_controls_ext)
 
     add_executable(test_phase07_chrome tests/unit/test_phase07_chrome.c)
     target_include_directories(test_phase07_chrome PRIVATE tests/harness)
-    if(APPLE)
-        target_link_libraries(test_phase07_chrome PRIVATE ofui_backend_cocoa ${OFUI_OBJC_COV_LINK_LIBS} m)
-    else()
-        target_link_libraries(test_phase07_chrome PRIVATE ofui_pal m)
-    endif()
+    target_link_libraries(test_phase07_chrome PRIVATE ofui_pal m)
     target_compile_options(test_phase07_chrome PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase07_chrome PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase07_chrome COMMAND test_phase07_chrome)
 
     add_executable(test_phase08_containers tests/unit/test_phase08_containers.c)
     target_include_directories(test_phase08_containers PRIVATE tests/harness)
-    if(APPLE)
-        target_link_libraries(test_phase08_containers PRIVATE ofui_backend_cocoa ${OFUI_OBJC_COV_LINK_LIBS} m)
-    else()
-        target_link_libraries(test_phase08_containers PRIVATE ofui_pal m)
-    endif()
+    target_link_libraries(test_phase08_containers PRIVATE ofui_pal m)
     target_compile_options(test_phase08_containers PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase08_containers PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase08_containers COMMAND test_phase08_containers)
 
     add_executable(test_phase09_services tests/unit/test_phase09_services.c)
     target_include_directories(test_phase09_services PRIVATE tests/harness)
-    if(APPLE)
-        target_link_libraries(test_phase09_services PRIVATE ofui_backend_cocoa ${OFUI_OBJC_COV_LINK_LIBS} m)
-    else()
-        target_link_libraries(test_phase09_services PRIVATE ofui_pal m)
-    endif()
+    target_link_libraries(test_phase09_services PRIVATE ofui_pal m)
     target_compile_options(test_phase09_services PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase09_services PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase09_services COMMAND test_phase09_services)
 
     add_executable(test_phase10_graphics tests/unit/test_phase10_graphics.c)
     target_include_directories(test_phase10_graphics PRIVATE tests/harness)
-    if(APPLE)
-        target_link_libraries(test_phase10_graphics PRIVATE ofui_backend_cocoa ${OFUI_OBJC_COV_LINK_LIBS} m)
-    else()
-        target_link_libraries(test_phase10_graphics PRIVATE ofui_pal m)
-    endif()
+    target_link_libraries(test_phase10_graphics PRIVATE ofui_pal m)
     target_compile_options(test_phase10_graphics PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase10_graphics PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase10_graphics COMMAND test_phase10_graphics)
@@ -250,11 +230,7 @@ if(OFUI_BUILD_TESTS)
 
     add_executable(test_phase12_gl_print tests/unit/test_phase12_gl_print.c)
     target_include_directories(test_phase12_gl_print PRIVATE tests/harness)
-    if(APPLE)
-        target_link_libraries(test_phase12_gl_print PRIVATE ofui_backend_cocoa ${OFUI_OBJC_COV_LINK_LIBS} m)
-    else()
-        target_link_libraries(test_phase12_gl_print PRIVATE ofui_pal m)
-    endif()
+    target_link_libraries(test_phase12_gl_print PRIVATE ofui_pal m)
     target_compile_options(test_phase12_gl_print PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase12_gl_print PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase12_gl_print COMMAND test_phase12_gl_print)
@@ -276,7 +252,7 @@ if(OFUI_BUILD_TESTS)
     if(APPLE)
         add_executable(test_phase04_cocoa tests/backend/test_phase04_cocoa.c)
         target_include_directories(test_phase04_cocoa PRIVATE tests/harness)
-        target_link_libraries(test_phase04_cocoa PRIVATE ofui_backend_cocoa ${OFUI_OBJC_COV_LINK_LIBS} m)
+        target_link_libraries(test_phase04_cocoa PRIVATE ofui_pal m)
         target_compile_options(test_phase04_cocoa PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
         target_link_options(test_phase04_cocoa PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
         add_test(NAME test_phase04_cocoa COMMAND test_phase04_cocoa)
@@ -375,5 +351,23 @@ if(OFUI_BUILD_TESTS)
 
     add_test(NAME test_phase02_preproc_cli
         COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/test_preproc_cli.py $<TARGET_FILE:ofui-preproc>
+    )
+
+    add_executable(test_phase_r1_cocoa_f95 tests/fortran/test_phase_r1_cocoa_f95.f90)
+    target_link_libraries(test_phase_r1_cocoa_f95 PRIVATE ofui_fortran ofui_ftn_test_harness)
+    target_compile_options(test_phase_r1_cocoa_f95 PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase_r1_cocoa_f95 PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase_r1_cocoa_f95 COMMAND test_phase_r1_cocoa_f95)
+    set_tests_properties(test_phase_r1_cocoa_f95 PROPERTIES ENVIRONMENT "OFUI_BACKEND=cocoa_offscreen")
+
+    # Run deterministic headless unit/Fortran tests with OFUI_BACKEND=headless
+    set_tests_properties(
+        test_phase00_core test_phase02_arg_preproc test_phase04_runtime
+        test_phase00_fortran test_phase02_clearwin test_phase04_windows
+        test_phase05_controls_ftn test_phase06_controls_ext_ftn test_phase07_chrome_ftn
+        test_phase08_containers_ftn test_phase09_services_ftn test_phase10_graphics_ftn
+        test_phase11_plot_ftn test_phase12_gl_print_ftn test_parity_all_routines
+        test_phase13_compliance test_phase13_legacy_at
+        PROPERTIES ENVIRONMENT "OFUI_BACKEND=headless"
     )
 endif()

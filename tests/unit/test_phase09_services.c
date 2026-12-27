@@ -97,7 +97,7 @@ static void test_dialogs_and_os_services(void) {
     OFUI_ASSERT_EQ_INT(ofui_svc_clipboard_get(svc, buf, 0u), OFUI_ERR_INVALID_ARG);
 
     /* Timers */
-    ofui_arg_t tcb = {OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL, {OFUI_CB_INT, NULL, on_timer}};
+    ofui_arg_t tcb = {OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL, {OFUI_CB_INT, NULL, on_timer, 0}};
     OFUI_ASSERT_EQ_INT(ofui_svc_timer_set(NULL, 1, 100u, tcb), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_svc_timer_set(svc, 1, 0u, tcb), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_svc_timer_set(svc, 1, 100u, tcb), OFUI_OK);
@@ -124,7 +124,7 @@ static void test_dialogs_and_os_services(void) {
     ofui_svc_beep(NULL);
     OFUI_ASSERT_EQ_INT((int)svc->beep_count, 1);
 
-    ofui_arg_t dcb = {OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL, {OFUI_CB_INT, NULL, on_drop}};
+    ofui_arg_t dcb = {OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL, {OFUI_CB_INT, NULL, on_drop, 0}};
     OFUI_ASSERT_EQ_INT(ofui_svc_drop_notify(svc, "before.txt"), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_svc_drop_register(NULL, dcb), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_svc_drop_register(svc, dcb), OFUI_OK);

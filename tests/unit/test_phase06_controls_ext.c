@@ -151,7 +151,7 @@ static void test_list_combo_range_and_datetime(void) {
     OFUI_ASSERT_EQ_INT(ofui_ext_create(ctx, 0u, 23, OFUI_EXT_PROGRESS, &pr, &diag), OFUI_OK);
 
     int32_t bound_val = 0;
-    ofui_arg_t barg = {OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &bound_val, {OFUI_CB_NOARG, NULL, NULL}};
+    ofui_arg_t barg = {OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &bound_val, {OFUI_CB_NOARG, NULL, NULL, 0}};
     OFUI_ASSERT_EQ_INT(ofui_ext_range_config(sl, 10, 50, 5, 10), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_ext_range_bind(sl, barg), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_ext_range_set(sl, 25), OFUI_OK);

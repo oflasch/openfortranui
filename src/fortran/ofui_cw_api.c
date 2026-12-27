@@ -57,18 +57,22 @@ static int32_t pack_rgb(ofui_color_t c) {
 
 void ofui_cw_abort(void) {
     g_cw.abort_count++;
+    ofui_runtime_stop_all(ofui_runtime_default_get());
 }
 
 void ofui_cw_pause(void) {
     g_cw.yield_count++;
+    ofui_runtime_yield(ofui_runtime_default_get());
 }
 
 void ofui_cw_stop(void) {
     g_cw.stop_count++;
+    ofui_runtime_stop_all(ofui_runtime_default_get());
 }
 
 void ofui_cw_stop_when_windows_close(void) {
     g_cw.stop_on_close = true;
+    ofui_runtime_run_until_closed(ofui_runtime_default_get());
 }
 
 void ofui_cw_permit_another_callback(void) {
@@ -81,10 +85,13 @@ void ofui_cw_permit_callback_in_window(int64_t hwnd) {
 
 void ofui_cw_temporary_yield(void) {
     g_cw.yield_count++;
+    ofui_runtime_yield(ofui_runtime_default_get());
 }
 
 void ofui_cw_yield_program_control(int32_t opt) {
-    (void)opt; g_cw.yield_count++;
+    (void)opt;
+    g_cw.yield_count++;
+    ofui_runtime_yield(ofui_runtime_default_get());
 }
 
 void ofui_cw_do_command(int32_t cmd_id) {
@@ -167,15 +174,25 @@ void ofui_cw_clear_window(int64_t hwnd) {
 }
 
 void ofui_cw_move_window(int64_t hwnd, int32_t x, int32_t y) {
-    (void)hwnd; g_cw.win_x = x; g_cw.win_y = y;
+    g_cw.win_x = x;
+    g_cw.win_y = y;
+    (void)ofui_runtime_move_window(ofui_runtime_default_get(), (int32_t)hwnd, x, y);
 }
 
 void ofui_cw_resize_window(int64_t hwnd, int32_t w, int32_t h) {
-    (void)hwnd; g_cw.win_w = w; g_cw.win_h = h;
+    g_cw.win_w = w;
+    g_cw.win_h = h;
+    (void)ofui_runtime_resize_window(ofui_runtime_default_get(), (int32_t)hwnd, w, h);
 }
 
 void ofui_cw_get_window_location(int64_t hwnd, int32_t * x, int32_t * y, int32_t * w, int32_t * h) {
-    (void)hwnd; *x = g_cw.win_x; *y = g_cw.win_y; *w = g_cw.win_w; *h = g_cw.win_h;
+    if (ofui_runtime_get_window_rect(ofui_runtime_default_get(), (int32_t)hwnd, x, y, w, h) !=
+        OFUI_OK) {
+        *x = g_cw.win_x;
+        *y = g_cw.win_y;
+        *w = g_cw.win_w;
+        *h = g_cw.win_h;
+    }
 }
 
 int64_t ofui_cw_get_default_window(void) {

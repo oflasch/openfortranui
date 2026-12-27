@@ -160,8 +160,8 @@
       "official_syntax": "winio@('%ca[ caption ]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ca.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "format_code",
@@ -180,8 +180,8 @@
       "official_syntax": "winio@('%cc', cb_func )   external\u00a0 cb_func",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_cc.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "format_code",
@@ -750,8 +750,8 @@
       "official_syntax": "winio@('%lw[option]',\u00a0 ctrl )   integer\u00a0 ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(output)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_lw.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "format_code",
@@ -780,8 +780,8 @@
       "official_syntax": "winio@('%mi[ icon_name ]')   winio@('%`mi',\u00a0 handle )   integer(7) \u00a0 handle \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_mi.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "format_code",
@@ -810,8 +810,8 @@
       "official_syntax": "winio@('%mv',\u00a0 cb_func )   external\u00a0 cb_func",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_mv.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "format_code",
@@ -1050,8 +1050,8 @@
       "official_syntax": "winio@('%sc',\u00a0 cb_func )   external\u00a0 cb_func",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_sc.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "format_code",
@@ -1130,8 +1130,8 @@
       "official_syntax": "winio@('%sp',\u00a0 x ,\u00a0 y )   integer\u00a0 x ,\u00a0 y (input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_sp.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "format_code",
@@ -1180,8 +1180,8 @@
       "official_syntax": "winio@('%sy[ options ]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_sy.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "format_code",
@@ -1190,8 +1190,8 @@
       "official_syntax": "winio@('%sz',\u00a0 width ,\u00a0 height )   integer\u00a0 width ,\u00a0 height \u00a0\u00a0\u00a0\u00a0\u00a0(input/output)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_sz.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "format_code",
@@ -1460,8 +1460,8 @@
       "official_syntax": "winio@('%ww[ options ]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ww.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "format_code",
@@ -3340,8 +3340,8 @@
       "official_syntax": "SUBROUTINE\u00a0ABORT@(\u00a0)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/abort_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -3790,8 +3790,8 @@
       "official_syntax": "INTEGER(7) \u00a0FUNCTION\u00a0CREATE_WINDOW@(TITLE,X,Y,XW,YW)   INTEGER\u00a0X,Y,XW,YW   CHARACTER(*)\u00a0TITLE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/create_window_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -3840,8 +3840,8 @@
       "official_syntax": "SUBROUTINE\u00a0DESTROY_WINDOW@(HWND)   INTEGER(7) \u00a0HWND",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/destroy_window_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -4300,8 +4300,8 @@
       "official_syntax": "INTEGER FUNCTION GET_CLEARWIN_TEXT@(HWD,BUFFER,COPY)   INTEGER(7) HWD   INTEGER COPY   CHARACTER(*) BUFFER",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_clearwin_text_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -4330,8 +4330,8 @@
       "official_syntax": "INTEGER(7)\u00a0FUNCTION\u00a0GET_DEFAULT_WINDOW@()",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_default_window_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -4580,8 +4580,8 @@
       "official_syntax": "SUBROUTINE\u00a0GET_WINDOW_LOCATION@(\u00a0HWND,\u00a0X,\u00a0Y,\u00a0WIDTH,   +\u00a0HEIGHT)   \u00a0INTEGER(7)\u00a0HWND  \u00a0INTEGER X,\u00a0Y,\u00a0WIDTH,\u00a0HEIGHT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_window_location_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -4840,8 +4840,8 @@
       "official_syntax": "SUBROUTINE\u00a0MOVE_WINDOW@(\u00a0HWND,\u00a0X,\u00a0Y)   INTEGER(7) \u00a0HWND   INTEGER X,\u00a0Y",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/move_window_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -5060,8 +5060,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/api/thefortranstopandpausestatements.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -5350,8 +5350,8 @@
       "official_syntax": "SUBROUTINE\u00a0RESIZE_WINDOW@(\u00a0HWND,\u00a0WIDTH,\u00a0HEIGHT\u00a0)   INTEGER(7) \u00a0HWND   INTEGER WIDTH,\u00a0HEIGHT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/resize_window_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -5580,8 +5580,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_CONTROL_VISIBILITY@(HWND,SHOW)   INTEGER(7) \u00a0HWND   INTEGER SHOW",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_control_visibility_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -5640,8 +5640,8 @@
       "official_syntax": "INTEGER(7) \u00a0FUNCTION\u00a0SET_DEFAULT_WINDOW@(HWND)   INTEGER(7) \u00a0HWND",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_default_window_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -6060,8 +6060,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/api/thefortranstopandpausestatements.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -6090,8 +6090,8 @@
       "official_syntax": "SUBROUTINE STOP_WHEN_WINDOWS_CLOSE@()",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/stop_when_windows_close_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -6110,8 +6110,8 @@
       "official_syntax": "SUBROUTINE\u00a0TEMPORARY_YIELD@()",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/temporary_yield_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -6170,8 +6170,8 @@
       "official_syntax": "SUBROUTINE\u00a0UPDATE_WINDOW@(W)   INTEGER(7) \u00a0W",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/update_window_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -6290,8 +6290,8 @@
       "official_syntax": "SUBROUTINE\u00a0WINDOW_UPDATE@(W)   INTEGER(7) W",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/window_update_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -6330,8 +6330,8 @@
       "official_syntax": "SUBROUTINE WINIO@(FORMAT, ...)   CHARACTER(*) FORMAT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/winio_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -6390,8 +6390,8 @@
       "official_syntax": "SUBROUTINE\u00a0YIELD_PROGRAM_CONTROL@(OPTION)   INTEGER\u00a0OPTION",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/yield_program_control_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "routine",
@@ -7060,8 +7060,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'RESIZE'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "callback_reason",
@@ -7160,8 +7160,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'WINDOW_CLOSE'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Emitted in core/unit paths, not yet driven by live Cocoa GUI events."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "callback_reason",
@@ -7170,8 +7170,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'WINDOW_CLOSED'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Emitted in core/unit paths, not yet driven by live Cocoa GUI events."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "callback_reason",
@@ -7180,8 +7180,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'WINDOW_STARTUP'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Emitted in core/unit paths, not yet driven by live Cocoa GUI events."
+      "status": "verified",
+      "notes": "Verified in Phase R1 (Cocoa default backend, flipped view, NSWindowDelegate, modal/modeless run loop, F95 callbacks)."
     },
     {
       "category": "callback_reason",

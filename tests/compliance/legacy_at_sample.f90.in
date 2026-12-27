@@ -10,7 +10,7 @@ program test_phase13_legacy_at
 
     ! String literals with @ must NOT be mangled by ofui-preproc
     rc = winio@('%ca[user@example.com]%lw')
-    call ftn_assert_eq_int(0, rc, 'legacy winio@ ok')
+    call ftn_assert_eq_int(1, rc, 'legacy winio@ ok')
 
     hwnd = create_window@('LegacyFTN95', 0, 0, 320, 200)
     call ftn_assert_true(hwnd > 0_c_int64_t, 'legacy create_window@ ok')

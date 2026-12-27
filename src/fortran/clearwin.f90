@@ -6,11 +6,13 @@ module clrwin
     integer(c_int64_t), parameter :: OFUI_CB_MAGIC = int(z'4F46554943424B31', c_int64_t)
     integer(c_int32_t), parameter :: OFUI_CB_SIG_NOARG = 0_c_int32_t
     integer(c_int32_t), parameter :: OFUI_CB_SIG_INT   = 1_c_int32_t
+    integer(c_int32_t), parameter :: OFUI_CB_SIG_SLOT  = 2_c_int32_t
+    integer, parameter            :: OFUI_F95_CB_MAX   = 64
 
     type, bind(c), public :: cw_callback_t
         integer(c_int64_t) :: magic
         integer(c_int32_t) :: sig
-        integer(c_int32_t) :: reserved
+        integer(c_int32_t) :: slot_id
         type(c_funptr)     :: fn_ptr
     end type cw_callback_t
 
@@ -24,13 +26,23 @@ module clrwin
             integer(c_int32_t), value :: val
         end function cw_cb_int_i
 
+        integer function cw_f95_noarg_i()
+        end function cw_f95_noarg_i
+
         real(c_double) function cw_real_fn_i(x) bind(c)
             import c_double
             real(c_double), value :: x
         end function cw_real_fn_i
     end interface
 
-    public :: cw_cb, cw_cb_int
+    type :: cw_f95_slot_t
+        procedure(cw_f95_noarg_i), pointer, nopass :: fn => null()
+    end type cw_f95_slot_t
+
+    type(cw_f95_slot_t), save :: g_f95_slots(OFUI_F95_CB_MAX)
+    integer, save :: g_f95_next = 0
+
+    public :: cw_cb, cw_cb_int, cw_cb_f95
     public :: winio$, winio
     public :: winop$, winop
     public :: window_update$, window_update
@@ -2825,7 +2837,7 @@ contains
         procedure(cw_cb_noarg_i) :: fn
         cw_cb%magic = OFUI_CB_MAGIC
         cw_cb%sig = OFUI_CB_SIG_NOARG
-        cw_cb%reserved = 0_c_int32_t
+        cw_cb%slot_id = 0_c_int32_t
         cw_cb%fn_ptr = c_funloc(fn)
     end function cw_cb
 
@@ -2833,9 +2845,26 @@ contains
         procedure(cw_cb_int_i) :: fn
         cw_cb_int%magic = OFUI_CB_MAGIC
         cw_cb_int%sig = OFUI_CB_SIG_INT
-        cw_cb_int%reserved = 0_c_int32_t
+        cw_cb_int%slot_id = 0_c_int32_t
         cw_cb_int%fn_ptr = c_funloc(fn)
     end function cw_cb_int
+
+    integer(c_int32_t) function cw_f95_trampoline(slot_id) bind(c)
+        integer(c_int32_t), value :: slot_id
+        integer :: idx
+        idx = int(slot_id)
+        cw_f95_trampoline = int(g_f95_slots(idx)%fn(), c_int32_t)
+    end function cw_f95_trampoline
+
+    type(cw_callback_t) function cw_cb_f95(fn)
+        procedure(cw_f95_noarg_i) :: fn
+        g_f95_next = mod(g_f95_next, OFUI_F95_CB_MAX) + 1
+        g_f95_slots(g_f95_next)%fn => fn
+        cw_cb_f95%magic = OFUI_CB_MAGIC
+        cw_cb_f95%sig = OFUI_CB_SIG_SLOT
+        cw_cb_f95%slot_id = int(g_f95_next, c_int32_t)
+        cw_cb_f95%fn_ptr = c_funloc(cw_f95_trampoline)
+    end function cw_cb_f95
 
     function clearwin_string$(key) result(res)
         character(len=*), intent(in) :: key

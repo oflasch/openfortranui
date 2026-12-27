@@ -47,13 +47,13 @@ static void test_arg_numeric_and_bool(void) {
     double r64 = 3.14159;
     int32_t lg = 1;
 
-    ofui_arg_t a8 = {OFUI_ARG_INT8, 0u, {0u, 0u}, 1u, &i8, {OFUI_CB_NOARG, NULL, NULL}};
-    ofui_arg_t a16 = {OFUI_ARG_INT16, 0u, {0u, 0u}, 2u, &i16, {OFUI_CB_NOARG, NULL, NULL}};
-    ofui_arg_t a32 = {OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &i32, {OFUI_CB_NOARG, NULL, NULL}};
-    ofui_arg_t a64 = {OFUI_ARG_INT64, 0u, {0u, 0u}, 8u, &i64, {OFUI_CB_NOARG, NULL, NULL}};
-    ofui_arg_t af = {OFUI_ARG_REAL32, 0u, {0u, 0u}, 4u, &r32, {OFUI_CB_NOARG, NULL, NULL}};
-    ofui_arg_t ad = {OFUI_ARG_REAL64, 0u, {0u, 0u}, 8u, &r64, {OFUI_CB_NOARG, NULL, NULL}};
-    ofui_arg_t ab = {OFUI_ARG_LOGICAL, 0u, {0u, 0u}, 4u, &lg, {OFUI_CB_NOARG, NULL, NULL}};
+    ofui_arg_t a8 = {OFUI_ARG_INT8, 0u, {0u, 0u}, 1u, &i8, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    ofui_arg_t a16 = {OFUI_ARG_INT16, 0u, {0u, 0u}, 2u, &i16, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    ofui_arg_t a32 = {OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, &i32, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    ofui_arg_t a64 = {OFUI_ARG_INT64, 0u, {0u, 0u}, 8u, &i64, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    ofui_arg_t af = {OFUI_ARG_REAL32, 0u, {0u, 0u}, 4u, &r32, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    ofui_arg_t ad = {OFUI_ARG_REAL64, 0u, {0u, 0u}, 8u, &r64, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    ofui_arg_t ab = {OFUI_ARG_LOGICAL, 0u, {0u, 0u}, 4u, &lg, {OFUI_CB_NOARG, NULL, NULL, 0}};
 
     int64_t iv = 0;
     double rv = 0.0;
@@ -114,7 +114,7 @@ static void test_arg_numeric_and_bool(void) {
     OFUI_ASSERT_EQ_INT(ofui_arg_write_bool(NULL, true), OFUI_ERR_INVALID_ARG);
 
     /* NULL data pointer inside arg */
-    ofui_arg_t null_data = {OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, NULL, {OFUI_CB_NOARG, NULL, NULL}};
+    ofui_arg_t null_data = {OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, NULL, {OFUI_CB_NOARG, NULL, NULL, 0}};
     OFUI_ASSERT_EQ_INT(ofui_arg_read_int(&null_data, &iv), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_arg_write_int(&null_data, 1), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_arg_read_real(&null_data, &rv), OFUI_ERR_INVALID_ARG);
@@ -125,7 +125,7 @@ static void test_arg_numeric_and_bool(void) {
 
 static void test_arg_string_and_callback(void) {
     char fstr[8] = {'H', 'i', ' ', ' ', ' ', ' ', ' ', ' '};
-    ofui_arg_t astr = {OFUI_ARG_CHAR, 0u, {0u, 0u}, 8u, fstr, {OFUI_CB_NOARG, NULL, NULL}};
+    ofui_arg_t astr = {OFUI_ARG_CHAR, 0u, {0u, 0u}, 8u, fstr, {OFUI_CB_NOARG, NULL, NULL, 0}};
     char out[16];
     size_t len = 0u;
 
@@ -158,8 +158,8 @@ static void test_arg_string_and_callback(void) {
     OFUI_ASSERT_EQ_SIZE(len, 0u);
 
     /* Invalid string calls */
-    ofui_arg_t wrong = {OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, fstr, {OFUI_CB_NOARG, NULL, NULL}};
-    ofui_arg_t null_str = {OFUI_ARG_CHAR, 0u, {0u, 0u}, 8u, NULL, {OFUI_CB_NOARG, NULL, NULL}};
+    ofui_arg_t wrong = {OFUI_ARG_INT32, 0u, {0u, 0u}, 4u, fstr, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    ofui_arg_t null_str = {OFUI_ARG_CHAR, 0u, {0u, 0u}, 8u, NULL, {OFUI_CB_NOARG, NULL, NULL, 0}};
     OFUI_ASSERT_EQ_INT(ofui_arg_read_str(NULL, out, sizeof(out), true, NULL), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_arg_read_str(&null_str, out, sizeof(out), true, NULL), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_arg_read_str(&astr, NULL, sizeof(out), true, NULL), OFUI_ERR_INVALID_ARG);
@@ -171,17 +171,24 @@ static void test_arg_string_and_callback(void) {
 
     /* Callback invocation */
     ofui_arg_t cb0 = {OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL,
-                      {OFUI_CB_NOARG, sample_cb_noarg, NULL}};
+                      {OFUI_CB_NOARG, sample_cb_noarg, NULL, 0}};
     ofui_arg_t cb1 = {OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL,
-                      {OFUI_CB_INT, NULL, sample_cb_int}};
-    ofui_arg_t cb_bad = {OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL, {OFUI_CB_NOARG, NULL, NULL}};
-    ofui_arg_t cb_bad2 = {OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL, {OFUI_CB_INT, NULL, NULL}};
+                      {OFUI_CB_INT, NULL, sample_cb_int, 0}};
+    ofui_arg_t cb_bad = {OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    ofui_arg_t cb_bad2 = {OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL, {OFUI_CB_INT, NULL, NULL, 0}};
+    ofui_arg_t cb_slot = {OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL,
+                          {OFUI_CB_SLOT, NULL, sample_cb_int, 9}};
+    ofui_arg_t cb_slot_bad = {OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL,
+                              {OFUI_CB_SLOT, NULL, NULL, 9}};
     int32_t ret = 0;
 
     OFUI_ASSERT_EQ_INT(ofui_arg_invoke_cb(&cb0, 0, &ret), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ret, 42);
     OFUI_ASSERT_EQ_INT(ofui_arg_invoke_cb(&cb1, 7, &ret), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ret, 21);
+    OFUI_ASSERT_EQ_INT(ofui_arg_invoke_cb(&cb_slot, 0, &ret), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ret, 27);
+    OFUI_ASSERT_EQ_INT(ofui_arg_invoke_cb(&cb_slot_bad, 0, &ret), OFUI_ERR_BIND);
     OFUI_ASSERT_EQ_INT(ofui_arg_invoke_cb(&cb0, 0, NULL), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_arg_invoke_cb(NULL, 0, &ret), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_arg_invoke_cb(&wrong, 0, &ret), OFUI_ERR_BIND);
@@ -298,6 +305,31 @@ static void test_dispatch_hooks(void) {
     OFUI_ASSERT_EQ_INT(ofui_dispatch_winio(ofui_sv_from_cstr("%nl"), &list), 102);
     ofui_dispatch_winop(ofui_sv_from_cstr("%pl"), &list);
     OFUI_ASSERT_EQ_INT(g_winop_called, 1);
+    {
+        extern int32_t ofui_cfi_winio(const void *fmt,
+            const void *a01, const void *a02, const void *a03, const void *a04,
+            const void *a05, const void *a06, const void *a07, const void *a08,
+            const void *a09, const void *a10, const void *a11, const void *a12,
+            const void *a13, const void *a14, const void *a15, const void *a16,
+            const void *a17, const void *a18, const void *a19, const void *a20,
+            const void *a21, const void *a22, const void *a23, const void *a24,
+            const void *a25, const void *a26, const void *a27, const void *a28,
+            const void *a29, const void *a30, const void *a31, const void *a32,
+            const void *a33, const void *a34, const void *a35, const void *a36,
+            const void *a37, const void *a38, const void *a39, const void *a40,
+            const void *a41, const void *a42, const void *a43, const void *a44,
+            const void *a45, const void *a46, const void *a47, const void *a48,
+            const void *a49, const void *a50, const void *a51, const void *a52,
+            const void *a53, const void *a54, const void *a55, const void *a56,
+            const void *a57, const void *a58, const void *a59, const void *a60,
+            const void *a61, const void *a62, const void *a63, const void *a64);
+        int32_t r = ofui_cfi_winio(NULL,
+            NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,
+            NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,
+            NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,
+            NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+        OFUI_ASSERT_EQ_INT(r, 100);
+    }
     ofui_set_dispatch_hooks(NULL, NULL);
 
     ofui_cfi_set_runtime_hooks(custom_info_hook, custom_string_hook, custom_update_hook);

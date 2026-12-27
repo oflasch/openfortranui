@@ -80,11 +80,16 @@ bool ofui_cfi_decode_arg(const CFI_cdesc_t *d, ofui_arg_t *out) {
         const ofui_cw_callback_box_t *box = (const ofui_cw_callback_box_t *)d->base_addr;
         if (box->magic == (int64_t)OFUI_CALLBACK_MAGIC) {
             out->kind = OFUI_ARG_CALLBACK;
-            out->cb.sig = (box->sig == (int32_t)OFUI_CB_INT) ? OFUI_CB_INT : OFUI_CB_NOARG;
-            if (out->cb.sig == OFUI_CB_NOARG) {
-                memcpy(&out->cb.fn_noarg, &box->fn_ptr, sizeof(out->cb.fn_noarg));
-            } else {
+            if (box->sig == (int32_t)OFUI_CB_SLOT) {
+                out->cb.sig = OFUI_CB_SLOT;
+                out->cb.slot_id = box->slot_id;
                 memcpy(&out->cb.fn_int, &box->fn_ptr, sizeof(out->cb.fn_int));
+            } else if (box->sig == (int32_t)OFUI_CB_INT) {
+                out->cb.sig = OFUI_CB_INT;
+                memcpy(&out->cb.fn_int, &box->fn_ptr, sizeof(out->cb.fn_int));
+            } else {
+                out->cb.sig = OFUI_CB_NOARG;
+                memcpy(&out->cb.fn_noarg, &box->fn_ptr, sizeof(out->cb.fn_noarg));
             }
             return true;
         }
@@ -156,17 +161,14 @@ int32_t ofui_cfi_winio(const CFI_cdesc_t *fmt, OFUI_CFI_64_PARAMS) {
     collect_args(raw, &list);
     g_last_arg_count = (int32_t)list.count;
     ofui_sv_copy_to_buf(fsv, g_last_format, sizeof(g_last_format));
-    ofui_form_t *prev = ofui_form_get_active();
-    if (prev != NULL) {
-        ofui_form_set_active(NULL);
-        ofui_form_destroy(prev);
+    if (ofui_has_winio_dispatch_hook()) {
+        return ofui_dispatch_winio(fsv, &list);
     }
-    ofui_form_t *built = NULL;
+    int32_t wid = 0;
     ofui_diag_t diag;
-    if (ofui_form_build(ofui_ctx_default_get(), 0u, fsv, &list, &built, &diag) == OFUI_OK) {
-        ofui_form_set_active(built);
-    }
-    return ofui_dispatch_winio(fsv, &list);
+    ofui_status_t st =
+        ofui_runtime_open_window(ofui_runtime_default_get(), fsv, &list, &wid, &diag);
+    return (st == OFUI_OK) ? 1 : 0;
 }
 
 void ofui_cfi_winop(const CFI_cdesc_t *fmt, OFUI_CFI_64_PARAMS) {
