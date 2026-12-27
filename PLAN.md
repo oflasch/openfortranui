@@ -162,7 +162,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Scripted headless tests + Cocoa adapter tests (using non-blocking/mocked panel hooks where modal sheets would block CI) reaching 100% line & function coverage.
 - **Exit Criteria**: All ClearWin+ dialogs and OS services functional and 100% covered on macOS ARM64.
 
-#### `[ ]` Phase 10 — 2D Graphics Engine (`%gr`), Drawing Primitives & Bitmap/Image Handling (`%bm`)
+#### `[x]` Phase 10 — 2D Graphics Engine (`%gr`), Drawing Primitives & Bitmap/Image Handling (`%bm`)
 - **Goal**: Implement the ClearWin+ 2D graphics canvas, complete drawing primitive library, coordinate transforms, and bitmap/image I/O.
 - **ClearWin+ Coverage**: `%gr` graphics region (paint, resize, mouse click/move/drag/wheel, keyboard callbacks, double buffering, clipping, world-to-device transforms); drawing routines (`draw_line$`, `draw_polyline$`, `draw_rectangle$`, `fill_rectangle$`, `draw_ellipse$`, `fill_ellipse$`, `draw_arc$`, `draw_polygon$`, `fill_polygon$`, `draw_bezier$`, `draw_text$`, `set_pen$`, `set_brush$`, `set_pixel$`, `get_pixel$`, `clear_graphics$`, XOR/ROP modes, pen/dash styles, hatch patterns); bitmaps (`%bm`, `import_bitmap$`, `export_bitmap$`, `get_bitmap$`, `draw_bitmap$`, `create_bitmap$`, `delete_bitmap$`, BMP/PNG/JPEG/GIF/TIFF).
 - **Deliverables**: `include/ofui/graphics.h`, `src/core/ofui_graphics.c` (pure command list + transform math), `src/core/ofui_raster.c` (pure C17 software rasterizer + BMP codec for deterministic headless pixel verification), Cocoa `CoreGraphics`/`ImageIO` adapter.
@@ -228,7 +228,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 | **Menus, Toolbars & Status** | `%mn`, `%em`, `popup_menu$`, dynamic menu ops, accelerators, `%tb`, `%sb` | Phase 7, 15 | `[x]` | `[ ]` |
 | **Structured Containers** | Tabs/Property Sheets, Splitters, `%lv` List View, `%gd` Data Grid, `%tv` Tree View | Phase 8, 15 | `[x]` | `[ ]` |
 | **Dialogs & OS Services** | `message_box$`, `get_file_name$`, `get_filtered_file$`, `get_colour$`, `get_font$`, Clipboard, Timers, Sound, Drag-Drop, Settings, Help | Phase 9, 15 | `[x]` | `[ ]` |
-| **2D Graphics & Bitmaps** | `%gr`, `draw_*$`, `fill_*$`, `set_pen$`, `set_brush$`, `%bm`, `import/export/get_bitmap$` | Phase 10, 15 | `[ ]` | `[ ]` |
+| **2D Graphics & Bitmaps** | `%gr`, `draw_*$`, `fill_*$`, `set_pen$`, `set_brush$`, `%bm`, `import/export/get_bitmap$` | Phase 10, 15 | `[x]` | `[ ]` |
 | **Scientific Plotting (`%pl`)** | SIMPLEPLOT parity: 2D X-Y, bar, histogram, pie, error bars, polar, contour, 3D surface/mesh | Phase 11 | `[ ]` | `[ ]` |
 | **OpenGL (`%og`) & Printing** | `%og` 3D context, `open_printer$`, `print_window$`, `print_graphics$`, Metafiles (`PDF`/`SVG`/`EMF`) | Phase 12, 15, 16 | `[ ]` | `[ ]` |
 | **Win32-Only APIs** | `%dw`/HWND, `send_message$`, EMF/WMF, Registry, `.chm` Help, DDE, ActiveX/COM (`%ax`/`%oc`) | Phase 13 (stubs), Phase 16 (native) | `[ ]` *(stub)* | `[ ]` *(native)* |

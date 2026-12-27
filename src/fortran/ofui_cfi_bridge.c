@@ -8,6 +8,7 @@
 #include "ofui/containers.h"
 #include "ofui/controls.h"
 #include "ofui/controls_ext.h"
+#include "ofui/graphics.h"
 #include "ofui/runtime.h"
 #include "ofui/services.h"
 
@@ -497,4 +498,80 @@ void ofui_cfi_win_help(const CFI_cdesc_t *doc, const CFI_cdesc_t *topic) {
     ofui_sv_copy_to_buf(cfi_char_view(doc), dbuf, sizeof(dbuf));
     ofui_sv_copy_to_buf(cfi_char_view(topic), tbuf, sizeof(tbuf));
     (void)ofui_svc_win_help(ofui_services_default_get(), dbuf, tbuf);
+}
+
+void ofui_cfi_clear_graphics(int32_t r, int32_t g, int32_t b) {
+    (void)ofui_canvas_clear(ofui_canvas_default_get(),
+                            ofui_color_rgb((uint8_t)r, (uint8_t)g, (uint8_t)b));
+}
+
+void ofui_cfi_set_pen(int32_t r, int32_t g, int32_t b, int32_t width) {
+    ofui_canvas_set_pen(ofui_canvas_default_get(),
+                        ofui_color_rgb((uint8_t)r, (uint8_t)g, (uint8_t)b), width, false);
+}
+
+void ofui_cfi_set_brush(int32_t r, int32_t g, int32_t b) {
+    ofui_canvas_set_brush(ofui_canvas_default_get(),
+                          ofui_color_rgb((uint8_t)r, (uint8_t)g, (uint8_t)b), false);
+}
+
+void ofui_cfi_draw_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1) {
+    (void)ofui_canvas_draw_line(ofui_canvas_default_get(), x0, y0, x1, y1);
+}
+
+void ofui_cfi_draw_rect(int32_t x, int32_t y, int32_t w, int32_t h) {
+    (void)ofui_canvas_draw_rect(ofui_canvas_default_get(), x, y, w, h);
+}
+
+void ofui_cfi_fill_rect(int32_t x, int32_t y, int32_t w, int32_t h) {
+    (void)ofui_canvas_fill_rect(ofui_canvas_default_get(), x, y, w, h);
+}
+
+void ofui_cfi_draw_ellipse(int32_t cx, int32_t cy, int32_t rx, int32_t ry) {
+    (void)ofui_canvas_draw_ellipse(ofui_canvas_default_get(), cx, cy, rx, ry);
+}
+
+void ofui_cfi_fill_ellipse(int32_t cx, int32_t cy, int32_t rx, int32_t ry) {
+    (void)ofui_canvas_fill_ellipse(ofui_canvas_default_get(), cx, cy, rx, ry);
+}
+
+void ofui_cfi_draw_text(int32_t x, int32_t y, const CFI_cdesc_t *text) {
+    char buf[256];
+    ofui_sv_copy_to_buf(cfi_char_view(text), buf, sizeof(buf));
+    (void)ofui_canvas_draw_text(ofui_canvas_default_get(), x, y, buf);
+}
+
+void ofui_cfi_set_pixel(int32_t x, int32_t y, int32_t r, int32_t g, int32_t b) {
+    (void)ofui_canvas_set_pixel(ofui_canvas_default_get(), x, y,
+                                ofui_color_rgb((uint8_t)r, (uint8_t)g, (uint8_t)b));
+}
+
+int32_t ofui_cfi_get_pixel(int32_t x, int32_t y) {
+    ofui_color_t c = ofui_color_rgb(0u, 0u, 0u);
+    (void)ofui_canvas_get_pixel(ofui_canvas_default_get(), x, y, &c);
+    return (int32_t)((uint32_t)c.r | ((uint32_t)c.g << 8) | ((uint32_t)c.b << 16));
+}
+
+int32_t ofui_cfi_export_bitmap(const CFI_cdesc_t *path) {
+    char pbuf[256];
+    ofui_sv_copy_to_buf(cfi_char_view(path), pbuf, sizeof(pbuf));
+    ofui_bitmap_t *bmp = NULL;
+    ofui_diag_t diag;
+    (void)ofui_bitmap_capture(ofui_canvas_default_get(), &bmp, &diag);
+    ofui_status_t st = ofui_bitmap_export_bmp(bmp, pbuf);
+    ofui_bitmap_destroy(bmp);
+    return st == OFUI_OK ? 1 : 0;
+}
+
+int32_t ofui_cfi_import_bitmap(const CFI_cdesc_t *path) {
+    char pbuf[256];
+    ofui_sv_copy_to_buf(cfi_char_view(path), pbuf, sizeof(pbuf));
+    ofui_bitmap_t *bmp = NULL;
+    ofui_diag_t diag;
+    if (ofui_bitmap_import_bmp(ofui_ctx_default_get(), pbuf, &bmp, &diag) != OFUI_OK) {
+        return 0;
+    }
+    ofui_status_t st = ofui_canvas_draw_bitmap(ofui_canvas_default_get(), bmp, 0, 0);
+    ofui_bitmap_destroy(bmp);
+    return st == OFUI_OK ? 1 : 0;
 }

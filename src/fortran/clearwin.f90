@@ -70,6 +70,19 @@ module clearwin
     public :: write_profile_string$, write_profile_string
     public :: get_profile_string$, get_profile_string
     public :: win_help$, win_help
+    public :: clear_graphics$, clear_graphics
+    public :: set_pen$, set_pen
+    public :: set_brush$, set_brush
+    public :: draw_line$, draw_line
+    public :: draw_rectangle$, draw_rectangle
+    public :: fill_rectangle$, fill_rectangle
+    public :: draw_ellipse$, draw_ellipse
+    public :: fill_ellipse$, fill_ellipse
+    public :: draw_text$, draw_text
+    public :: set_pixel$, set_pixel
+    public :: get_pixel$, get_pixel
+    public :: export_bitmap$, export_bitmap
+    public :: import_bitmap$, import_bitmap
 
     interface
         integer(c_int32_t) function c_ofui_cfi_winio(fmt, &
@@ -559,6 +572,138 @@ module clearwin
             import c_char
             character(len=*, kind=c_char), intent(in) :: doc, topic
         end subroutine win_help
+
+        subroutine clear_graphics$(r, g, b) bind(c, name='ofui_cfi_clear_graphics')
+            import c_int32_t
+            integer(c_int32_t), value :: r, g, b
+        end subroutine clear_graphics$
+
+        subroutine clear_graphics(r, g, b) bind(c, name='ofui_cfi_clear_graphics')
+            import c_int32_t
+            integer(c_int32_t), value :: r, g, b
+        end subroutine clear_graphics
+
+        subroutine set_pen$(r, g, b, width) bind(c, name='ofui_cfi_set_pen')
+            import c_int32_t
+            integer(c_int32_t), value :: r, g, b, width
+        end subroutine set_pen$
+
+        subroutine set_pen(r, g, b, width) bind(c, name='ofui_cfi_set_pen')
+            import c_int32_t
+            integer(c_int32_t), value :: r, g, b, width
+        end subroutine set_pen
+
+        subroutine set_brush$(r, g, b) bind(c, name='ofui_cfi_set_brush')
+            import c_int32_t
+            integer(c_int32_t), value :: r, g, b
+        end subroutine set_brush$
+
+        subroutine set_brush(r, g, b) bind(c, name='ofui_cfi_set_brush')
+            import c_int32_t
+            integer(c_int32_t), value :: r, g, b
+        end subroutine set_brush
+
+        subroutine draw_line$(x0, y0, x1, y1) bind(c, name='ofui_cfi_draw_line')
+            import c_int32_t
+            integer(c_int32_t), value :: x0, y0, x1, y1
+        end subroutine draw_line$
+
+        subroutine draw_line(x0, y0, x1, y1) bind(c, name='ofui_cfi_draw_line')
+            import c_int32_t
+            integer(c_int32_t), value :: x0, y0, x1, y1
+        end subroutine draw_line
+
+        subroutine draw_rectangle$(x, y, w, h) bind(c, name='ofui_cfi_draw_rect')
+            import c_int32_t
+            integer(c_int32_t), value :: x, y, w, h
+        end subroutine draw_rectangle$
+
+        subroutine draw_rectangle(x, y, w, h) bind(c, name='ofui_cfi_draw_rect')
+            import c_int32_t
+            integer(c_int32_t), value :: x, y, w, h
+        end subroutine draw_rectangle
+
+        subroutine fill_rectangle$(x, y, w, h) bind(c, name='ofui_cfi_fill_rect')
+            import c_int32_t
+            integer(c_int32_t), value :: x, y, w, h
+        end subroutine fill_rectangle$
+
+        subroutine fill_rectangle(x, y, w, h) bind(c, name='ofui_cfi_fill_rect')
+            import c_int32_t
+            integer(c_int32_t), value :: x, y, w, h
+        end subroutine fill_rectangle
+
+        subroutine draw_ellipse$(cx, cy, rx, ry) bind(c, name='ofui_cfi_draw_ellipse')
+            import c_int32_t
+            integer(c_int32_t), value :: cx, cy, rx, ry
+        end subroutine draw_ellipse$
+
+        subroutine draw_ellipse(cx, cy, rx, ry) bind(c, name='ofui_cfi_draw_ellipse')
+            import c_int32_t
+            integer(c_int32_t), value :: cx, cy, rx, ry
+        end subroutine draw_ellipse
+
+        subroutine fill_ellipse$(cx, cy, rx, ry) bind(c, name='ofui_cfi_fill_ellipse')
+            import c_int32_t
+            integer(c_int32_t), value :: cx, cy, rx, ry
+        end subroutine fill_ellipse$
+
+        subroutine fill_ellipse(cx, cy, rx, ry) bind(c, name='ofui_cfi_fill_ellipse')
+            import c_int32_t
+            integer(c_int32_t), value :: cx, cy, rx, ry
+        end subroutine fill_ellipse
+
+        subroutine draw_text$(x, y, text) bind(c, name='ofui_cfi_draw_text')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: x, y
+            character(len=*, kind=c_char), intent(in) :: text
+        end subroutine draw_text$
+
+        subroutine draw_text(x, y, text) bind(c, name='ofui_cfi_draw_text')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: x, y
+            character(len=*, kind=c_char), intent(in) :: text
+        end subroutine draw_text
+
+        subroutine set_pixel$(x, y, r, g, b) bind(c, name='ofui_cfi_set_pixel')
+            import c_int32_t
+            integer(c_int32_t), value :: x, y, r, g, b
+        end subroutine set_pixel$
+
+        subroutine set_pixel(x, y, r, g, b) bind(c, name='ofui_cfi_set_pixel')
+            import c_int32_t
+            integer(c_int32_t), value :: x, y, r, g, b
+        end subroutine set_pixel
+
+        integer(c_int32_t) function get_pixel$(x, y) bind(c, name='ofui_cfi_get_pixel')
+            import c_int32_t
+            integer(c_int32_t), value :: x, y
+        end function get_pixel$
+
+        integer(c_int32_t) function get_pixel(x, y) bind(c, name='ofui_cfi_get_pixel')
+            import c_int32_t
+            integer(c_int32_t), value :: x, y
+        end function get_pixel
+
+        integer(c_int32_t) function export_bitmap$(path) bind(c, name='ofui_cfi_export_bitmap')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: path
+        end function export_bitmap$
+
+        integer(c_int32_t) function export_bitmap(path) bind(c, name='ofui_cfi_export_bitmap')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: path
+        end function export_bitmap
+
+        integer(c_int32_t) function import_bitmap$(path) bind(c, name='ofui_cfi_import_bitmap')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: path
+        end function import_bitmap$
+
+        integer(c_int32_t) function import_bitmap(path) bind(c, name='ofui_cfi_import_bitmap')
+            import c_int32_t, c_char
+            character(len=*, kind=c_char), intent(in) :: path
+        end function import_bitmap
     end interface
 
 contains

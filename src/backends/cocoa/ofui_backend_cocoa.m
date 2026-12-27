@@ -6,6 +6,7 @@
 #include "ofui/containers.h"
 #include "ofui/controls.h"
 #include "ofui/controls_ext.h"
+#include "ofui/graphics.h"
 #include "ofui/pal_cocoa.h"
 #include "ofui/services.h"
 
@@ -427,4 +428,20 @@ bool ofui_cocoa_services_probe(const char *clip_text, char *clip_out, size_t cli
         [pb releaseGlobally];
     }
     return true;
+}
+
+bool ofui_cocoa_cgbitmap_probe(const ofui_canvas_t *canvas) {
+    if (canvas == NULL) {
+        return false;
+    }
+    CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
+    CGContextRef cg = CGBitmapContextCreate(canvas->rgba, (size_t)canvas->width,
+                                            (size_t)canvas->height, 8u, (size_t)canvas->width * 4u,
+                                            cs, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGImageRef img = CGBitmapContextCreateImage(cg);
+    bool ok = (img != NULL);
+    CGImageRelease(img);
+    CGContextRelease(cg);
+    CGColorSpaceRelease(cs);
+    return ok;
 }
