@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "ofui/controls.h"
+#include "ofui/controls_ext.h"
 #include "ofui/pal_cocoa.h"
 
 static int find_cocoa_slot(ofui_cocoa_state_t *st, uintptr_t handle) {
@@ -268,6 +269,32 @@ static ofui_status_t cocoa_ctrl_create(void *backend_data,
         } else if (kind == OFUI_CTRL_ICON) {
             NSImageView *iv = [[NSImageView alloc] initWithFrame:frame];
             view = iv;
+        } else if (kind == OFUI_EXT_MULTILINE || kind == OFUI_EXT_RICH_EDIT ||
+                   kind == OFUI_EXT_LISTBOX) {
+            NSScrollView *sv = [[NSScrollView alloc] initWithFrame:frame];
+            NSTextView *tv = [[NSTextView alloc] initWithFrame:frame];
+            [sv setDocumentView:tv];
+            view = sv;
+        } else if (kind == OFUI_EXT_COMBOBOX) {
+            NSComboBox *cb = [[NSComboBox alloc] initWithFrame:frame];
+            view = cb;
+        } else if (kind == OFUI_EXT_SLIDER || kind == OFUI_EXT_SCROLLBAR) {
+            NSSlider *sl = [[NSSlider alloc] initWithFrame:frame];
+            view = sl;
+        } else if (kind == OFUI_EXT_SPINNER) {
+            NSStepper *stView = [[NSStepper alloc] initWithFrame:frame];
+            view = stView;
+        } else if (kind == OFUI_EXT_PROGRESS) {
+            NSProgressIndicator *pi = [[NSProgressIndicator alloc] initWithFrame:frame];
+            [pi setIndeterminate:NO];
+            view = pi;
+        } else if (kind == OFUI_EXT_DATETIME) {
+            NSDatePicker *dp = [[NSDatePicker alloc] initWithFrame:frame];
+            view = dp;
+        } else if (kind == OFUI_EXT_SEPARATOR) {
+            NSBox *sep = [[NSBox alloc] initWithFrame:frame];
+            [sep setBoxType:NSBoxSeparator];
+            view = sep;
         } else if (password) {
             NSSecureTextField *sf = [[NSSecureTextField alloc] initWithFrame:frame];
             [sf setStringValue:nsText];

@@ -41,6 +41,12 @@ module clearwin
     public :: get_control_text$, get_control_text
     public :: enable_control$, enable_control
     public :: set_focus$, set_focus
+    public :: set_progress$, set_progress
+    public :: set_slider_value$, set_slider_value
+    public :: get_slider_value$, get_slider_value
+    public :: list_add_item$, list_add_item
+    public :: list_set_selection$, list_set_selection
+    public :: list_get_selection$, list_get_selection
 
     interface
         integer(c_int32_t) function c_ofui_cfi_winio(fmt, &
@@ -222,6 +228,68 @@ module clearwin
             import c_int32_t
             integer(c_int32_t), value :: ctrl_id
         end subroutine set_focus
+
+        subroutine set_progress$(ctrl_id, val) bind(c, name='ofui_cfi_set_progress')
+            import c_int32_t
+            integer(c_int32_t), value :: ctrl_id, val
+        end subroutine set_progress$
+
+        subroutine set_progress(ctrl_id, val) bind(c, name='ofui_cfi_set_progress')
+            import c_int32_t
+            integer(c_int32_t), value :: ctrl_id, val
+        end subroutine set_progress
+
+        subroutine set_slider_value$(ctrl_id, val) bind(c, name='ofui_cfi_set_slider_value')
+            import c_int32_t
+            integer(c_int32_t), value :: ctrl_id, val
+        end subroutine set_slider_value$
+
+        subroutine set_slider_value(ctrl_id, val) bind(c, name='ofui_cfi_set_slider_value')
+            import c_int32_t
+            integer(c_int32_t), value :: ctrl_id, val
+        end subroutine set_slider_value
+
+        integer(c_int32_t) function get_slider_value$(ctrl_id) bind(c, name='ofui_cfi_get_slider_value')
+            import c_int32_t
+            integer(c_int32_t), value :: ctrl_id
+        end function get_slider_value$
+
+        integer(c_int32_t) function get_slider_value(ctrl_id) bind(c, name='ofui_cfi_get_slider_value')
+            import c_int32_t
+            integer(c_int32_t), value :: ctrl_id
+        end function get_slider_value
+
+        subroutine list_add_item$(ctrl_id, item) bind(c, name='ofui_cfi_list_add_item')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: ctrl_id
+            character(len=*, kind=c_char), intent(in) :: item
+        end subroutine list_add_item$
+
+        subroutine list_add_item(ctrl_id, item) bind(c, name='ofui_cfi_list_add_item')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: ctrl_id
+            character(len=*, kind=c_char), intent(in) :: item
+        end subroutine list_add_item
+
+        subroutine list_set_selection$(ctrl_id, idx) bind(c, name='ofui_cfi_list_set_selection')
+            import c_int32_t
+            integer(c_int32_t), value :: ctrl_id, idx
+        end subroutine list_set_selection$
+
+        subroutine list_set_selection(ctrl_id, idx) bind(c, name='ofui_cfi_list_set_selection')
+            import c_int32_t
+            integer(c_int32_t), value :: ctrl_id, idx
+        end subroutine list_set_selection
+
+        integer(c_int32_t) function list_get_selection$(ctrl_id) bind(c, name='ofui_cfi_list_get_selection')
+            import c_int32_t
+            integer(c_int32_t), value :: ctrl_id
+        end function list_get_selection$
+
+        integer(c_int32_t) function list_get_selection(ctrl_id) bind(c, name='ofui_cfi_list_get_selection')
+            import c_int32_t
+            integer(c_int32_t), value :: ctrl_id
+        end function list_get_selection
     end interface
 
 contains

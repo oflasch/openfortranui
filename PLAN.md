@@ -134,7 +134,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Two-way Fortran variable sync tests (numeric parsing, invalid-input rejection, space-padded string write-back, radio group exclusivity, button callback return codes) on headless + Cocoa backends at 100% coverage.
 - **Exit Criteria**: Complete interactive forms work in Fortran on headless & macOS ARM64 with 100% coverage.
 
-#### `[ ]` Phase 6 — Multi-Line Text, Rich Edit, Lists, Combos, Sliders, Spinners & Progress Controls
+#### `[x]` Phase 6 — Multi-Line Text, Rich Edit, Lists, Combos, Sliders, Spinners & Progress Controls
 - **Goal**: Implement all remaining standard input and selection controls.
 - **ClearWin+ Coverage**: Multi-line edit boxes (`%eb`), rich edit controls (`%re` with styled text/RTF support), list boxes (`%ls`, single & multi-select, Fortran character-array binding), combo boxes (`%co`, drop-down & editable), scrollbars & sliders/trackbars (`%sc`, `%sl`, range/page/value callbacks), spin/up-down controls (`%ud`), progress bars (`%pr`), date/time pickers (`%dt`), horizontal/vertical separators.
 - **Deliverables**: `src/core/ofui_controls_ext.c`, headless state simulation, Cocoa adapters (`NSTextView`, `NSScrollView`, `NSComboBox`, `NSPopUpButton`, `NSSlider`, `NSStepper`, `NSProgressIndicator`, `NSDatePicker`).
@@ -224,7 +224,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 | **Layout & Styling** | `%nl`, `%cn`, `%rj`, `%sp`, `%ob`/`%cb`, `%ff`, `%fn`, `%fs`/`%ts`, `%fb`/`%fi`/`%fu`, `%tc`/`%fg`/`%bg` | Phase 3 | `[x]` | `[ ]` |
 | **Windows, Events & Info** | `%ca`, `%lw`, `%ww`/`%wh`/`%xy`, `%md`/`%ch`, `%cc`/`%ce`, `clearwin_info$`, `clearwin_string$` | Phase 4, 14 | `[x]` | `[ ]` |
 | **Basic Controls** | `%st`, `%bt`, `%pb`, `%bb`, `%id`, `%tt`, `%ck`, `%rb`, `%rs`/`%rd`/`%rf`/`%ed`/`%ef`/`%dd`/`%df`, `%if` | Phase 5, 14 | `[x]` | `[ ]` |
-| **Extended Controls** | `%eb`, `%re`, `%ls`, `%co`, `%sc`, `%sl`, `%ud`, `%pr`, `%dt` | Phase 6, 15 | `[ ]` | `[ ]` |
+| **Extended Controls** | `%eb`, `%re`, `%ls`, `%co`, `%sc`, `%sl`, `%ud`, `%pr`, `%dt` | Phase 6, 15 | `[x]` | `[ ]` |
 | **Menus, Toolbars & Status** | `%mn`, `%em`, `popup_menu$`, dynamic menu ops, accelerators, `%tb`, `%sb` | Phase 7, 15 | `[ ]` | `[ ]` |
 | **Structured Containers** | Tabs/Property Sheets, Splitters, `%lv` List View, `%gd` Data Grid, `%tv` Tree View | Phase 8, 15 | `[ ]` | `[ ]` |
 | **Dialogs & OS Services** | `message_box$`, `get_file_name$`, `get_filtered_file$`, `get_colour$`, `get_font$`, Clipboard, Timers, Sound, Drag-Drop, Settings, Help | Phase 9, 15 | `[ ]` | `[ ]` |

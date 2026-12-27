@@ -5,6 +5,7 @@
 #include "ofui/arg.h"
 #include "ofui/ast.h"
 #include "ofui/controls.h"
+#include "ofui/controls_ext.h"
 #include "ofui/runtime.h"
 
 static int32_t g_last_arg_count = 0;
@@ -277,4 +278,46 @@ void ofui_cfi_enable_control(int32_t ctrl_id, int32_t enabled) {
 
 void ofui_cfi_set_focus(int32_t ctrl_id) {
     (void)ofui_form_set_focus(ofui_form_get_active(), ctrl_id);
+}
+
+static ofui_ext_ctrl_t *ensure_ext_ctrl(int32_t id, ofui_ext_kind_t kind) {
+    ofui_ext_ctrl_t *c = ofui_ext_find_default(id);
+    if (c == NULL) {
+        ofui_diag_t diag;
+        if (ofui_ext_create(ofui_ctx_default_get(), 0u, id, kind, &c, &diag) == OFUI_OK) {
+            (void)ofui_ext_register_default(c);
+        }
+    }
+    return c;
+}
+
+void ofui_cfi_set_progress(int32_t ctrl_id, int32_t val) {
+    ofui_ext_ctrl_t *c = ensure_ext_ctrl(ctrl_id, OFUI_EXT_PROGRESS);
+    (void)ofui_ext_range_set(c, val);
+}
+
+void ofui_cfi_set_slider_value(int32_t ctrl_id, int32_t val) {
+    ofui_ext_ctrl_t *c = ensure_ext_ctrl(ctrl_id, OFUI_EXT_SLIDER);
+    (void)ofui_ext_range_set(c, val);
+}
+
+int32_t ofui_cfi_get_slider_value(int32_t ctrl_id) {
+    ofui_ext_ctrl_t *c = ofui_ext_find_default(ctrl_id);
+    return c != NULL ? c->value : 0;
+}
+
+void ofui_cfi_list_add_item(int32_t ctrl_id, const CFI_cdesc_t *item) {
+    ofui_ext_ctrl_t *c = ensure_ext_ctrl(ctrl_id, OFUI_EXT_LISTBOX);
+    char buf[128];
+    ofui_sv_copy_to_buf(cfi_char_view(item), buf, sizeof(buf));
+    (void)ofui_ext_list_add(c, buf);
+}
+
+void ofui_cfi_list_set_selection(int32_t ctrl_id, int32_t idx) {
+    ofui_ext_ctrl_t *c = ofui_ext_find_default(ctrl_id);
+    (void)ofui_ext_list_select(c, idx, true);
+}
+
+int32_t ofui_cfi_list_get_selection(int32_t ctrl_id) {
+    return ofui_ext_list_get_selection(ofui_ext_find_default(ctrl_id));
 }
