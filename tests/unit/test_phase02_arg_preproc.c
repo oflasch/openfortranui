@@ -319,6 +319,8 @@ static void test_dispatch_hooks(void) {
         ofui_cfi_clearwin_string(NULL, &cdesc);
         OFUI_ASSERT(memcmp(fbuf, "HOOK_STR        ", 16u) == 0);
     }
+    extern void ofui_cfi_get_control_text(int32_t ctrl_id, void *out_str);
+    ofui_cfi_get_control_text(1, NULL);
     ofui_cfi_set_runtime_hooks(NULL, NULL, NULL);
     OFUI_ASSERT_EQ_INT(ofui_cfi_clearwin_info(NULL), 0);
 }

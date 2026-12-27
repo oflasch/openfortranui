@@ -127,7 +127,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Headless + Fortran callback lifecycle tests AND native Cocoa window creation/update/close tests reaching 100% line & function coverage across C, Fortran, and `.m`.
 - **Exit Criteria**: Real Fortran `winio$('%ca[Hello]%lw')` windows create, query state, dispatch callbacks, and close cleanly on both headless and macOS Cocoa backends at 100% coverage.
 
-#### `[ ]` Phase 5 — Core Display, Button & Numeric/String Input Controls
+#### `[x]` Phase 5 — Core Display, Button & Numeric/String Input Controls
 - **Goal**: Implement ClearWin+'s primary dialog controls and live two-way binding to Fortran variables.
 - **ClearWin+ Coverage**: Static text (`%st`, literal text), icons (`%ic`), push buttons (`%bt`, `%pb`, default/cancel/close behavior), bitmap buttons (`%bb`), explicit IDs (`%id`), tooltips (`%tt`), check boxes (`%ck`/`%cb`), radio buttons & groups (`%rb`), single-line display and editable fields for strings/integers/reals/doubles (`%rs`, `%rd`, `%rf`, `%ed`, `%ef`, `%dd`, `%df`, `%is`, `%ir`, read-only vs editable, numeric format validation, live Fortran variable sync & write-back, `%if` initial focus, password masking, enable/disable/focus routines).
 - **Deliverables**: `src/core/ofui_controls_basic.c`, Fortran binding extensions, headless control state & event injection, and Cocoa widgets (`NSTextField`, `NSButton`, `NSSecureTextField`, `NSImageView`, tooltips).
@@ -223,7 +223,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 | **Fortran API & Legacy `@`** | `winio$`, `winop$`, `window_update$`, suffixless aliases, `cw_cb()`, `ofui-preproc` | Phase 2 | `[x]` | `[ ]` |
 | **Layout & Styling** | `%nl`, `%cn`, `%rj`, `%sp`, `%ob`/`%cb`, `%ff`, `%fn`, `%fs`/`%ts`, `%fb`/`%fi`/`%fu`, `%tc`/`%fg`/`%bg` | Phase 3 | `[x]` | `[ ]` |
 | **Windows, Events & Info** | `%ca`, `%lw`, `%ww`/`%wh`/`%xy`, `%md`/`%ch`, `%cc`/`%ce`, `clearwin_info$`, `clearwin_string$` | Phase 4, 14 | `[x]` | `[ ]` |
-| **Basic Controls** | `%st`, `%bt`, `%pb`, `%bb`, `%id`, `%tt`, `%ck`, `%rb`, `%rs`/`%rd`/`%rf`/`%ed`/`%ef`/`%dd`/`%df`, `%if` | Phase 5, 14 | `[ ]` | `[ ]` |
+| **Basic Controls** | `%st`, `%bt`, `%pb`, `%bb`, `%id`, `%tt`, `%ck`, `%rb`, `%rs`/`%rd`/`%rf`/`%ed`/`%ef`/`%dd`/`%df`, `%if` | Phase 5, 14 | `[x]` | `[ ]` |
 | **Extended Controls** | `%eb`, `%re`, `%ls`, `%co`, `%sc`, `%sl`, `%ud`, `%pr`, `%dt` | Phase 6, 15 | `[ ]` | `[ ]` |
 | **Menus, Toolbars & Status** | `%mn`, `%em`, `popup_menu$`, dynamic menu ops, accelerators, `%tb`, `%sb` | Phase 7, 15 | `[ ]` | `[ ]` |
 | **Structured Containers** | Tabs/Property Sheets, Splitters, `%lv` List View, `%gd` Data Grid, `%tv` Tree View | Phase 8, 15 | `[ ]` | `[ ]` |

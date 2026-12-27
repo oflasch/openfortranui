@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "ofui/controls.h"
 #include "ofui/pal_cocoa.h"
 
 static int find_cocoa_slot(ofui_cocoa_state_t *st, uintptr_t handle) {
@@ -223,6 +224,98 @@ void ofui_cocoa_post_noop_event(void) {
     }
 }
 
+static ofui_status_t cocoa_ctrl_create(void *backend_data,
+                                       uintptr_t win_handle,
+                                       int32_t kind,
+                                       int32_t x,
+                                       int32_t y,
+                                       int32_t w,
+                                       int32_t h,
+                                       const char *text,
+                                       const char *tooltip,
+                                       bool password,
+                                       uintptr_t *out_ctrl_handle) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL || out_ctrl_handle == NULL || text == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    int slot = find_cocoa_slot(st, win_handle);
+    if (slot < 0) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    @autoreleasepool {
+        NSWindow *win = (__bridge NSWindow *)st->windows[slot];
+        NSRect frame = NSMakeRect((CGFloat)x, (CGFloat)y, (CGFloat)(w > 0 ? w : 60),
+                                  (CGFloat)(h > 0 ? h : 24));
+        NSString *nsText = [NSString stringWithUTF8String:text];
+        NSView *view = nil;
+        if (kind == OFUI_CTRL_BUTTON || kind == OFUI_CTRL_BITMAP_BUTTON) {
+            NSButton *btn = [[NSButton alloc] initWithFrame:frame];
+            [btn setButtonType:NSButtonTypeMomentaryPushIn];
+            [btn setBezelStyle:NSBezelStyleRounded];
+            [btn setTitle:nsText];
+            view = btn;
+        } else if (kind == OFUI_CTRL_CHECKBOX) {
+            NSButton *chk = [[NSButton alloc] initWithFrame:frame];
+            [chk setButtonType:NSButtonTypeSwitch];
+            [chk setTitle:nsText];
+            view = chk;
+        } else if (kind == OFUI_CTRL_RADIO) {
+            NSButton *rad = [[NSButton alloc] initWithFrame:frame];
+            [rad setButtonType:NSButtonTypeRadio];
+            [rad setTitle:nsText];
+            view = rad;
+        } else if (kind == OFUI_CTRL_ICON) {
+            NSImageView *iv = [[NSImageView alloc] initWithFrame:frame];
+            view = iv;
+        } else if (password) {
+            NSSecureTextField *sf = [[NSSecureTextField alloc] initWithFrame:frame];
+            [sf setStringValue:nsText];
+            view = sf;
+        } else {
+            NSTextField *tf = [[NSTextField alloc] initWithFrame:frame];
+            [tf setStringValue:nsText];
+            if (kind == OFUI_CTRL_STATIC) {
+                [tf setEditable:NO];
+                [tf setBezeled:NO];
+                [tf setDrawsBackground:NO];
+            }
+            view = tf;
+        }
+        if (tooltip != NULL && tooltip[0] != '\0') {
+            [view setToolTip:[NSString stringWithUTF8String:tooltip]];
+        }
+        [[win contentView] addSubview:view];
+        *out_ctrl_handle = (uintptr_t)(__bridge_retained void *)view;
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_ctrl_set_text(void *backend_data,
+                                         uintptr_t ctrl_handle,
+                                         const char *text) {
+    if (backend_data == NULL || ctrl_handle == 0u || text == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        if ([view isKindOfClass:[NSTextField class]]) {
+            [(NSTextField *)view setStringValue:[NSString stringWithUTF8String:text]];
+        }
+    }
+    return OFUI_OK;
+}
+
+static void cocoa_ctrl_destroy(void *backend_data, uintptr_t ctrl_handle) {
+    if (backend_data == NULL || ctrl_handle == 0u) {
+        return;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge_transfer NSView *)(void *)ctrl_handle;
+        [view removeFromSuperview];
+    }
+}
+
 ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state) {
     ofui_pal_t pal;
     memset(&pal, 0, sizeof(pal));
@@ -237,5 +330,8 @@ ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state) {
     pal.window_enable = cocoa_win_enable;
     pal.window_update = cocoa_win_update;
     pal.poll_events = cocoa_poll_events;
+    pal.control_create = cocoa_ctrl_create;
+    pal.control_set_text = cocoa_ctrl_set_text;
+    pal.control_destroy = cocoa_ctrl_destroy;
     return pal;
 }

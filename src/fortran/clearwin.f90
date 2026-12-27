@@ -37,6 +37,10 @@ module clearwin
     public :: set_window_text$, set_window_text
     public :: show_window$, show_window
     public :: enable_window$, enable_window
+    public :: set_control_text$, set_control_text
+    public :: get_control_text$, get_control_text
+    public :: enable_control$, enable_control
+    public :: set_focus$, set_focus
 
     interface
         integer(c_int32_t) function c_ofui_cfi_winio(fmt, &
@@ -174,6 +178,50 @@ module clearwin
             import c_int32_t
             integer(c_int32_t), value :: win_id, enabled
         end subroutine enable_window
+
+        subroutine set_control_text$(ctrl_id, text) bind(c, name='ofui_cfi_set_control_text')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: ctrl_id
+            character(len=*, kind=c_char), intent(in) :: text
+        end subroutine set_control_text$
+
+        subroutine set_control_text(ctrl_id, text) bind(c, name='ofui_cfi_set_control_text')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: ctrl_id
+            character(len=*, kind=c_char), intent(in) :: text
+        end subroutine set_control_text
+
+        subroutine get_control_text$(ctrl_id, out_str) bind(c, name='ofui_cfi_get_control_text')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: ctrl_id
+            character(len=*, kind=c_char), intent(out) :: out_str
+        end subroutine get_control_text$
+
+        subroutine get_control_text(ctrl_id, out_str) bind(c, name='ofui_cfi_get_control_text')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: ctrl_id
+            character(len=*, kind=c_char), intent(out) :: out_str
+        end subroutine get_control_text
+
+        subroutine enable_control$(ctrl_id, enabled) bind(c, name='ofui_cfi_enable_control')
+            import c_int32_t
+            integer(c_int32_t), value :: ctrl_id, enabled
+        end subroutine enable_control$
+
+        subroutine enable_control(ctrl_id, enabled) bind(c, name='ofui_cfi_enable_control')
+            import c_int32_t
+            integer(c_int32_t), value :: ctrl_id, enabled
+        end subroutine enable_control
+
+        subroutine set_focus$(ctrl_id) bind(c, name='ofui_cfi_set_focus')
+            import c_int32_t
+            integer(c_int32_t), value :: ctrl_id
+        end subroutine set_focus$
+
+        subroutine set_focus(ctrl_id) bind(c, name='ofui_cfi_set_focus')
+            import c_int32_t
+            integer(c_int32_t), value :: ctrl_id
+        end subroutine set_focus
     end interface
 
 contains

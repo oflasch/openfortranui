@@ -4,6 +4,7 @@
 
 #include "ofui/arg.h"
 #include "ofui/ast.h"
+#include "ofui/controls.h"
 #include "ofui/runtime.h"
 
 static int32_t g_last_arg_count = 0;
@@ -146,6 +147,17 @@ int32_t ofui_cfi_winio(const CFI_cdesc_t *fmt, OFUI_CFI_64_PARAMS) {
     collect_args(raw, &list);
     g_last_arg_count = (int32_t)list.count;
     ofui_sv_copy_to_buf(fsv, g_last_format, sizeof(g_last_format));
+    /* Build retained active form when format contains controls so Fortran control routines work */
+    ofui_form_t *prev = ofui_form_get_active();
+    if (prev != NULL) {
+        ofui_form_set_active(NULL);
+        ofui_form_destroy(prev);
+    }
+    ofui_form_t *built = NULL;
+    ofui_diag_t diag;
+    if (ofui_form_build(ofui_ctx_default_get(), 0u, fsv, &list, &built, &diag) == OFUI_OK) {
+        ofui_form_set_active(built);
+    }
     return ofui_dispatch_winio(fsv, &list);
 }
 
@@ -239,4 +251,30 @@ void ofui_cfi_show_window(int32_t win_id, int32_t visible) {
 
 void ofui_cfi_enable_window(int32_t win_id, int32_t enabled) {
     (void)ofui_runtime_enable_window(ofui_runtime_default_get(), win_id, enabled != 0);
+}
+
+void ofui_cfi_set_control_text(int32_t ctrl_id, const CFI_cdesc_t *text) {
+    ofui_str_view_t tsv = cfi_char_view(text);
+    char buf[256];
+    ofui_sv_copy_to_buf(tsv, buf, sizeof(buf));
+    (void)ofui_form_set_text(ofui_form_get_active(), ctrl_id, buf);
+}
+
+void ofui_cfi_get_control_text(int32_t ctrl_id, CFI_cdesc_t *out_str) {
+    ofui_arg_t out_arg;
+    if (!decode_cfi_arg(out_str, &out_arg)) {
+        return;
+    }
+    char buf[256];
+    buf[0] = '\0';
+    (void)ofui_form_get_text(ofui_form_get_active(), ctrl_id, buf, sizeof(buf));
+    (void)ofui_arg_write_str(&out_arg, ofui_sv_from_cstr(buf));
+}
+
+void ofui_cfi_enable_control(int32_t ctrl_id, int32_t enabled) {
+    (void)ofui_form_enable_ctrl(ofui_form_get_active(), ctrl_id, enabled != 0);
+}
+
+void ofui_cfi_set_focus(int32_t ctrl_id) {
+    (void)ofui_form_set_focus(ofui_form_get_active(), ctrl_id);
 }

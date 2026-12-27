@@ -1,0 +1,80 @@
+#ifndef OFUI_CONTROLS_H
+#define OFUI_CONTROLS_H
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "ofui/arg.h"
+#include "ofui/ctx.h"
+#include "ofui/layout.h"
+#include "ofui/status.h"
+#include "ofui/str.h"
+
+typedef enum ofui_ctrl_kind {
+    OFUI_CTRL_STATIC = 0,
+    OFUI_CTRL_ICON = 1,
+    OFUI_CTRL_BUTTON = 2,
+    OFUI_CTRL_BITMAP_BUTTON = 3,
+    OFUI_CTRL_CHECKBOX = 4,
+    OFUI_CTRL_RADIO = 5,
+    OFUI_CTRL_EDIT_STR = 6,
+    OFUI_CTRL_EDIT_INT = 7,
+    OFUI_CTRL_EDIT_REAL = 8
+} ofui_ctrl_kind_t;
+
+typedef struct ofui_ctrl {
+    int32_t id;
+    ofui_ctrl_kind_t kind;
+    ofui_rect_t rect;
+    char label[128];
+    char tooltip[128];
+    char text_value[256];
+    bool read_only;
+    bool password;
+    bool initial_focus;
+    bool enabled;
+    bool visible;
+    bool checked;
+    int32_t group_id;
+    int32_t radio_index;
+    bool has_bound_arg;
+    ofui_arg_t bound_arg;
+    bool has_callback;
+    ofui_arg_t callback;
+    uintptr_t native_handle;
+} ofui_ctrl_t;
+
+typedef struct ofui_form {
+    ofui_ctx_t *ctx;
+    uintptr_t window_handle;
+    ofui_ctrl_t *controls;
+    size_t control_count;
+    int32_t focused_ctrl_id;
+} ofui_form_t;
+
+ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
+                              uintptr_t window_handle,
+                              ofui_str_view_t fmt,
+                              ofui_arg_list_t *args,
+                              ofui_form_t **out_form,
+                              ofui_diag_t *diag);
+void ofui_form_destroy(ofui_form_t *form);
+
+ofui_ctrl_t *ofui_form_find_ctrl(ofui_form_t *form, int32_t ctrl_id);
+ofui_status_t ofui_form_set_text(ofui_form_t *form, int32_t ctrl_id, const char *text);
+ofui_status_t ofui_form_get_text(const ofui_form_t *form,
+                                 int32_t ctrl_id,
+                                 char *out_buf,
+                                 size_t cap);
+ofui_status_t ofui_form_set_checked(ofui_form_t *form, int32_t ctrl_id, bool checked);
+ofui_status_t ofui_form_click_button(ofui_form_t *form, int32_t ctrl_id, int32_t *out_ret);
+ofui_status_t ofui_form_sync_from_vars(ofui_form_t *form);
+ofui_status_t ofui_form_enable_ctrl(ofui_form_t *form, int32_t ctrl_id, bool enabled);
+ofui_status_t ofui_form_set_focus(ofui_form_t *form, int32_t ctrl_id);
+
+/* Active form bridge for Fortran control routines */
+void ofui_form_set_active(ofui_form_t *form);
+ofui_form_t *ofui_form_get_active(void);
+
+#endif /* OFUI_CONTROLS_H */
