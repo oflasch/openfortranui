@@ -61,6 +61,7 @@ add_library(ofui_core STATIC
     src/core/ofui_controls.c
     src/core/ofui_controls_ext.c
     src/core/ofui_chrome.c
+    src/core/ofui_containers.c
 )
 target_include_directories(ofui_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(ofui_core PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
@@ -200,6 +201,17 @@ if(OFUI_BUILD_TESTS)
     target_link_options(test_phase07_chrome PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase07_chrome COMMAND test_phase07_chrome)
 
+    add_executable(test_phase08_containers tests/unit/test_phase08_containers.c)
+    target_include_directories(test_phase08_containers PRIVATE tests/harness)
+    if(APPLE)
+        target_link_libraries(test_phase08_containers PRIVATE ofui_backend_cocoa ${OFUI_OBJC_COV_LINK_LIBS} m)
+    else()
+        target_link_libraries(test_phase08_containers PRIVATE ofui_pal m)
+    endif()
+    target_compile_options(test_phase08_containers PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase08_containers PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase08_containers COMMAND test_phase08_containers)
+
     if(APPLE)
         add_executable(test_phase04_cocoa tests/backend/test_phase04_cocoa.c)
         target_include_directories(test_phase04_cocoa PRIVATE tests/harness)
@@ -244,6 +256,12 @@ if(OFUI_BUILD_TESTS)
     target_compile_options(test_phase07_chrome_ftn PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase07_chrome_ftn PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase07_chrome_ftn COMMAND test_phase07_chrome_ftn)
+
+    add_executable(test_phase08_containers_ftn tests/fortran/test_phase08_containers.f90)
+    target_link_libraries(test_phase08_containers_ftn PRIVATE ofui_fortran ofui_ftn_test_harness)
+    target_compile_options(test_phase08_containers_ftn PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase08_containers_ftn PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase08_containers_ftn COMMAND test_phase08_containers_ftn)
 
     add_test(NAME test_phase02_preproc_cli
         COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/test_preproc_cli.py $<TARGET_FILE:ofui-preproc>

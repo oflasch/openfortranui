@@ -148,7 +148,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Menu trigger -> `CURRENT_MENU_ITEM` query tests, dynamic enable/check state tests, toolbar button callbacks, status pane updates on headless & Cocoa at 100% coverage.
 - **Exit Criteria**: Full menu/toolbar/status bar applications run on headless & macOS ARM64 at 100% coverage.
 
-#### `[ ]` Phase 8 — Structured Containers: Tabs, Splitters, List Views, Editable Grids & Tree Views
+#### `[x]` Phase 8 — Structured Containers: Tabs, Splitters, List Views, Editable Grids & Tree Views
 - **Goal**: Implement ClearWin+'s complex data-presentation and multi-pane container widgets.
 - **ClearWin+ Coverage**: Tabbed dialogs / property sheets (`%ps`/tab pages, `set_tab$`, tab-change callbacks), splitter panes, scrollable sub-panels, List View (`%lv` report/icon/list modes, column headers, sorting, row selection), Editable Spreadsheet/Grid (`%gd` bound to 1D/2D Fortran arrays, cell editing, `ROW_NUMBER`/`COLUMN_NUMBER`/`KEYBOARD_KEY` queries, per-cell formatting), Tree View (`%tv` hierarchical nodes, expand/collapse, icons, selection/edit callbacks).
 - **Deliverables**: `src/core/ofui_containers.c`, `src/core/ofui_grid.c`, `src/core/ofui_tree.c`, headless container simulation, Cocoa adapters (`NSTabView`, `NSSplitView`, `NSTableView`, `NSOutlineView`).
@@ -226,7 +226,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 | **Basic Controls** | `%st`, `%bt`, `%pb`, `%bb`, `%id`, `%tt`, `%ck`, `%rb`, `%rs`/`%rd`/`%rf`/`%ed`/`%ef`/`%dd`/`%df`, `%if` | Phase 5, 14 | `[x]` | `[ ]` |
 | **Extended Controls** | `%eb`, `%re`, `%ls`, `%co`, `%sc`, `%sl`, `%ud`, `%pr`, `%dt` | Phase 6, 15 | `[x]` | `[ ]` |
 | **Menus, Toolbars & Status** | `%mn`, `%em`, `popup_menu$`, dynamic menu ops, accelerators, `%tb`, `%sb` | Phase 7, 15 | `[x]` | `[ ]` |
-| **Structured Containers** | Tabs/Property Sheets, Splitters, `%lv` List View, `%gd` Data Grid, `%tv` Tree View | Phase 8, 15 | `[ ]` | `[ ]` |
+| **Structured Containers** | Tabs/Property Sheets, Splitters, `%lv` List View, `%gd` Data Grid, `%tv` Tree View | Phase 8, 15 | `[x]` | `[ ]` |
 | **Dialogs & OS Services** | `message_box$`, `get_file_name$`, `get_filtered_file$`, `get_colour$`, `get_font$`, Clipboard, Timers, Sound, Drag-Drop, Settings, Help | Phase 9, 15 | `[ ]` | `[ ]` |
 | **2D Graphics & Bitmaps** | `%gr`, `draw_*$`, `fill_*$`, `set_pen$`, `set_brush$`, `%bm`, `import/export/get_bitmap$` | Phase 10, 15 | `[ ]` | `[ ]` |
 | **Scientific Plotting (`%pl`)** | SIMPLEPLOT parity: 2D X-Y, bar, histogram, pie, error bars, polar, contour, 3D surface/mesh | Phase 11 | `[ ]` | `[ ]` |

@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "ofui/chrome.h"
+#include "ofui/containers.h"
 #include "ofui/controls.h"
 #include "ofui/controls_ext.h"
 #include "ofui/pal_cocoa.h"
@@ -296,6 +297,22 @@ static ofui_status_t cocoa_ctrl_create(void *backend_data,
             NSBox *sep = [[NSBox alloc] initWithFrame:frame];
             [sep setBoxType:NSBoxSeparator];
             view = sep;
+        } else if (kind == OFUI_CONT_TABS) {
+            NSTabView *tabs = [[NSTabView alloc] initWithFrame:frame];
+            view = tabs;
+        } else if (kind == OFUI_CONT_SPLITTER) {
+            NSSplitView *split = [[NSSplitView alloc] initWithFrame:frame];
+            view = split;
+        } else if (kind == OFUI_CONT_LISTVIEW || kind == OFUI_CONT_GRID) {
+            NSScrollView *sv = [[NSScrollView alloc] initWithFrame:frame];
+            NSTableView *tbl = [[NSTableView alloc] initWithFrame:frame];
+            [sv setDocumentView:tbl];
+            view = sv;
+        } else if (kind == OFUI_CONT_TREEVIEW) {
+            NSScrollView *sv = [[NSScrollView alloc] initWithFrame:frame];
+            NSOutlineView *ov = [[NSOutlineView alloc] initWithFrame:frame];
+            [sv setDocumentView:ov];
+            view = sv;
         } else if (password) {
             NSSecureTextField *sf = [[NSSecureTextField alloc] initWithFrame:frame];
             [sf setStringValue:nsText];

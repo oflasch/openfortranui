@@ -5,6 +5,7 @@
 #include "ofui/arg.h"
 #include "ofui/ast.h"
 #include "ofui/chrome.h"
+#include "ofui/containers.h"
 #include "ofui/controls.h"
 #include "ofui/controls_ext.h"
 #include "ofui/runtime.h"
@@ -346,4 +347,42 @@ void ofui_cfi_set_status_text(int32_t pane_idx, const CFI_cdesc_t *text) {
     ofui_sv_copy_to_buf(cfi_char_view(text), buf, sizeof(buf));
     (void)ofui_statusbar_set_text(ofui_chrome_get_active_statusbar(),
                                   pane_idx >= 0 ? (size_t)pane_idx : 0u, buf);
+}
+
+void ofui_cfi_set_tab(int32_t tab_idx) {
+    (void)ofui_tabs_set_active(ofui_cont_default_tabs(), tab_idx);
+}
+
+int32_t ofui_cfi_get_tab(void) {
+    return ofui_tabs_get_active(ofui_cont_default_tabs());
+}
+
+void ofui_cfi_grid_set_cell(int32_t row, int32_t col, const CFI_cdesc_t *text) {
+    char buf[64];
+    ofui_sv_copy_to_buf(cfi_char_view(text), buf, sizeof(buf));
+    (void)ofui_grid_set_cell(ofui_cont_default_grid(), (size_t)row, (size_t)col, buf, 0,
+                             ofui_runtime_default_get());
+}
+
+void ofui_cfi_grid_get_cell(int32_t row, int32_t col, CFI_cdesc_t *out_str) {
+    ofui_arg_t out_arg;
+    if (!decode_cfi_arg(out_str, &out_arg)) {
+        return;
+    }
+    char buf[64];
+    buf[0] = '\0';
+    (void)ofui_grid_get_cell(ofui_cont_default_grid(), (size_t)row, (size_t)col, buf, sizeof(buf));
+    (void)ofui_arg_write_str(&out_arg, ofui_sv_from_cstr(buf));
+}
+
+int32_t ofui_cfi_tree_add_node(int32_t parent_id, const CFI_cdesc_t *label) {
+    char buf[64];
+    ofui_sv_copy_to_buf(cfi_char_view(label), buf, sizeof(buf));
+    int32_t nid = 0;
+    (void)ofui_treeview_add(ofui_cont_default_tree(), parent_id, buf, &nid);
+    return nid;
+}
+
+void ofui_cfi_tree_expand(int32_t node_id, int32_t expanded) {
+    (void)ofui_treeview_expand(ofui_cont_default_tree(), node_id, expanded != 0);
 }

@@ -52,6 +52,12 @@ module clearwin
     public :: set_menu_text$, set_menu_text
     public :: popup_menu$, popup_menu
     public :: set_status_text$, set_status_text
+    public :: set_tab$, set_tab
+    public :: get_tab$, get_tab
+    public :: grid_set_cell$, grid_set_cell
+    public :: grid_get_cell$, grid_get_cell
+    public :: tree_add_node$, tree_add_node
+    public :: tree_expand$, tree_expand
 
     interface
         integer(c_int32_t) function c_ofui_cfi_winio(fmt, &
@@ -349,6 +355,70 @@ module clearwin
             integer(c_int32_t), value :: pane_idx
             character(len=*, kind=c_char), intent(in) :: text
         end subroutine set_status_text
+
+        subroutine set_tab$(tab_idx) bind(c, name='ofui_cfi_set_tab')
+            import c_int32_t
+            integer(c_int32_t), value :: tab_idx
+        end subroutine set_tab$
+
+        subroutine set_tab(tab_idx) bind(c, name='ofui_cfi_set_tab')
+            import c_int32_t
+            integer(c_int32_t), value :: tab_idx
+        end subroutine set_tab
+
+        integer(c_int32_t) function get_tab$() bind(c, name='ofui_cfi_get_tab')
+            import c_int32_t
+        end function get_tab$
+
+        integer(c_int32_t) function get_tab() bind(c, name='ofui_cfi_get_tab')
+            import c_int32_t
+        end function get_tab
+
+        subroutine grid_set_cell$(row, col, text) bind(c, name='ofui_cfi_grid_set_cell')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: row, col
+            character(len=*, kind=c_char), intent(in) :: text
+        end subroutine grid_set_cell$
+
+        subroutine grid_set_cell(row, col, text) bind(c, name='ofui_cfi_grid_set_cell')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: row, col
+            character(len=*, kind=c_char), intent(in) :: text
+        end subroutine grid_set_cell
+
+        subroutine grid_get_cell$(row, col, out_str) bind(c, name='ofui_cfi_grid_get_cell')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: row, col
+            character(len=*, kind=c_char), intent(out) :: out_str
+        end subroutine grid_get_cell$
+
+        subroutine grid_get_cell(row, col, out_str) bind(c, name='ofui_cfi_grid_get_cell')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: row, col
+            character(len=*, kind=c_char), intent(out) :: out_str
+        end subroutine grid_get_cell
+
+        integer(c_int32_t) function tree_add_node$(parent_id, label) bind(c, name='ofui_cfi_tree_add_node')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: parent_id
+            character(len=*, kind=c_char), intent(in) :: label
+        end function tree_add_node$
+
+        integer(c_int32_t) function tree_add_node(parent_id, label) bind(c, name='ofui_cfi_tree_add_node')
+            import c_int32_t, c_char
+            integer(c_int32_t), value :: parent_id
+            character(len=*, kind=c_char), intent(in) :: label
+        end function tree_add_node
+
+        subroutine tree_expand$(node_id, expanded) bind(c, name='ofui_cfi_tree_expand')
+            import c_int32_t
+            integer(c_int32_t), value :: node_id, expanded
+        end subroutine tree_expand$
+
+        subroutine tree_expand(node_id, expanded) bind(c, name='ofui_cfi_tree_expand')
+            import c_int32_t
+            integer(c_int32_t), value :: node_id, expanded
+        end subroutine tree_expand
     end interface
 
 contains
