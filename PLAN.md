@@ -113,7 +113,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Fortran tests exercising 0..64 heterogeneous positional arguments, string truncation/space-padding write-back, array bounds, callback invocation round-trips, both `$` and standard names, and preprocessor tests across free-form, fixed-form, comments, and quoted strings.
 - **Exit Criteria**: Full Fortran-to-C argument binding and `ofui-preproc` working on macOS ARM64 `gfortran` with 100% line & function coverage.
 
-#### `[ ]` Phase 3 — Pure Functional Layout Engine, Box Model & Typography/Color System
+#### `[x]` Phase 3 — Pure Functional Layout Engine, Box Model & Typography/Color System
 - **Goal**: Implement ClearWin+'s declarative layout geometry solver, grouping boxes, multi-page flow, font specification, and color resolution as pure functional C17 passes.
 - **ClearWin+ Coverage**: `%nl` (newline), `%cn` (center), `%rj` (right-justify), `%sp` (spacing/position), `%ta` (tab alignment), `%ob`...`%cb` (open/close box with titles, frames, etched, rounded, thin margins), `%ff` (form-feed/pages), `%fn` (font name), `%fs`/`%ts` (font size/scale), `%fb`/`%fi`/`%fu` (bold/italic/underline), `%tc`/`%fg`/`%bg` (named system colors like `btnface`/`btntext`, RGB values, palette indices), `%ww`/`%wh`/`%xy` (explicit window/control size & position), resize anchoring rules.
 - **Deliverables**: `include/ofui/style.h`, `include/ofui/layout.h`, `src/core/ofui_style.c`, `src/core/ofui_layout.c` (pure functions taking AST + font metrics provider -> positioned `ofui_layout_result_t`).
@@ -221,7 +221,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 | :--- | :--- | :--- | :---: | :---: |
 | **Format Grammar** | All `%xx` codes, modifiers, widths/precisions, nested `[...]`, options | Phase 1 | `[x]` | `[ ]` |
 | **Fortran API & Legacy `@`** | `winio$`, `winop$`, `window_update$`, suffixless aliases, `cw_cb()`, `ofui-preproc` | Phase 2 | `[x]` | `[ ]` |
-| **Layout & Styling** | `%nl`, `%cn`, `%rj`, `%sp`, `%ob`/`%cb`, `%ff`, `%fn`, `%fs`/`%ts`, `%fb`/`%fi`/`%fu`, `%tc`/`%fg`/`%bg` | Phase 3 | `[ ]` | `[ ]` |
+| **Layout & Styling** | `%nl`, `%cn`, `%rj`, `%sp`, `%ob`/`%cb`, `%ff`, `%fn`, `%fs`/`%ts`, `%fb`/`%fi`/`%fu`, `%tc`/`%fg`/`%bg` | Phase 3 | `[x]` | `[ ]` |
 | **Windows, Events & Info** | `%ca`, `%lw`, `%ww`/`%wh`/`%xy`, `%md`/`%ch`, `%cc`/`%ce`, `clearwin_info$`, `clearwin_string$` | Phase 4, 14 | `[ ]` | `[ ]` |
 | **Basic Controls** | `%st`, `%bt`, `%pb`, `%bb`, `%id`, `%tt`, `%ck`, `%rb`, `%rs`/`%rd`/`%rf`/`%ed`/`%ef`/`%dd`/`%df`, `%if` | Phase 5, 14 | `[ ]` | `[ ]` |
 | **Extended Controls** | `%eb`, `%re`, `%ls`, `%co`, `%sc`, `%sl`, `%ud`, `%pr`, `%dt` | Phase 6, 15 | `[ ]` | `[ ]` |
