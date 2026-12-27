@@ -1,0 +1,97 @@
+cmake_minimum_required(VERSION 3.24)
+
+if(APPLE AND NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "26.0" CACHE STRING "macOS deployment target")
+endif()
+
+if(APPLE AND NOT DEFINED CMAKE_C_COMPILER)
+    find_program(OFUI_GCC16 NAMES gcc-16 gcc-15 gcc-14)
+    if(OFUI_GCC16)
+        set(CMAKE_C_COMPILER "${OFUI_GCC16}" CACHE FILEPATH "C compiler")
+    endif()
+endif()
+
+if(APPLE)
+    project(OpenFortranUI VERSION 0.1.0 LANGUAGES C Fortran OBJC)
+else()
+    project(OpenFortranUI VERSION 0.1.0 LANGUAGES C Fortran)
+endif()
+
+option(OFUI_ENABLE_COVERAGE "Enable code coverage instrumentation" OFF)
+option(OFUI_ENABLE_SANITIZERS "Enable ASan and UBSan" OFF)
+option(OFUI_BUILD_TESTS "Build test suite" ON)
+
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+set(OFUI_C_WARNINGS -Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion)
+set(OFUI_FORT_WARNINGS -Wall -Wextra -Werror)
+
+if(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
+    list(APPEND OFUI_FORT_WARNINGS -fdollar-ok)
+endif()
+
+set(OFUI_COV_C_FLAGS "")
+set(OFUI_COV_FORT_FLAGS "")
+set(OFUI_COV_LINK_FLAGS "")
+if(OFUI_ENABLE_COVERAGE)
+    set(OFUI_COV_C_FLAGS --coverage -O0 -g)
+    set(OFUI_COV_FORT_FLAGS --coverage -O0 -g)
+    set(OFUI_COV_LINK_FLAGS --coverage)
+endif()
+
+set(OFUI_SAN_FLAGS "")
+if(OFUI_ENABLE_SANITIZERS)
+    set(OFUI_SAN_FLAGS -fsanitize=address,undefined -fno-omit-frame-pointer -O1 -g)
+endif()
+
+# Core pure C17 library
+add_library(ofui_core STATIC
+    src/core/ofui_status.c
+    src/core/ofui_str.c
+    src/core/ofui_alloc.c
+    src/core/ofui_ctx.c
+)
+target_include_directories(ofui_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_options(ofui_core PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
+
+# Headless PAL & default context bridge
+add_library(ofui_pal STATIC
+    src/pal/ofui_default_ctx.c
+    src/backends/headless/ofui_backend_headless.c
+)
+target_include_directories(ofui_pal PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(ofui_pal PUBLIC ofui_core)
+target_compile_options(ofui_pal PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
+
+# Fortran 2018 library
+add_library(ofui_fortran STATIC
+    src/fortran/ofui_version.f90
+)
+target_link_libraries(ofui_fortran PUBLIC ofui_pal)
+target_compile_options(ofui_fortran PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_COV_FORT_FLAGS} ${OFUI_SAN_FLAGS})
+set_target_properties(ofui_fortran PROPERTIES Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/mod)
+target_include_directories(ofui_fortran PUBLIC ${CMAKE_CURRENT_BINARY_DIR}/mod)
+
+if(OFUI_BUILD_TESTS)
+    enable_testing()
+
+    add_library(ofui_ftn_test_harness STATIC tests/harness/ofui_ftn_test.f90)
+    target_compile_options(ofui_ftn_test_harness PRIVATE ${OFUI_FORT_WARNINGS})
+    set_target_properties(ofui_ftn_test_harness PROPERTIES Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/test_mod)
+    target_include_directories(ofui_ftn_test_harness PUBLIC ${CMAKE_CURRENT_BINARY_DIR}/test_mod)
+
+    add_executable(test_phase00_core tests/unit/test_phase00_core.c)
+    target_include_directories(test_phase00_core PRIVATE tests/harness)
+    target_link_libraries(test_phase00_core PRIVATE ofui_pal m)
+    target_compile_options(test_phase00_core PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase00_core PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase00_core COMMAND test_phase00_core)
+
+    add_executable(test_phase00_fortran tests/fortran/test_phase00_fortran.f90)
+    target_link_libraries(test_phase00_fortran PRIVATE ofui_fortran ofui_ftn_test_harness)
+    target_compile_options(test_phase00_fortran PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase00_fortran PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase00_fortran COMMAND test_phase00_fortran)
+endif()
