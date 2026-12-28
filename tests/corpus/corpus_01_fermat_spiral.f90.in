@@ -1,0 +1,42 @@
+! Corpus 01: Classic Fermat's Spiral published ClearWin+ idiom (legacy @-syntax)
+! Exercises: multi-call WINIO@ with trailing '&', WINOP@('%pl[...]'), variadic WINOP@,
+! REAL(8) x_array parametric plot, and PLOT_REDRAW@ with zero iso_c_binding.
+program corpus_01_fermat_spiral
+    use clrwin
+    use ofui_ftn_test
+    implicit none
+
+    integer, parameter :: N = 120
+    real(kind=8) :: x(N), y(N), theta, r
+    integer :: i, rc
+
+    do i = 1, N
+        theta = 0.25d0 * dble(i - 1)
+        r = sqrt(theta)
+        x(i) = r * cos(theta)
+        y(i) = r * sin(theta)
+    end do
+
+    call winop@('%pl[frame,gridlines,colour=blue,width=2,symbol=5]')
+    call winop@('%pl[smoothing=4,x_array,margin=40]')
+    call winop@('title=%s,width=%d', 'Fermat Spiral', 2)
+
+    ! Classic multi-call WINIO@ accumulation with trailing '&'
+    rc = winio@('%fn[Tahoma]%ts%bf&', 1.2d0)
+    call ftn_assert_eq_int(rc, 1, 'continuation WINIO@ #1 returns 1')
+    rc = winio@('%ca[Fermat Spiral]%lw%cnFermat Spiral%`bf%nl&')
+    call ftn_assert_eq_int(rc, 1, 'continuation WINIO@ #2 returns 1')
+    rc = winio@('%pl[360,260,x_array]%nl%cn%bt[Redraw]  %bt[Close,EXIT]', &
+                x, y, N, cw_cb_f95(on_redraw))
+    call ftn_assert_eq_int(rc, 1, 'final accumulated WINIO@ dispatched cleanly')
+
+    rc = on_redraw()
+    call ftn_assert_eq_int(rc, 1, 'F95 redraw callback succeeded')
+    call stop@()
+    call ftn_test_summary()
+contains
+    integer function on_redraw()
+        call plot_redraw@()
+        on_redraw = 1
+    end function on_redraw
+end program corpus_01_fermat_spiral

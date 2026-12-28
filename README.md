@@ -16,8 +16,9 @@ OpenFortranUI brings ClearWin+'s declarative `winio$` / `winop$` Fortran GUI, 2D
 
 - **Clean-room & Apache 2.0**: Built exclusively from Silverfrost's [public ClearWin+ Reference Documentation](https://www.silverfrost.com/ftn95-help/clearwinp/) with zero C++ and zero GPL dependencies.
 - **Portable Fortran 2018 ABI**: Uses `ISO_C_BINDING` + `ISO_Fortran_binding.h` (`CFI_cdesc_t`) instead of C varargs, ensuring ABI safety on Apple Silicon ARM64 and x64 across `gfortran` and Intel `ifx`/`ifort`.
-- **Drop-in ClearWin+ compatibility**: Provides both `USE clrwin` (official Silverfrost module name) and `USE clearwin`, both `$`-suffixed (`winio$`) and standard suffixless aliases (`winio`), plus `ofui-preproc` to translate legacy FTN95 `@`-suffixed source files.
-- **Machine-checked parity & 100% coverage**: Every documented ClearWin+ symbol is tracked in [`docs/clearwin_parity_matrix.json`](docs/clearwin_parity_matrix.json) and verified by CI alongside a strict 100% line/function/core-branch coverage gate.
+- **Drop-in ClearWin+ compatibility**: Provides both `USE clrwin` (official Silverfrost module name) and `USE clearwin`, both `$`-suffixed (`winio$`) and standard suffixless aliases (`winio`), multi-call `&`-continuation `winio$` accumulation, pure Fortran 95 callbacks (`cw_cb_f95`, `cw_rfun_f95`) with zero `iso_c_binding`/`bind(c)` boilerplate, plus `ofui-preproc` to translate legacy FTN95 `@`-suffixed source files.
+- **Built-in LaTeX math typesetting**: Pure ISO C17 clean-room LaTeX math parser and 2D box-layout renderer for `%eq[...]` and `import_tex_object$` (`\frac`, `\sqrt`, `\sqrt[n]`, superscripts/subscripts, `\int`, `\sum`, `\prod`, Greek letters, accents, delimiters) with zero external TeX dependencies.
+- **Machine-checked parity & 100% coverage**: Every documented ClearWin+ symbol is tracked in [`docs/clearwin_parity_matrix.json`](docs/clearwin_parity_matrix.json) and verified by CI alongside a strict 100% line/function/core-branch coverage gate and a 6-program legacy ClearWin+ corpus suite (`tests/corpus/`).
 
 ---
 
@@ -131,6 +132,18 @@ cmake -B build-san -DCMAKE_BUILD_TYPE=Debug -DOFUI_ENABLE_SANITIZERS=ON
 cmake --build build-san --parallel
 ctest --test-dir build-san --output-on-failure
 ```
+
+---
+
+## Cross-OS Pixel-Positioning Compatibility
+
+Legacy ClearWin+ applications position controls, boxes, and canvases using Windows 96-DPI pixel coordinates (`%ap[x,y]`, `%rp[dx]`, `%dy[dy]`, `%sz[w,h]`, `%gr[w,h]`, `%pl[w,h]`, `%pv`, `%nd`, `%nr`). OpenFortranUI preserves deterministic pixel-level layout fidelity across macOS and Windows through five mechanisms:
+
+1. **Unified Reference Metric Grid**: `ofui_metrics_default()` fixes a platform-independent ClearWin+ 96-DPI logical cell grid (`8×16` px character cells, `12` px padding, `8` px row gap, `10` px box padding) inside `src/core/ofui_layout.c` instead of letting native OS font metrics shift control origins.
+2. **Top-Left Content-Rect Coordinates**: The Cocoa backend uses a flipped `OFUIFlippedView` content container (`isFlipped = YES`) sized strictly to the requested client content rect, matching Win32 client-area `(0,0)` top-left coordinates 1:1 regardless of titlebar height differences.
+3. **Reserved Chrome Bands**: `ofui_layout_solve` automatically accounts for bottom status-bar bands (`%sb`) while Cocoa attaches `%mb`/`%tt` toolbars to the native window toolbar region outside the content rect, preventing toolbar/statusbar overlap with client controls.
+4. **Explicit Frame Placement & `%pv`/`%nd`/`%nr` Anchoring**: Controls are placed with exact solved `(x, y, w, h)` frames (no AutoLayout inflation), and live window resizes apply deterministic `%pv` pivot shifting/stretching with `%nd`/`%nr` axis locks via `control_set_frame`.
+5. **Logical-to-Retina Scaling**: On macOS Retina displays, CoreGraphics/AppKit maps logical 1x ClearWin+ points cleanly to physical 2x HiDPI backing stores so legacy coordinates remain visually crisp without shrinking or clipping.
 
 ---
 

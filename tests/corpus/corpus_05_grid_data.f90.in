@@ -1,0 +1,27 @@
+! Corpus 05: Multi-Tab Data Grid, ListView, TreeView & Child Window (legacy @-syntax)
+! Exercises: %ps tabs, %gd grid, %lv listview, %tv treeview, %sl slider, %br progress,
+! and %ch child window attachment.
+program corpus_05_grid_data
+    use clrwin
+    use ofui_ftn_test
+    implicit none
+
+    integer :: rc, tab_idx
+
+    rc = winio@('%ca[Engineering Data Explorer]%lw' // &
+                '%ps[Overview,Table,Hierarchy]' // &
+                '%gd%nl%lv%nl%tv%nl%sl%br%nl%bt[Close,EXIT]')
+    call ftn_assert_eq_int(rc, 1, 'parent explorer window opened cleanly')
+
+    call progress_bar@(0.65)
+    tab_idx = current_tab@()
+    call ftn_assert_true(tab_idx >= 0, 'current_tab@ returned valid index')
+
+    ! Open attached child window (%ch)
+    rc = winio@('%ca[Inspector Child]%lw%ch%bt[OK,EXIT]')
+    call ftn_assert_eq_int(rc, 1, 'child window %ch attached to parent cleanly')
+    call ftn_assert_true(clearwin_info@('OPEN_WINDOWS') >= 2, 'both parent and child are open')
+
+    call stop@()
+    call ftn_test_summary()
+end program corpus_05_grid_data

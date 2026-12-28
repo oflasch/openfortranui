@@ -1,0 +1,45 @@
+! Corpus 03: Interactive Graphics + LaTeX Math Studio (legacy @-syntax)
+! Exercises: %gr[400,260] sized canvas, draw_*@, fill_surface@, %eq[LaTeX],
+! import_tex_object@, get_graphics_selected_area@, SVG & BMP export.
+program corpus_03_tex_graphics
+    use clrwin
+    use ofui_ftn_test
+    implicit none
+
+    integer :: rc, err, x1, y1, x2, y2, gw, gh, u, ios
+
+    rc = winio@('%ca[LaTeX & 2D Graphics]%lw' // &
+                '%eq[\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}]%nl' // &
+                '%gr[400,260]%nl' // &
+                '%bt[Export,EXIT]')
+    call ftn_assert_eq_int(rc, 1, 'LaTeX + sized %gr window opened cleanly')
+
+    call get_graphical_resolution@(gw, gh)
+    call ftn_assert_eq_int(gw, 400, 'sized %gr[400,260] resized canvas width to 400')
+    call ftn_assert_eq_int(gh, 260, 'sized %gr[400,260] resized canvas height to 260')
+
+    call clear_screen@()
+    call draw_rectangle@(10, 10, 390, 250, rgb@(20, 40, 100))
+    call fill_surface@(200, 130, rgb@(255, 255, 255), rgb@(245, 248, 255))
+    rc = import_tex_object@('\int_0^\infty e^{-\gamma t}\cos(\omega t)\,dt = \frac{\gamma}{\gamma^2+\omega^2}', 20, 40)
+    call ftn_assert_eq_int(rc, 1, 'import_tex_object@ rendered Laplace transform formula')
+    call perform_graphics_update@()
+
+    call get_graphics_selected_area@(x1, y1, x2, y2)
+    call ftn_assert_true(x2 >= x1 .and. y2 >= y1, 'selection area query returned valid rect')
+
+    call write_graphics_to_bmp@('/tmp/ofui_corpus03.bmp', err)
+    call ftn_assert_eq_int(err, 0, 'BMP export succeeded')
+    rc = open_svg@('/tmp/ofui_corpus03.svg', 400, 260)
+    call draw_line_between@(0, 0, 400, 260, rgb@(200, 0, 0))
+    rc = close_svg@(1)
+    call ftn_assert_eq_int(rc, 1, 'SVG export succeeded')
+
+    open(newunit=u, file='/tmp/ofui_corpus03.bmp', status='old', iostat=ios)
+    if (ios == 0) close(u, status='delete')
+    open(newunit=u, file='/tmp/ofui_corpus03.svg', status='old', iostat=ios)
+    if (ios == 0) close(u, status='delete')
+
+    call stop@()
+    call ftn_test_summary()
+end program corpus_03_tex_graphics

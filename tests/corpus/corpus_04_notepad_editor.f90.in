@@ -1,0 +1,53 @@
+! Corpus 04: Multiline Notepad Editor (legacy @-syntax)
+! Exercises: %mn menus, %tt toolbar, %sb status bar, %eb multiline editor,
+! insert/find/replace/undo/clipboard/getedittext/set_status_text.
+program corpus_04_notepad_editor
+    use clrwin
+    use ofui_ftn_test
+    implicit none
+
+    integer :: rc, found, replaced
+    character(len=128) :: buf
+
+    rc = winio@('%ca[Legacy ClearWin+ Notepad]%lw' // &
+                '%mn[&File[&Save,-,E&xit],&Edit[&Undo,&Copy]]' // &
+                '%tt[Save,Undo,Copy]%sb' // &
+                '%eb%nl%bt[Done,EXIT]', &
+                cw_cb_f95(on_save), cw_cb_f95(on_exit), &
+                cw_cb_f95(on_undo), cw_cb_f95(on_copy))
+    call ftn_assert_eq_int(rc, 1, 'notepad window opened cleanly')
+
+    call insert_edit_string@('Fortran 95 ClearWin+ Document')
+    found = find_edit_string@('ClearWin+')
+    call ftn_assert_eq_int(found, 1, 'find_edit_string@ located target substring')
+    replaced = find_replace_edit_string@('ClearWin+', 'OpenFortranUI')
+    call ftn_assert_eq_int(replaced, 1, 'find_replace_edit_string@ replaced substring')
+
+    buf = ''
+    call getedittext@(0_8, buf)
+    call ftn_assert_true(index(buf, 'OpenFortranUI') > 0, 'getedittext@ reflects replaced text')
+
+    call edit_clipboard_copy@()
+    call undo_edit_change@()
+    call set_status_text@(0_8, 0, 'Saved OK')
+    call stop@()
+    call ftn_test_summary()
+contains
+    integer function on_save()
+        on_save = 1
+    end function on_save
+
+    integer function on_undo()
+        call undo_edit_change@()
+        on_undo = 1
+    end function on_undo
+
+    integer function on_copy()
+        call edit_clipboard_copy@()
+        on_copy = 1
+    end function on_copy
+
+    integer function on_exit()
+        on_exit = 0
+    end function on_exit
+end program corpus_04_notepad_editor

@@ -414,6 +414,36 @@ if(OFUI_BUILD_TESTS)
     add_test(NAME test_phase_r1_cocoa_f95 COMMAND test_phase_r1_cocoa_f95)
     set_tests_properties(test_phase_r1_cocoa_f95 PROPERTIES ENVIRONMENT "OFUI_BACKEND=cocoa_offscreen")
 
+    # Phase R11: Published-idiom legacy FTN95 @-suffixed corpus suite (headless + cocoa_offscreen)
+    set(OFUI_CORPUS_CASES
+        corpus_01_fermat_spiral
+        corpus_02_modal_calculator
+        corpus_03_tex_graphics
+        corpus_04_notepad_editor
+        corpus_05_grid_data
+        corpus_06_timers_audio_files
+    )
+    foreach(corpus_name ${OFUI_CORPUS_CASES})
+        set(corpus_src ${CMAKE_CURRENT_SOURCE_DIR}/tests/corpus/${corpus_name}.f90.in)
+        set(corpus_out ${CMAKE_CURRENT_BINARY_DIR}/${corpus_name}.f90)
+        add_custom_command(
+            OUTPUT ${corpus_out}
+            COMMAND ofui-preproc -o ${corpus_out} ${corpus_src}
+            DEPENDS ofui-preproc ${corpus_src}
+            COMMENT "Preprocessing legacy ClearWin+ corpus ${corpus_name}"
+        )
+        add_executable(${corpus_name} ${corpus_out})
+        target_link_libraries(${corpus_name} PRIVATE ofui_fortran ofui_ftn_test_harness)
+        target_compile_options(${corpus_name} PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
+        target_link_options(${corpus_name} PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+        add_test(NAME ${corpus_name}_headless COMMAND ${corpus_name})
+        set_tests_properties(${corpus_name}_headless PROPERTIES ENVIRONMENT "OFUI_BACKEND=headless")
+        if(APPLE)
+            add_test(NAME ${corpus_name}_cocoa COMMAND ${corpus_name})
+            set_tests_properties(${corpus_name}_cocoa PROPERTIES ENVIRONMENT "OFUI_BACKEND=cocoa_offscreen")
+        endif()
+    endforeach()
+
     # Run deterministic headless unit/Fortran tests with OFUI_BACKEND=headless
     set_tests_properties(
         test_phase00_core test_phase02_arg_preproc test_phase04_runtime test_parity_core

@@ -63,7 +63,8 @@ program clearwin_tour
         'Style:     %rb[Lines]  %rb[Curves]  %rb[Columns]%nl' // &
         'Progress:  %br' // &
         '%cb%nl' // &
-        '%ob[Live Scientific Plot (%pl)]' // &
+        '%ob[Live Scientific Plot (%pl) & LaTeX Equation (%eq)]' // &
+        '%eq[\int_0^\infty e^{-\gamma t}\cos(\omega t)\,dt = \frac{\gamma}{\gamma^2+\omega^2}]%nl' // &
         '%pl[title=Damped Oscillator,x_axis=Sample,y_axis=Amplitude,frame,gridlines]' // &
         '%cb%nl' // &
         '%bt[Plot Wave]  %bt[2D Canvas]  %bt[Edit Notes]  %bt[Export Artifacts]  ' // &
@@ -149,6 +150,7 @@ contains
         call fill_surface$(220, 120, rgb$(255, 255, 255), rgb$(255, 210, 210))
         call draw_line_between$(36, 170, 284, 170, rgb$(20, 120, 60))
         call draw_characters$('OPENFORTRANUI 2D', 48, 188, rgb$(20, 20, 20))
+        err = import_tex_object$('\frac{-b \pm \sqrt{b^2-4ac}}{2a}', 48, 52)
         call perform_graphics_update$()
         call get_graphical_resolution$(w, h)
 

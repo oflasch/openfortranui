@@ -479,6 +479,7 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
     bool pending_disabled = false;
     bool pending_nd = false;
     bool pending_nr = false;
+    double dynamic_ts_scale = 0.0;
     bool has_pending_il = false;
     int64_t pending_il_min = 0, pending_il_max = 0;
     bool has_pending_fl = false;
@@ -531,6 +532,14 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             continue;
         } else if (strcmp(n->code, "nr") == 0) {
             pending_nr = true;
+            continue;
+        } else if (strcmp(n->code, "ts") == 0 && !n->has_bracket) {
+            if (args != NULL && arg_cursor < args->count) {
+                double sc = 0.0;
+                if (ofui_arg_read_real(&args->items[arg_cursor++], &sc) == OFUI_OK && sc > 0.0) {
+                    dynamic_ts_scale = sc;
+                }
+            }
             continue;
         } else if (strcmp(n->code, "il") == 0 && n->item_count == 2u) {
             char b0[32], b1[32];
@@ -663,6 +672,9 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
                 ctrl.rect = layout.items[li].rect;
                 ctrl.base_rect = ctrl.rect;
                 ctrl.style = layout.items[li].style;
+                if (dynamic_ts_scale > 0.0) {
+                    ctrl.style.font.scale = dynamic_ts_scale;
+                }
                 break;
             }
         }

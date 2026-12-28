@@ -171,6 +171,9 @@ ofui_status_t ofui_style_apply_directive(const ofui_style_t *in_style,
         return OFUI_OK;
     }
     if (strcmp(c, "ts") == 0) {
+        if (!node->has_bracket) {
+            return OFUI_OK;
+        }
         double sc = 0.0;
         if (!parse_positive_double(node->raw_bracket, &sc)) {
             ofui_diag_set(diag, OFUI_ERR_LAYOUT, node->offset, node->line, node->col,

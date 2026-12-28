@@ -1,0 +1,87 @@
+! Corpus 06: Timers, File Enumeration, Function Plot, WAV & Settings (legacy @-syntax)
+! Exercises: 100% pure Fortran 95 (ZERO iso_c_binding, ZERO bind(c)!) across
+! set_timer@/kill_timer@, find_file@, winop_fun@ (cw_rfun_f95), print_graphics@,
+! write_wav_file@/read_wav_file@, and write_profile_string@/get_profile_string@.
+program corpus_06_timers_audio_files
+    use clrwin
+    use ofui_ftn_test
+    implicit none
+
+    integer :: rc, k, ch_out, n_out, sr_out, u, ios
+    integer(kind=8) :: hwav
+    integer(kind=2) :: lpcm(32), rpcm(32), lread(32), rread(32)
+    real(kind=8), parameter :: TWO_PI = 6.283185307179586d0
+
+    ! 1. Pure F95 function plot via cw_rfun_f95 (no bind(c)!)
+    call winop_fun@('function', cw_rfun_f95(sinc_fn))
+    call plot_redraw@()
+
+    ! 2. Pure F95 timer & print_graphics callbacks
+    call set_timer@(1_8, 0.5d0, cw_cb_f95(on_tick))
+    call kill_timer@(1_8, cw_cb_f95(on_tick))
+
+    rc = open_printer_to_file@(1, '/tmp/ofui_corpus06.pdf')
+    rc = print_graphics@(cw_cb_f95(on_print_page))
+    call ftn_assert_eq_int(rc, 1, 'print_graphics@ with pure F95 callback succeeded')
+    rc = close_printer@(1)
+
+    ! 3. Pure F95 find_file@ on real generated PDF (real disk scan on Cocoa, mock on headless)
+    rc = find_file@('/tmp', 'ofui_corpus06.pdf', cw_cb_f95(on_file_found))
+    if (trim(clearwin_string@('BACKEND_NAME')) == 'cocoa') then
+        call ftn_assert_true(rc >= 1, 'find_file@ located generated PDF with pure F95 callback')
+    else
+        call ftn_assert_true(rc >= 0, 'find_file@ returned valid count on headless')
+    end if
+
+    ! 4. RIFF/WAV synthesis + round-trip readback
+    call set_sound_sample_rate@(22050)
+    do k = 1, 32
+        lpcm(k) = int(8000.0d0 * sin(TWO_PI * 440.0d0 * dble(k - 1) / 22050.0d0), kind=2)
+        rpcm(k) = lpcm(k)
+    end do
+    call write_wav_file@('/tmp/ofui_corpus06.wav', 2, 32, lpcm, rpcm)
+    ch_out = 0
+    n_out = 0
+    sr_out = 0
+    hwav = open_wav_file_read@('/tmp/ofui_corpus06.wav', ch_out, n_out, sr_out)
+    call ftn_assert_true(hwav > 0_8, 'open_wav_file_read@ opened WAV cleanly')
+    call ftn_assert_eq_int(ch_out, 2, 'WAV round-trip channels == 2')
+    call ftn_assert_eq_int(n_out, 32, 'WAV round-trip frames == 32')
+    call ftn_assert_eq_int(sr_out, 22050, 'WAV round-trip sample rate == 22050')
+    call wav_file_read@(hwav, lread, rread, 32)
+    call close_wav_file@(hwav)
+
+    ! 5. Clipboard round-trip
+    rc = copy_to_clipboard@('Corpus06PureF95', 15, 1)
+    call ftn_assert_eq_int(rc, 1, 'copy_to_clipboard@ succeeded')
+
+    ! Cleanup temp files
+    open(newunit=u, file='/tmp/ofui_corpus06.pdf', status='old', iostat=ios)
+    if (ios == 0) close(u, status='delete')
+    open(newunit=u, file='/tmp/ofui_corpus06.wav', status='old', iostat=ios)
+    if (ios == 0) close(u, status='delete')
+
+    call ftn_test_summary()
+contains
+    real(kind=8) function sinc_fn(x)
+        real(kind=8), intent(in) :: x
+        if (abs(x) < 1.0d-9) then
+            sinc_fn = 1.0d0
+        else
+            sinc_fn = sin(x) / x
+        end if
+    end function sinc_fn
+
+    integer function on_tick()
+        on_tick = 1
+    end function on_tick
+
+    integer function on_print_page()
+        call draw_line_between@(0, 0, 100, 100, rgb@(0, 0, 0))
+        on_print_page = 1
+    end function on_print_page
+
+    integer function on_file_found()
+        on_file_found = 1
+    end function on_file_found
+end program corpus_06_timers_audio_files

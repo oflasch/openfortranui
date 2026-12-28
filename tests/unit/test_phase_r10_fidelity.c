@@ -137,12 +137,25 @@ static void test_numeric_width_precision_and_pivot_resize(void) {
     OFUI_ASSERT_EQ_STR(form->controls[10].text_value, "3.14159");
     ofui_form_destroy(form);
 
-    /* %wg with precision only (no width) */
+    /* %wg with precision only (no width) + bracketless %ts edge cases */
     al.count = 1u;
     al.items[0] = (ofui_arg_t){.kind = OFUI_ARG_REAL64, .data = &rv};
     OFUI_ASSERT_EQ_INT(ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%.3wg"), &al, &form, &diag),
                        OFUI_OK);
     OFUI_ASSERT_EQ_STR(form->controls[0].text_value, "3.14");
+    ofui_form_destroy(form);
+
+    double neg_sc = -1.0;
+    char bad_sc[4] = "no";
+    al.count = 2u;
+    al.items[0] = (ofui_arg_t){.kind = OFUI_ARG_CHAR, .elem_len = 2u, .data = bad_sc};
+    al.items[1] = (ofui_arg_t){.kind = OFUI_ARG_REAL64, .data = &neg_sc};
+    OFUI_ASSERT_EQ_INT(
+        ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%ts%ts%ts[1.5]%ts%bt[A]"), &al, &form, &diag),
+        OFUI_OK);
+    ofui_form_destroy(form);
+    OFUI_ASSERT_EQ_INT(ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%ts%bt[B]"), NULL, &form, &diag),
+                       OFUI_OK);
     ofui_form_destroy(form);
 
     /* Statusbar layout inset & %pv / %nd / %nr resize anchoring */
