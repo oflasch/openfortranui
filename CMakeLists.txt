@@ -20,6 +20,7 @@ endif()
 option(OFUI_ENABLE_COVERAGE "Enable code coverage instrumentation" OFF)
 option(OFUI_ENABLE_SANITIZERS "Enable ASan and UBSan" OFF)
 option(OFUI_BUILD_TESTS "Build test suite" ON)
+option(OFUI_BUILD_EXAMPLES "Build Fortran example programs" ON)
 
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -401,4 +402,30 @@ if(OFUI_BUILD_TESTS)
         test_phase13_compliance test_phase13_legacy_at
         PROPERTIES ENVIRONMENT "OFUI_BACKEND=headless"
     )
+endif()
+
+if(OFUI_BUILD_EXAMPLES)
+    add_executable(clearwin_tour examples/clearwin_tour.f90)
+    target_link_libraries(clearwin_tour PRIVATE ofui_fortran)
+    target_compile_options(clearwin_tour PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(clearwin_tour PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+
+    set(OFUI_TOUR_LEGACY_OUT ${CMAKE_CURRENT_BINARY_DIR}/clearwin_tour_legacy.f90)
+    add_custom_command(
+        OUTPUT ${OFUI_TOUR_LEGACY_OUT}
+        COMMAND ofui-preproc -o ${OFUI_TOUR_LEGACY_OUT} ${CMAKE_CURRENT_SOURCE_DIR}/examples/clearwin_tour_legacy.f90.in
+        DEPENDS ofui-preproc ${CMAKE_CURRENT_SOURCE_DIR}/examples/clearwin_tour_legacy.f90.in
+        COMMENT "Preprocessing legacy FTN95 @-suffixed tour demo with ofui-preproc"
+    )
+    add_executable(clearwin_tour_legacy ${OFUI_TOUR_LEGACY_OUT})
+    target_link_libraries(clearwin_tour_legacy PRIVATE ofui_fortran)
+    target_compile_options(clearwin_tour_legacy PRIVATE ${OFUI_FORT_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(clearwin_tour_legacy PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+
+    if(OFUI_BUILD_TESTS)
+        add_test(NAME example_clearwin_tour_headless COMMAND clearwin_tour --headless)
+        set_tests_properties(example_clearwin_tour_headless PROPERTIES ENVIRONMENT "OFUI_BACKEND=headless")
+        add_test(NAME example_clearwin_tour_legacy COMMAND clearwin_tour_legacy)
+        set_tests_properties(example_clearwin_tour_legacy PROPERTIES ENVIRONMENT "OFUI_BACKEND=headless")
+    endif()
 endif()

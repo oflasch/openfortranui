@@ -1,0 +1,23 @@
+! Legacy FTN95 @-suffixed ClearWin+ demo preprocessed by ofui-preproc
+program clearwin_tour_legacy
+    use clrwin
+    implicit none
+
+    integer :: rc, col, count_val
+    character(len=24) :: label
+    character(len=:), allocatable :: backend
+
+    label = 'Legacy FTN95 App'
+    count_val = 7
+    col = rgb@(30, 90, 180)
+
+    call winop@('title=Legacy Plot,frame,gridlines')
+    rc = winio@('%ca[Legacy FTN95 ClearWin+ Demo]%sb' // &
+                'Label: %20rs%nlCount: %6rd%nl%bt[Close,EXIT]', &
+                label, count_val)
+    call draw_line_between@(0, 0, 100, 100, col)
+    call plot_redraw@()
+    call set_status_text@(0_8, 0, 'Legacy @-syntax OK')
+    backend = clearwin_string@('BACKEND_NAME')
+    write (*, '(A,A,A,I0,A)') 'Legacy FTN95 demo OK (backend=', trim(backend), ', rc=', rc, ')'
+end program clearwin_tour_legacy

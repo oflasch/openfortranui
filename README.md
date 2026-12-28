@@ -25,24 +25,24 @@ OpenFortranUI brings ClearWin+'s declarative `winio$` / `winop$` Fortran GUI, 2D
 
 ```fortran
 program hello_clearwin
-    use iso_c_binding, only: c_int32_t
     use clrwin
     implicit none
 
-    integer(c_int32_t) :: count = 42
-    character(len=32)  :: name  = 'OpenFortranUI'
-    integer            :: rc
+    integer           :: count = 42
+    character(len=32) :: name  = 'OpenFortranUI'
+    integer           :: rc
 
     rc = winio$('%ca[Hello ClearWin+]%ob[Parameters]%nl' // &
                 'Name:  %20rs%nl' // &
                 'Count: %8rd%nl' // &
-                '%cb%nl%cn%bt[Run]', &
-                name, count, cw_cb(on_run))
+                '%cb%nl%cn%bt[Run]  %bt[Quit,EXIT]', &
+                name, count, cw_cb_f95(on_run))
 contains
-    integer(c_int32_t) function on_run() bind(c)
+    ! Pure Fortran 95 callback — no iso_c_binding or bind(c) required
+    integer function on_run()
         call winop$('%pl[title=Results,x_axis=Time,y_axis=Amplitude,frame,gridlines]')
         call plot_redraw$()
-        on_run = 1_c_int32_t
+        on_run = 1
     end function on_run
 end program hello_clearwin
 ```
@@ -94,16 +94,25 @@ Strictly Win32-only APIs (ActiveX/COM `%ax`/`%oc`, DDE, raw Win32 `HWND`/`HDC`/`
 - **Xcode Command Line Tools** (for macOS SDK & `clang` Objective-C compiler)
 - **Python 3** (for coverage and parity gate scripts)
 
-### Build & Test
+### Build & Run the Interactive Fortran 95 Demo
+
+[`examples/clearwin_tour.f90`](examples/clearwin_tour.f90) is a well-commented, idiomatic Fortran 95 tour of all Milestone 1 features (native macOS AppKit/Cocoa menus, toolbar, status bar, bound controls, live `%pl` damped oscillator plot, 2D `%gr` canvas + flood fill, `%eb` text editor, BMP/PCX/SVG/PDF/WAV export, and clipboard). A legacy FTN95 `@`-suffixed companion ([`examples/clearwin_tour_legacy.f90.in`](examples/clearwin_tour_legacy.f90.in)) is also automatically preprocessed with `ofui-preproc` and built.
 
 ```bash
-# Configure (Debug + Coverage)
+# Configure and build library, tools, examples, and tests
 cmake -B build -DCMAKE_BUILD_TYPE=Debug -DOFUI_ENABLE_COVERAGE=ON
-
-# Build libraries, ofui-preproc CLI, and all tests
 cmake --build build --parallel
 
-# Run C17, Fortran 2018, Cocoa, and compliance tests
+# Run the live interactive macOS Cocoa GUI demo
+./build/clearwin_tour
+
+# Or run in non-interactive headless smoke mode (for CI / terminals without GUI)
+OFUI_BACKEND=headless ./build/clearwin_tour --headless
+
+# Run the preprocessed legacy FTN95 @-suffixed demo
+OFUI_BACKEND=headless ./build/clearwin_tour_legacy
+
+# Run all C17, Fortran, Cocoa, compliance, and example smoke tests
 ctest --test-dir build --output-on-failure
 ```
 
@@ -140,6 +149,7 @@ openfortranui/
 │   │   ├── headless/      # Pure C17 mock backend & software rasterizer
 │   │   └── cocoa/         # macOS ARM64 plain Objective-C (.m) AppKit/CoreGraphics/CGL backend
 │   └── tools/preproc/     # Standalone C17 @-to-$ FTN95 preprocessor (ofui-preproc)
+├── examples/              # Idiomatic Fortran 95 interactive tour & legacy @-syntax sample
 ├── tests/                 # C17 unit, Fortran 2018, Cocoa backend, and compliance suites
 ├── docs/                  # Machine-checked ClearWin+ parity matrix
 └── scripts/               # Automated coverage & parity gate scripts
