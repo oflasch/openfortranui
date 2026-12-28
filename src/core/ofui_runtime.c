@@ -23,6 +23,7 @@ typedef struct ofui_window_slot {
     ofui_runtime_t *owner;
     bool visible;
     bool enabled;
+    bool modal_stop;
     bool has_close_cb;
     ofui_arg_t close_cb;
     bool has_exit_cb;
@@ -39,6 +40,8 @@ struct ofui_runtime {
     int32_t last_arg_count;
     int32_t update_count;
     bool stop_requested;
+    int32_t modal_stack[OFUI_PAL_MAX_WINDOWS];
+    size_t modal_depth;
     char last_format[512];
     ofui_event_state_t ev;
 };
@@ -113,7 +116,7 @@ static void win_on_menu_click(void *user_data, int32_t item_id) {
     int32_t ret = 1;
     (void)ofui_menu_trigger(slot->menu, item_id, slot->owner, &ret);
     if (ret == 0) {
-        ofui_runtime_stop_all(slot->owner);
+        ofui_runtime_stop_modal(slot->owner);
     }
 }
 
@@ -123,7 +126,7 @@ static void win_on_toolbar_click(void *user_data, int32_t btn_id) {
     ofui_cb_reason_emit(ofui_kv_default_get(), "MB_COMMAND");
     (void)ofui_toolbar_click(slot->toolbar, btn_id, &ret);
     if (ret == 0) {
-        ofui_runtime_stop_all(slot->owner);
+        ofui_runtime_stop_modal(slot->owner);
     }
 }
 
@@ -152,6 +155,7 @@ static void win_cb_resize(void *user_data, int32_t w, int32_t h) {
     ofui_window_slot_t *slot = (ofui_window_slot_t *)user_data;
     slot->desc.w = w;
     slot->desc.h = h;
+    ofui_form_apply_resize(slot->form, w, h);
     (void)ofui_kv_set_int(ofui_kv_default_get(), ofui_sv_from_cstr("GRAPHICS_WIDTH"), w);
     (void)ofui_kv_set_int(ofui_kv_default_get(), ofui_sv_from_cstr("GRAPHICS_DEPTH"), h);
     ofui_cb_reason_emit(ofui_kv_default_get(), "RESIZE");
@@ -169,7 +173,7 @@ static void win_cb_move(void *user_data, int32_t x, int32_t y) {
 
 static bool modal_slot_continue(void *user_data) {
     const ofui_window_slot_t *slot = (const ofui_window_slot_t *)user_data;
-    return slot->open && !slot->owner->stop_requested;
+    return slot->open && !slot->modal_stop && !slot->owner->stop_requested;
 }
 
 static bool loop_open_windows_continue(void *user_data) {
@@ -392,6 +396,16 @@ ofui_status_t ofui_runtime_open_window(ofui_runtime_t *rt,
         (void)pal->window_set_callbacks(pal->backend_data, native_handle, &cbs);
     }
 
+    int32_t prev_active_id = rt->active_win_id;
+    ofui_form_t *prev_active_form = ofui_form_get_active();
+
+    if (desc.is_child && pal->window_set_parent != NULL) {
+        ofui_window_slot_t *parent = find_slot(rt, prev_active_id);
+        if (parent != NULL) {
+            (void)pal->window_set_parent(pal->backend_data, native_handle, parent->native_handle);
+        }
+    }
+
     /* Populate controls on the live window handle */
     ofui_diag_t form_diag;
     if (ofui_form_build(rt->ctx, native_handle, fmt, args, &slot->form, &form_diag) == OFUI_OK) {
@@ -434,14 +448,20 @@ ofui_status_t ofui_runtime_open_window(ofui_runtime_t *rt,
     }
 
     if (!desc.leave_open) {
+        rt->modal_stack[rt->modal_depth++] = slot->id;
         if (pal->run_modal != NULL) {
             pal->run_modal(pal->backend_data, modal_slot_continue, slot);
         } else {
             pal->poll_events(pal->backend_data);
         }
+        rt->modal_depth--;
         if (slot->open) {
             bool ignored_closed = false;
             (void)ofui_runtime_close_window(rt, slot->id, &ignored_closed);
+        }
+        if (find_slot(rt, prev_active_id) != NULL) {
+            rt->active_win_id = prev_active_id;
+            ofui_form_set_active(prev_active_form);
         }
     }
 
@@ -554,6 +574,7 @@ ofui_status_t ofui_runtime_resize_window(ofui_runtime_t *rt, int32_t win_id, int
     }
     slot->desc.w = w;
     slot->desc.h = h;
+    ofui_form_apply_resize(slot->form, w, h);
     const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
     if (pal->window_resize != NULL) {
         return pal->window_resize(pal->backend_data, slot->native_handle, w, h);
@@ -604,6 +625,25 @@ void ofui_runtime_yield(ofui_runtime_t *rt) {
     pal->poll_events(pal->backend_data);
 }
 
+void ofui_runtime_stop_modal(ofui_runtime_t *rt) {
+    if (rt == NULL) {
+        return;
+    }
+    if (rt->modal_depth > 0u) {
+        int32_t top_id = rt->modal_stack[rt->modal_depth - 1u];
+        ofui_window_slot_t *slot = find_slot(rt, top_id);
+        if (slot != NULL) {
+            slot->modal_stop = true;
+        }
+        const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+        if (pal->stop_modal != NULL) {
+            pal->stop_modal(pal->backend_data);
+        }
+        return;
+    }
+    ofui_runtime_stop_all(rt);
+}
+
 void ofui_runtime_stop_all(ofui_runtime_t *rt) {
     if (rt == NULL) {
         return;
@@ -613,6 +653,52 @@ void ofui_runtime_stop_all(ofui_runtime_t *rt) {
     if (pal->stop_modal != NULL) {
         pal->stop_modal(pal->backend_data);
     }
+}
+
+ofui_status_t ofui_runtime_set_window_state(ofui_runtime_t *rt, int32_t win_id, int32_t state) {
+    if (rt == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    int32_t tid = win_id != 0 ? win_id : rt->active_win_id;
+    ofui_window_slot_t *slot = find_slot(rt, tid);
+    if (slot == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    const ofui_pal_t *pal = ofui_ctx_pal(rt->ctx);
+    if (pal->window_set_state != NULL) {
+        return pal->window_set_state(pal->backend_data, slot->native_handle, state);
+    }
+    return OFUI_OK;
+}
+
+ofui_status_t ofui_runtime_arrange_windows(ofui_runtime_t *rt, int32_t mode) {
+    if (rt == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    int32_t n = count_open_windows(rt);
+    if (n == 0) {
+        return OFUI_OK;
+    }
+    int32_t idx = 0;
+    for (size_t i = 0u; i < OFUI_PAL_MAX_WINDOWS; i++) {
+        if (!rt->windows[i].open) {
+            continue;
+        }
+        int32_t wid = rt->windows[i].id;
+        if (mode == 0) {
+            (void)ofui_runtime_move_window(rt, wid, 40 + idx * 28, 40 + idx * 28);
+        } else if (mode == 1) {
+            int32_t th = 600 / n;
+            (void)ofui_runtime_move_window(rt, wid, 0, idx * th);
+            (void)ofui_runtime_resize_window(rt, wid, 800, th);
+        } else {
+            int32_t tw = 800 / n;
+            (void)ofui_runtime_move_window(rt, wid, idx * tw, 0);
+            (void)ofui_runtime_resize_window(rt, wid, tw, 600);
+        }
+        idx++;
+    }
+    return OFUI_OK;
 }
 
 int64_t ofui_runtime_get_window_handle(const ofui_runtime_t *rt, int32_t win_id) {

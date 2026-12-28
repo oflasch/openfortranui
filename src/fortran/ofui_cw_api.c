@@ -1060,7 +1060,9 @@ void ofui_cw_winop_str(const CFI_cdesc_t * fmt, const CFI_cdesc_t * sval) {
 }
 
 void ofui_cw_winop_fun(const CFI_cdesc_t * fmt, ofui_cw_rfun_fn fun) {
-    (void)ofui_cfi_char_view(fmt); ofui_plot_default_opts_get()->func = fun;
+    (void)ofui_cfi_char_view(fmt);
+    ofui_plot_clear_binding();
+    ofui_plot_default_opts_get()->func = fun;
 }
 
 int32_t ofui_cw_change_plot_int(int32_t id, const CFI_cdesc_t * opt, int32_t idx, int32_t dval) {

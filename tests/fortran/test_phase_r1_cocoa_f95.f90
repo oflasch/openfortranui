@@ -102,6 +102,23 @@ program test_phase_r1_cocoa_f95
     rc = winio$('%ca[Clamped]%lw')
     call stop$()
 
+    ! Phase R10: Zero-BIND(C) Fortran 95 callbacks across ALL callback routines!
+    call winop_fun$('function', cw_rfun_f95(f95_wave))
+    call plot_redraw$()
+    rc = find_file$('/tmp', 'ofui_r5_*.svg', cw_cb_f95(f95_btn_cb))
+    call ftn_assert_true(rc >= 1, 'find_file$ with cw_cb_f95 found SVG without bind(c)')
+    call set_timer$(1_8, 1.0d0, cw_cb_f95(f95_btn_cb))
+    call kill_timer$(1_8, cw_cb_f95(f95_btn_cb))
+    call add_menu_item$(1_8, 'F95Item', 1, 0, cw_cb_f95(f95_btn_cb))
+    call add_accelerator$(1_8, 'Ctrl+K', cw_cb_f95(f95_btn_cb))
+    call add_cursor_monitor$(cw_cb_f95(f95_btn_cb))
+    call add_focus_monitor$(cw_cb_f95(f95_btn_cb))
+    call add_keyboard_monitor$(cw_cb_f95(f95_btn_cb))
+    rc = open_printer_to_file$(1, '/tmp/ofui_r10_pg.pdf')
+    rc = print_graphics$(cw_cb_f95(f95_btn_cb))
+    call ftn_assert_eq_int(rc, 1, 'print_graphics$ with cw_cb_f95 succeeded')
+    rc = close_printer$(1)
+
     call ftn_test_summary()
 contains
     ! Pure Fortran 95 callbacks — NO iso_c_binding, NO bind(c)!
@@ -129,4 +146,9 @@ contains
     integer function f95_btn_cb()
         f95_btn_cb = 1
     end function f95_btn_cb
+
+    real(kind=8) function f95_wave(xv)
+        real(kind=8), intent(in) :: xv
+        f95_wave = cos(xv * 3.141592653589793d0)
+    end function f95_wave
 end program test_phase_r1_cocoa_f95

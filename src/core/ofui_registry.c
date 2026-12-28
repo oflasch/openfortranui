@@ -4,6 +4,7 @@
 
 #include "ofui/editor.h"
 #include "ofui/gl_print.h"
+#include "ofui/runtime.h"
 #include "ofui/services.h"
 
 /* All 132 cross-platform official ClearWin+ %xx format codes */
@@ -570,13 +571,38 @@ int32_t ofui_std_cb_invoke(ofui_kv_store_t *store,
         ofui_cb_reason_emit(store, "HYPERTEXT_LINK");
         return 1;
     }
-    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("MINIMISE")) ||
-        ofui_sv_equals_ci(base, ofui_sv_from_cstr("MAXIMISE")) ||
-        ofui_sv_equals_ci(base, ofui_sv_from_cstr("RESTORE")) ||
-        ofui_sv_equals_ci(base, ofui_sv_from_cstr("SUPER_MAXIMISE")) ||
-        ofui_sv_equals_ci(base, ofui_sv_from_cstr("CASCADE")) ||
-        ofui_sv_equals_ci(base, ofui_sv_from_cstr("TILE_HORIZONTALLY")) ||
-        ofui_sv_equals_ci(base, ofui_sv_from_cstr("TILE_VERTICALLY"))) {
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("MINIMISE"))) {
+        (void)ofui_runtime_set_window_state(ofui_runtime_default_get(), 0, OFUI_WIN_MINIMISE);
+        ofui_cb_reason_emit(store, "RESIZE");
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("MAXIMISE"))) {
+        (void)ofui_runtime_set_window_state(ofui_runtime_default_get(), 0, OFUI_WIN_MAXIMISE);
+        ofui_cb_reason_emit(store, "RESIZE");
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("RESTORE"))) {
+        (void)ofui_runtime_set_window_state(ofui_runtime_default_get(), 0, OFUI_WIN_RESTORE);
+        ofui_cb_reason_emit(store, "RESIZE");
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("SUPER_MAXIMISE"))) {
+        (void)ofui_runtime_set_window_state(ofui_runtime_default_get(), 0, OFUI_WIN_SUPER_MAXIMISE);
+        ofui_cb_reason_emit(store, "RESIZE");
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("CASCADE"))) {
+        (void)ofui_runtime_arrange_windows(ofui_runtime_default_get(), 0);
+        ofui_cb_reason_emit(store, "RESIZE");
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("TILE_HORIZONTALLY"))) {
+        (void)ofui_runtime_arrange_windows(ofui_runtime_default_get(), 1);
+        ofui_cb_reason_emit(store, "RESIZE");
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("TILE_VERTICALLY"))) {
+        (void)ofui_runtime_arrange_windows(ofui_runtime_default_get(), 2);
         ofui_cb_reason_emit(store, "RESIZE");
         return 1;
     }

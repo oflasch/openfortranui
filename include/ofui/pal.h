@@ -254,7 +254,26 @@ typedef ofui_status_t (*ofui_pal_canvas_draw_text_fn)(void *backend_data,
                                                       uint8_t r,
                                                       uint8_t g,
                                                       uint8_t b);
+typedef ofui_status_t (*ofui_pal_win_set_state_fn)(void *backend_data,
+                                                   uintptr_t handle,
+                                                   int32_t state);
+typedef ofui_status_t (*ofui_pal_win_set_parent_fn)(void *backend_data,
+                                                    uintptr_t child_handle,
+                                                    uintptr_t parent_handle);
+typedef ofui_status_t (*ofui_pal_ctrl_set_frame_fn)(void *backend_data,
+                                                    uintptr_t ctrl_handle,
+                                                    int32_t x,
+                                                    int32_t y,
+                                                    int32_t w,
+                                                    int32_t h);
 typedef void (*ofui_pal_ctrl_destroy_fn)(void *backend_data, uintptr_t ctrl_handle);
+
+enum ofui_win_state {
+    OFUI_WIN_RESTORE = 0,
+    OFUI_WIN_MINIMISE = 1,
+    OFUI_WIN_MAXIMISE = 2,
+    OFUI_WIN_SUPER_MAXIMISE = 3
+};
 
 struct ofui_pal {
     const char *name;
@@ -308,6 +327,9 @@ struct ofui_pal {
     ofui_pal_table_set_data_fn table_set_data;
     ofui_pal_tree_set_data_fn tree_set_data;
     ofui_pal_canvas_draw_text_fn canvas_draw_text;
+    ofui_pal_win_set_state_fn window_set_state;
+    ofui_pal_win_set_parent_fn window_set_parent;
+    ofui_pal_ctrl_set_frame_fn control_set_frame;
     ofui_pal_ctrl_destroy_fn control_destroy;
 };
 

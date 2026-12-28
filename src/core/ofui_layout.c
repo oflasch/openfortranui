@@ -39,9 +39,9 @@ static bool is_style_code(const char *c) {
 
 static bool is_metadata_code(const char *c) {
     static const char *const k_codes[] = {"ca", "lw", "mi", "sy", "ww", "mn", "em", "mb",
-                                          "tt", "sb", "id", "th", "if", "cc", "sc", "fr",
+                                          "tt", "id", "th", "if", "cc", "sc", "fr",
                                           "aw", "ch", "co", "il", "fl", "ud", "ac", "dl",
-                                          "dr", "es", "mv", "bk", "pv", "de", "nd", "nr"};
+                                          "dr", "es", "mv", "bk", "de", "nd", "nr"};
     return code_in_table(c, k_codes, sizeof(k_codes) / sizeof(k_codes[0]));
 }
 
@@ -204,6 +204,7 @@ ofui_status_t ofui_layout_solve(const ofui_alloc_t *alloc,
     int32_t max_h = 2 * m.pad_y;
     int32_t explicit_w = 0;
     int32_t explicit_h = 0;
+    bool has_statusbar = false;
 
     for (size_t i = 0u; i < ast->node_count; i++) {
         const ofui_node_t *n = &ast->nodes[i];
@@ -249,6 +250,16 @@ ofui_status_t ofui_layout_solve(const ofui_alloc_t *alloc,
                 return st;
             }
             cur_style = next_style;
+            continue;
+        }
+        if (strcmp(c, "pv") == 0) {
+            out_result->has_pivot = true;
+            out_result->pivot_x = cur_x;
+            out_result->pivot_y = cur_y;
+            continue;
+        }
+        if (strcmp(c, "sb") == 0) {
+            has_statusbar = true;
             continue;
         }
         if (is_metadata_code(c)) {
@@ -425,6 +436,9 @@ ofui_status_t ofui_layout_solve(const ofui_alloc_t *alloc,
         return OFUI_ERR_LAYOUT;
     }
 
+    if (has_statusbar) {
+        max_h += 24;
+    }
     int32_t final_w = explicit_w > max_w ? explicit_w : max_w;
     int32_t final_h = explicit_h > max_h ? explicit_h : max_h;
     align_rows(items, count, final_w, m.pad_x);

@@ -16,6 +16,10 @@ module clrwin
         type(c_funptr)     :: fn_ptr
     end type cw_callback_t
 
+    type, public :: cw_rfun_t
+        integer :: slot_id
+    end type cw_rfun_t
+
     abstract interface
         integer(c_int32_t) function cw_cb_noarg_i() bind(c)
             import c_int32_t
@@ -33,16 +37,26 @@ module clrwin
             import c_double
             real(c_double), value :: x
         end function cw_real_fn_i
+
+        real(kind=8) function cw_f95_real_fn_i(x)
+            real(kind=8), intent(in) :: x
+        end function cw_f95_real_fn_i
     end interface
 
     type :: cw_f95_slot_t
         procedure(cw_f95_noarg_i), pointer, nopass :: fn => null()
     end type cw_f95_slot_t
 
+    type :: cw_f95_rfun_slot_t
+        procedure(cw_f95_real_fn_i), pointer, nopass :: fn => null()
+    end type cw_f95_rfun_slot_t
+
     type(cw_f95_slot_t), save :: g_f95_slots(OFUI_F95_CB_MAX)
     integer, save :: g_f95_next = 0
+    integer, save :: g_f95_direct_slot = 1
+    type(cw_f95_rfun_slot_t), save :: g_f95_rfun_slot
 
-    public :: cw_cb, cw_cb_int, cw_cb_f95
+    public :: cw_cb, cw_cb_int, cw_cb_f95, cw_rfun_f95
     public :: winio$, winio
     public :: winop$, winop
     public :: window_update$, window_update
@@ -898,22 +912,14 @@ module clrwin
         integer(c_int32_t) function wkey_waiting() bind(c, name='ofui_cw_wkey_waiting')
             import c_int32_t
         end function wkey_waiting
-        subroutine add_menu_item$(hwnd, name, enable, check, cb) bind(c, name='ofui_cw_add_menu_item')
+        subroutine c_ofui_cw_add_menu_item(hwnd, name, enable, check, cb) bind(c, name='ofui_cw_add_menu_item')
             import c_char, c_int32_t, c_int64_t, cw_cb_noarg_i
             integer(c_int64_t), value :: hwnd
             character(len=*, kind=c_char), intent(in) :: name
             integer(c_int32_t), value :: enable
             integer(c_int32_t), value :: check
             procedure(cw_cb_noarg_i) :: cb
-        end subroutine add_menu_item$
-        subroutine add_menu_item(hwnd, name, enable, check, cb) bind(c, name='ofui_cw_add_menu_item')
-            import c_char, c_int32_t, c_int64_t, cw_cb_noarg_i
-            integer(c_int64_t), value :: hwnd
-            character(len=*, kind=c_char), intent(in) :: name
-            integer(c_int32_t), value :: enable
-            integer(c_int32_t), value :: check
-            procedure(cw_cb_noarg_i) :: cb
-        end subroutine add_menu_item
+        end subroutine c_ofui_cw_add_menu_item
         subroutine remove_menu_item$(hwnd) bind(c, name='ofui_cw_remove_menu_item')
             import c_int64_t
             integer(c_int64_t), value :: hwnd
@@ -958,18 +964,12 @@ module clrwin
             integer(c_int32_t), value :: panel
             character(len=*, kind=c_char), intent(in) :: text
         end subroutine set_status_text
-        subroutine add_accelerator$(hwnd, key, cb) bind(c, name='ofui_cw_add_accelerator')
+        subroutine c_ofui_cw_add_accelerator(hwnd, key, cb) bind(c, name='ofui_cw_add_accelerator')
             import c_char, c_int64_t, cw_cb_noarg_i
             integer(c_int64_t), value :: hwnd
             character(len=*, kind=c_char), intent(in) :: key
             procedure(cw_cb_noarg_i) :: cb
-        end subroutine add_accelerator$
-        subroutine add_accelerator(hwnd, key, cb) bind(c, name='ofui_cw_add_accelerator')
-            import c_char, c_int64_t, cw_cb_noarg_i
-            integer(c_int64_t), value :: hwnd
-            character(len=*, kind=c_char), intent(in) :: key
-            procedure(cw_cb_noarg_i) :: cb
-        end subroutine add_accelerator
+        end subroutine c_ofui_cw_add_accelerator
         subroutine remove_accelerator$(hwnd, key) bind(c, name='ofui_cw_remove_accelerator')
             import c_char, c_int64_t
             integer(c_int64_t), value :: hwnd
@@ -980,14 +980,10 @@ module clrwin
             integer(c_int64_t), value :: hwnd
             character(len=*, kind=c_char), intent(in) :: key
         end subroutine remove_accelerator
-        subroutine add_cursor_monitor$(cb) bind(c, name='ofui_cw_add_cursor_monitor')
+        subroutine c_ofui_cw_add_cursor_monitor(cb) bind(c, name='ofui_cw_add_cursor_monitor')
             import cw_cb_noarg_i
             procedure(cw_cb_noarg_i) :: cb
-        end subroutine add_cursor_monitor$
-        subroutine add_cursor_monitor(cb) bind(c, name='ofui_cw_add_cursor_monitor')
-            import cw_cb_noarg_i
-            procedure(cw_cb_noarg_i) :: cb
-        end subroutine add_cursor_monitor
+        end subroutine c_ofui_cw_add_cursor_monitor
         subroutine remove_cursor_monitor$(cb) bind(c, name='ofui_cw_remove_cursor_monitor')
             import cw_cb_noarg_i
             procedure(cw_cb_noarg_i) :: cb
@@ -996,14 +992,10 @@ module clrwin
             import cw_cb_noarg_i
             procedure(cw_cb_noarg_i) :: cb
         end subroutine remove_cursor_monitor
-        subroutine add_focus_monitor$(cb) bind(c, name='ofui_cw_add_focus_monitor')
+        subroutine c_ofui_cw_add_focus_monitor(cb) bind(c, name='ofui_cw_add_focus_monitor')
             import cw_cb_noarg_i
             procedure(cw_cb_noarg_i) :: cb
-        end subroutine add_focus_monitor$
-        subroutine add_focus_monitor(cb) bind(c, name='ofui_cw_add_focus_monitor')
-            import cw_cb_noarg_i
-            procedure(cw_cb_noarg_i) :: cb
-        end subroutine add_focus_monitor
+        end subroutine c_ofui_cw_add_focus_monitor
         subroutine remove_focus_monitor$(cb) bind(c, name='ofui_cw_remove_focus_monitor')
             import cw_cb_noarg_i
             procedure(cw_cb_noarg_i) :: cb
@@ -1012,14 +1004,10 @@ module clrwin
             import cw_cb_noarg_i
             procedure(cw_cb_noarg_i) :: cb
         end subroutine remove_focus_monitor
-        subroutine add_keyboard_monitor$(cb) bind(c, name='ofui_cw_add_keyboard_monitor')
+        subroutine c_ofui_cw_add_keyboard_monitor(cb) bind(c, name='ofui_cw_add_keyboard_monitor')
             import cw_cb_noarg_i
             procedure(cw_cb_noarg_i) :: cb
-        end subroutine add_keyboard_monitor$
-        subroutine add_keyboard_monitor(cb) bind(c, name='ofui_cw_add_keyboard_monitor')
-            import cw_cb_noarg_i
-            procedure(cw_cb_noarg_i) :: cb
-        end subroutine add_keyboard_monitor
+        end subroutine c_ofui_cw_add_keyboard_monitor
         subroutine remove_keyboard_monitor$(cb) bind(c, name='ofui_cw_remove_keyboard_monitor')
             import cw_cb_noarg_i
             procedure(cw_cb_noarg_i) :: cb
@@ -2093,16 +2081,11 @@ module clrwin
             character(len=*, kind=c_char), intent(in) :: fmt
             character(len=*, kind=c_char), intent(in) :: sval
         end subroutine winop_str
-        subroutine winop_fun$(fmt, fun) bind(c, name='ofui_cw_winop_fun')
+        subroutine c_ofui_cw_winop_fun(fmt, fun) bind(c, name='ofui_cw_winop_fun')
             import c_char, cw_real_fn_i
             character(len=*, kind=c_char), intent(in) :: fmt
             procedure(cw_real_fn_i) :: fun
-        end subroutine winop_fun$
-        subroutine winop_fun(fmt, fun) bind(c, name='ofui_cw_winop_fun')
-            import c_char, cw_real_fn_i
-            character(len=*, kind=c_char), intent(in) :: fmt
-            procedure(cw_real_fn_i) :: fun
-        end subroutine winop_fun
+        end subroutine c_ofui_cw_winop_fun
         integer(c_int32_t) function change_plot_int$(id, opt, idx, dval) bind(c, name='ofui_cw_change_plot_int')
             import c_char, c_int32_t
             integer(c_int32_t), value :: id
@@ -2414,18 +2397,12 @@ module clrwin
             character(len=*, kind=c_char), intent(inout) :: path
             integer(c_int32_t), value :: flags
         end function c_ofui_cw_browse_for_folder1
-        integer(c_int32_t) function find_file$(dir, fname, cb) bind(c, name='ofui_cw_find_file')
+        integer(c_int32_t) function c_ofui_cw_find_file(dir, fname, cb) bind(c, name='ofui_cw_find_file')
             import c_char, c_int32_t, cw_cb_noarg_i
             character(len=*, kind=c_char), intent(in) :: dir
             character(len=*, kind=c_char), intent(in) :: fname
             procedure(cw_cb_noarg_i) :: cb
-        end function find_file$
-        integer(c_int32_t) function find_file(dir, fname, cb) bind(c, name='ofui_cw_find_file')
-            import c_char, c_int32_t, cw_cb_noarg_i
-            character(len=*, kind=c_char), intent(in) :: dir
-            character(len=*, kind=c_char), intent(in) :: fname
-            procedure(cw_cb_noarg_i) :: cb
-        end function find_file
+        end function c_ofui_cw_find_file
         subroutine set_open_dialog_path$(path) bind(c, name='ofui_cw_set_open_dialog_path')
             import c_char
             character(len=*, kind=c_char), intent(in) :: path
@@ -2512,28 +2489,17 @@ module clrwin
             import c_int32_t, c_int64_t
             integer(c_int64_t), value :: hdib
         end function clipboard_to_screen_block
-        subroutine set_timer$(hwnd, interval, cb) bind(c, name='ofui_cw_set_timer')
+        subroutine c_ofui_cw_set_timer(hwnd, interval, cb) bind(c, name='ofui_cw_set_timer')
             import c_double, c_int64_t, cw_cb_noarg_i
             integer(c_int64_t), value :: hwnd
             real(c_double), value :: interval
             procedure(cw_cb_noarg_i) :: cb
-        end subroutine set_timer$
-        subroutine set_timer(hwnd, interval, cb) bind(c, name='ofui_cw_set_timer')
-            import c_double, c_int64_t, cw_cb_noarg_i
-            integer(c_int64_t), value :: hwnd
-            real(c_double), value :: interval
-            procedure(cw_cb_noarg_i) :: cb
-        end subroutine set_timer
-        subroutine kill_timer$(hwnd, cb) bind(c, name='ofui_cw_kill_timer')
+        end subroutine c_ofui_cw_set_timer
+        subroutine c_ofui_cw_kill_timer(hwnd, cb) bind(c, name='ofui_cw_kill_timer')
             import c_int64_t, cw_cb_noarg_i
             integer(c_int64_t), value :: hwnd
             procedure(cw_cb_noarg_i) :: cb
-        end subroutine kill_timer$
-        subroutine kill_timer(hwnd, cb) bind(c, name='ofui_cw_kill_timer')
-            import c_int64_t, cw_cb_noarg_i
-            integer(c_int64_t), value :: hwnd
-            procedure(cw_cb_noarg_i) :: cb
-        end subroutine kill_timer
+        end subroutine c_ofui_cw_kill_timer
         subroutine change_timer_interval$(hwnd, interval) bind(c, name='ofui_cw_change_timer_interval')
             import c_double, c_int64_t
             integer(c_int64_t), value :: hwnd
@@ -2720,14 +2686,10 @@ module clrwin
             integer(c_int32_t), value :: uid
             integer(c_int32_t), value :: num
         end function do_copies
-        integer(c_int32_t) function print_graphics$(cb) bind(c, name='ofui_cw_print_graphics')
+        integer(c_int32_t) function c_ofui_cw_print_graphics(cb) bind(c, name='ofui_cw_print_graphics')
             import c_int32_t, cw_cb_noarg_i
             procedure(cw_cb_noarg_i) :: cb
-        end function print_graphics$
-        integer(c_int32_t) function print_graphics(cb) bind(c, name='ofui_cw_print_graphics')
-            import c_int32_t, cw_cb_noarg_i
-            procedure(cw_cb_noarg_i) :: cb
-        end function print_graphics
+        end function c_ofui_cw_print_graphics
         subroutine print_graphics_page$() bind(c, name='ofui_cw_print_graphics_page')
         end subroutine print_graphics_page$
         subroutine print_graphics_page() bind(c, name='ofui_cw_print_graphics_page')
@@ -2832,6 +2794,87 @@ module clrwin
         end function close_svg
     end interface
 
+    interface add_menu_item$
+        procedure c_ofui_cw_add_menu_item
+        module procedure cw_add_menu_item_cb
+    end interface
+    interface add_menu_item
+        procedure c_ofui_cw_add_menu_item
+        module procedure cw_add_menu_item_cb
+    end interface
+    interface add_accelerator$
+        procedure c_ofui_cw_add_accelerator
+        module procedure cw_add_accelerator_cb
+    end interface
+    interface add_accelerator
+        procedure c_ofui_cw_add_accelerator
+        module procedure cw_add_accelerator_cb
+    end interface
+    interface add_cursor_monitor$
+        procedure c_ofui_cw_add_cursor_monitor
+        module procedure cw_add_cursor_monitor_cb
+    end interface
+    interface add_cursor_monitor
+        procedure c_ofui_cw_add_cursor_monitor
+        module procedure cw_add_cursor_monitor_cb
+    end interface
+    interface add_focus_monitor$
+        procedure c_ofui_cw_add_focus_monitor
+        module procedure cw_add_focus_monitor_cb
+    end interface
+    interface add_focus_monitor
+        procedure c_ofui_cw_add_focus_monitor
+        module procedure cw_add_focus_monitor_cb
+    end interface
+    interface add_keyboard_monitor$
+        procedure c_ofui_cw_add_keyboard_monitor
+        module procedure cw_add_keyboard_monitor_cb
+    end interface
+    interface add_keyboard_monitor
+        procedure c_ofui_cw_add_keyboard_monitor
+        module procedure cw_add_keyboard_monitor_cb
+    end interface
+    interface winop_fun$
+        procedure c_ofui_cw_winop_fun
+        module procedure cw_winop_fun_f95
+    end interface
+    interface winop_fun
+        procedure c_ofui_cw_winop_fun
+        module procedure cw_winop_fun_f95
+    end interface
+    interface find_file$
+        procedure c_ofui_cw_find_file
+        module procedure cw_find_file_cb
+    end interface
+    interface find_file
+        procedure c_ofui_cw_find_file
+        module procedure cw_find_file_cb
+    end interface
+    interface set_timer$
+        procedure c_ofui_cw_set_timer
+        module procedure cw_set_timer_cb
+    end interface
+    interface set_timer
+        procedure c_ofui_cw_set_timer
+        module procedure cw_set_timer_cb
+    end interface
+    interface kill_timer$
+        procedure c_ofui_cw_kill_timer
+        module procedure cw_kill_timer_cb
+    end interface
+    interface kill_timer
+        procedure c_ofui_cw_kill_timer
+        module procedure cw_kill_timer_cb
+    end interface
+    interface print_graphics$
+        procedure c_ofui_cw_print_graphics
+        module procedure cw_print_graphics_cb
+    end interface
+    interface print_graphics
+        procedure c_ofui_cw_print_graphics
+        module procedure cw_print_graphics_cb
+    end interface
+
 contains
     type(cw_callback_t) function cw_cb(fn)
         procedure(cw_cb_noarg_i) :: fn
@@ -2865,6 +2908,92 @@ contains
         cw_cb_f95%slot_id = int(g_f95_next, c_int32_t)
         cw_cb_f95%fn_ptr = c_funloc(cw_f95_trampoline)
     end function cw_cb_f95
+
+    integer(c_int32_t) function cw_f95_direct_trampoline() bind(c)
+        cw_f95_direct_trampoline = int(g_f95_slots(g_f95_direct_slot)%fn(), c_int32_t)
+    end function cw_f95_direct_trampoline
+
+    real(c_double) function cw_f95_rfun_trampoline(x) bind(c)
+        real(c_double), value :: x
+        real(kind=8) :: xv
+        xv = real(x, kind=8)
+        cw_f95_rfun_trampoline = real(g_f95_rfun_slot%fn(xv), c_double)
+    end function cw_f95_rfun_trampoline
+
+    type(cw_rfun_t) function cw_rfun_f95(fn)
+        procedure(cw_f95_real_fn_i) :: fn
+        g_f95_rfun_slot%fn => fn
+        cw_rfun_f95%slot_id = 1
+    end function cw_rfun_f95
+
+    subroutine cw_add_menu_item_cb(hwnd, name, enable, check, cb)
+        integer(c_int64_t), value :: hwnd
+        character(len=*), intent(in) :: name
+        integer(c_int32_t), value :: enable, check
+        type(cw_callback_t), intent(in) :: cb
+        g_f95_direct_slot = int(cb%slot_id)
+        call c_ofui_cw_add_menu_item(hwnd, name, enable, check, cw_f95_direct_trampoline)
+    end subroutine cw_add_menu_item_cb
+
+    subroutine cw_add_accelerator_cb(hwnd, key, cb)
+        integer(c_int64_t), value :: hwnd
+        character(len=*), intent(in) :: key
+        type(cw_callback_t), intent(in) :: cb
+        g_f95_direct_slot = int(cb%slot_id)
+        call c_ofui_cw_add_accelerator(hwnd, key, cw_f95_direct_trampoline)
+    end subroutine cw_add_accelerator_cb
+
+    subroutine cw_add_cursor_monitor_cb(cb)
+        type(cw_callback_t), intent(in) :: cb
+        g_f95_direct_slot = int(cb%slot_id)
+        call c_ofui_cw_add_cursor_monitor(cw_f95_direct_trampoline)
+    end subroutine cw_add_cursor_monitor_cb
+
+    subroutine cw_add_focus_monitor_cb(cb)
+        type(cw_callback_t), intent(in) :: cb
+        g_f95_direct_slot = int(cb%slot_id)
+        call c_ofui_cw_add_focus_monitor(cw_f95_direct_trampoline)
+    end subroutine cw_add_focus_monitor_cb
+
+    subroutine cw_add_keyboard_monitor_cb(cb)
+        type(cw_callback_t), intent(in) :: cb
+        g_f95_direct_slot = int(cb%slot_id)
+        call c_ofui_cw_add_keyboard_monitor(cw_f95_direct_trampoline)
+    end subroutine cw_add_keyboard_monitor_cb
+
+    subroutine cw_winop_fun_f95(fmt, fun)
+        character(len=*), intent(in) :: fmt
+        type(cw_rfun_t), intent(in) :: fun
+        if (fun%slot_id > 0) call c_ofui_cw_winop_fun(fmt, cw_f95_rfun_trampoline)
+    end subroutine cw_winop_fun_f95
+
+    integer(c_int32_t) function cw_find_file_cb(dir, fname, cb)
+        character(len=*), intent(in) :: dir, fname
+        type(cw_callback_t), intent(in) :: cb
+        g_f95_direct_slot = int(cb%slot_id)
+        cw_find_file_cb = c_ofui_cw_find_file(dir, fname, cw_f95_direct_trampoline)
+    end function cw_find_file_cb
+
+    subroutine cw_set_timer_cb(hwnd, interval, cb)
+        integer(c_int64_t), value :: hwnd
+        real(c_double), value :: interval
+        type(cw_callback_t), intent(in) :: cb
+        g_f95_direct_slot = int(cb%slot_id)
+        call c_ofui_cw_set_timer(hwnd, interval, cw_f95_direct_trampoline)
+    end subroutine cw_set_timer_cb
+
+    subroutine cw_kill_timer_cb(hwnd, cb)
+        integer(c_int64_t), value :: hwnd
+        type(cw_callback_t), intent(in) :: cb
+        g_f95_direct_slot = int(cb%slot_id)
+        call c_ofui_cw_kill_timer(hwnd, cw_f95_direct_trampoline)
+    end subroutine cw_kill_timer_cb
+
+    integer(c_int32_t) function cw_print_graphics_cb(cb)
+        type(cw_callback_t), intent(in) :: cb
+        g_f95_direct_slot = int(cb%slot_id)
+        cw_print_graphics_cb = c_ofui_cw_print_graphics(cw_f95_direct_trampoline)
+    end function cw_print_graphics_cb
 
     function clearwin_string$(key) result(res)
         character(len=*), intent(in) :: key

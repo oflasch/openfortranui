@@ -49,7 +49,10 @@ ofui_status_t ofui_runtime_get_window_rect(const ofui_runtime_t *rt,
                                            int32_t *out_h);
 void ofui_runtime_run_until_closed(ofui_runtime_t *rt);
 void ofui_runtime_yield(ofui_runtime_t *rt);
+void ofui_runtime_stop_modal(ofui_runtime_t *rt);
 void ofui_runtime_stop_all(ofui_runtime_t *rt);
+ofui_status_t ofui_runtime_set_window_state(ofui_runtime_t *rt, int32_t win_id, int32_t state);
+ofui_status_t ofui_runtime_arrange_windows(ofui_runtime_t *rt, int32_t mode);
 int64_t ofui_runtime_get_window_handle(const ofui_runtime_t *rt, int32_t win_id);
 
 void ofui_runtime_set_event_state(ofui_runtime_t *rt, const ofui_event_state_t *ev);

@@ -53,6 +53,9 @@ typedef struct ofui_layout_result {
     int32_t window_x;
     int32_t window_y;
     bool has_explicit_pos;
+    bool has_pivot;
+    int32_t pivot_x;
+    int32_t pivot_y;
     uint32_t page_count;
 } ofui_layout_result_t;
 

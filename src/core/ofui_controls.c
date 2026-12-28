@@ -164,7 +164,6 @@ static bool apply_ctrl_modifier(const ofui_node_t *n) {
         {"cv", OFUI_MOD_STYLE},   {"dc", OFUI_MOD_SERVICE},
         {"fs", OFUI_MOD_SERVICE}, {"ft", OFUI_MOD_SERVICE},
         {"ga", OFUI_MOD_LAYOUT},  {"he", OFUI_MOD_SERVICE},
-        {"nd", OFUI_MOD_LAYOUT},  {"nr", OFUI_MOD_LAYOUT},
         {"pv", OFUI_MOD_LAYOUT},  {"ss", OFUI_MOD_SERVICE},
         {"tl", OFUI_MOD_LAYOUT},  {"ud", OFUI_MOD_SERVICE}
     };
@@ -209,12 +208,30 @@ static void sync_single_ctrl_from_arg(const ofui_pal_t *pal, ofui_ctrl_t *ctrl) 
     if (ctrl->kind == OFUI_CTRL_EDIT_INT) {
         int64_t iv = 0;
         if (ofui_arg_read_int(&ctrl->bound_arg, &iv) == OFUI_OK) {
-            snprintf(ctrl->text_value, sizeof(ctrl->text_value), "%lld", (long long)iv);
+            if (ctrl->num_fmt == 'x') {
+                snprintf(ctrl->text_value, sizeof(ctrl->text_value), "%*llX",
+                         ctrl->has_width ? ctrl->width : 0, (unsigned long long)iv);
+            } else if (ctrl->has_width) {
+                snprintf(ctrl->text_value, sizeof(ctrl->text_value), "%*lld", ctrl->width,
+                         (long long)iv);
+            } else {
+                snprintf(ctrl->text_value, sizeof(ctrl->text_value), "%lld", (long long)iv);
+            }
         }
     } else if (ctrl->kind == OFUI_CTRL_EDIT_REAL) {
         double rv = 0.0;
         if (ofui_arg_read_real(&ctrl->bound_arg, &rv) == OFUI_OK) {
-            snprintf(ctrl->text_value, sizeof(ctrl->text_value), "%g", rv);
+            int w = ctrl->has_width ? ctrl->width : 0;
+            int p = ctrl->has_precision ? ctrl->precision : 6;
+            if (ctrl->num_fmt == 'e') {
+                snprintf(ctrl->text_value, sizeof(ctrl->text_value), "%*.*e", w, p, rv);
+            } else if (ctrl->num_fmt == 'f' && (ctrl->has_width || ctrl->has_precision)) {
+                snprintf(ctrl->text_value, sizeof(ctrl->text_value), "%*.*f", w, p, rv);
+            } else if (ctrl->num_fmt == 'g' && (ctrl->has_width || ctrl->has_precision)) {
+                snprintf(ctrl->text_value, sizeof(ctrl->text_value), "%*.*g", w, p, rv);
+            } else {
+                snprintf(ctrl->text_value, sizeof(ctrl->text_value), "%g", rv);
+            }
         }
     } else if (ctrl->kind == OFUI_CTRL_EDIT_STR || ctrl->kind == OFUI_CTRL_STATIC) {
         (void)ofui_arg_read_str(&ctrl->bound_arg, ctrl->text_value, sizeof(ctrl->text_value), true,
@@ -316,7 +333,7 @@ static void form_on_click(void *user_data, int32_t ctrl_id) {
     int32_t ret = 1;
     (void)ofui_form_click_button(form, ctrl_id, &ret);
     if (ret == 0) {
-        ofui_runtime_stop_all(ofui_runtime_default_get());
+        ofui_runtime_stop_modal(ofui_runtime_default_get());
     }
 }
 
@@ -424,6 +441,11 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
     memset(form, 0, sizeof(*form));
     form->ctx = ctx;
     form->window_handle = window_handle;
+    form->base_w = layout.window_w;
+    form->base_h = layout.window_h;
+    form->has_pivot = layout.has_pivot;
+    form->pivot_x = layout.pivot_x;
+    form->pivot_y = layout.pivot_y;
 
     const ofui_pal_t *pal = ofui_ctx_pal(ctx);
 
@@ -455,6 +477,8 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
     char pending_tt[128] = "";
     bool pending_focus = false;
     bool pending_disabled = false;
+    bool pending_nd = false;
+    bool pending_nr = false;
     bool has_pending_il = false;
     int64_t pending_il_min = 0, pending_il_max = 0;
     bool has_pending_fl = false;
@@ -502,6 +526,12 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
         } else if (strcmp(n->code, "de") == 0) {
             pending_disabled = (n->flags & OFUI_FLAG_TILDE) == 0u;
             continue;
+        } else if (strcmp(n->code, "nd") == 0) {
+            pending_nd = true;
+            continue;
+        } else if (strcmp(n->code, "nr") == 0) {
+            pending_nr = true;
+            continue;
         } else if (strcmp(n->code, "il") == 0 && n->item_count == 2u) {
             char b0[32], b1[32];
             ofui_sv_copy_to_buf(n->items[0].value, b0, sizeof(b0));
@@ -528,6 +558,22 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             }
             ctrl.read_only = ro;
             ctrl.password = (n->flags & OFUI_FLAG_STAR) != 0u;
+            ctrl.has_width = n->has_width;
+            ctrl.width = n->width;
+            ctrl.has_precision = n->has_precision;
+            ctrl.precision = n->precision;
+            if (strcmp(n->code, "wx") == 0) {
+                ctrl.num_fmt = 'x';
+            } else if (strcmp(n->code, "we") == 0) {
+                ctrl.num_fmt = 'e';
+            } else if (strcmp(n->code, "wg") == 0) {
+                ctrl.num_fmt = 'g';
+            } else if (strcmp(n->code, "wf") == 0 || strcmp(n->code, "rf") == 0 ||
+                       strcmp(n->code, "df") == 0) {
+                ctrl.num_fmt = 'f';
+            } else {
+                ctrl.num_fmt = 'd';
+            }
             if (is_cb && n->item_count >= 2u && ofui_std_cb_exists(n->items[1].value)) {
                 ofui_sv_copy_to_buf(n->items[0].value, ctrl.label, sizeof(ctrl.label));
                 ofui_sv_copy_to_buf(n->items[1].value, ctrl.std_callback, sizeof(ctrl.std_callback));
@@ -587,6 +633,10 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
         }
         has_pending_id = false;
         pending_disabled = false;
+        ctrl.no_down = pending_nd;
+        ctrl.no_right = pending_nr;
+        pending_nd = false;
+        pending_nr = false;
         if (has_pending_il) {
             ctrl.has_int_limits = true;
             ctrl.int_min = pending_il_min;
@@ -611,6 +661,7 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
         for (size_t li = 0u;; li++) {
             if (layout.items[li].node_index == i) {
                 ctrl.rect = layout.items[li].rect;
+                ctrl.base_rect = ctrl.rect;
                 ctrl.style = layout.items[li].style;
                 break;
             }
@@ -905,4 +956,35 @@ void ofui_form_set_active(ofui_form_t *form) {
 
 ofui_form_t *ofui_form_get_active(void) {
     return g_active_form;
+}
+
+void ofui_form_apply_resize(ofui_form_t *form, int32_t new_w, int32_t new_h) {
+    if (form == NULL || !form->has_pivot) {
+        return;
+    }
+    int32_t dw = new_w > form->base_w ? (new_w - form->base_w) : 0;
+    int32_t dh = new_h > form->base_h ? (new_h - form->base_h) : 0;
+    const ofui_pal_t *pal = ofui_ctx_pal(form->ctx);
+    for (size_t i = 0u; i < form->control_count; i++) {
+        ofui_ctrl_t *c = &form->controls[i];
+        ofui_rect_t r = c->base_rect;
+        if (!c->no_right) {
+            if (r.x >= form->pivot_x) {
+                r.x += dw;
+            } else if (r.x + r.w > form->pivot_x) {
+                r.w += dw;
+            }
+        }
+        if (!c->no_down) {
+            if (r.y >= form->pivot_y) {
+                r.y += dh;
+            } else if (r.y + r.h > form->pivot_y) {
+                r.h += dh;
+            }
+        }
+        c->rect = r;
+        if (pal->control_set_frame != NULL && c->native_handle != 0u) {
+            (void)pal->control_set_frame(pal->backend_data, c->native_handle, r.x, r.y, r.w, r.h);
+        }
+    }
 }

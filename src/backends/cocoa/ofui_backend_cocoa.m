@@ -2105,6 +2105,64 @@ static ofui_status_t cocoa_canvas_draw_text(void *backend_data,
     return OFUI_OK;
 }
 
+static ofui_status_t cocoa_win_set_state(void *backend_data, uintptr_t handle, int32_t state) {
+    if (backend_data == NULL || handle == 0u) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    int slot = find_cocoa_slot(st, handle);
+    if (slot < 0) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    @autoreleasepool {
+        NSWindow *win = (__bridge NSWindow *)st->windows[slot];
+        if (state == OFUI_WIN_MINIMISE) {
+            st->offscreen_mode ? (void)win : [win miniaturize:nil];
+        } else if (state == OFUI_WIN_MAXIMISE || state == OFUI_WIN_SUPER_MAXIMISE) {
+            st->offscreen_mode ? (void)win : [win zoom:nil];
+        } else {
+            st->offscreen_mode ? (void)win : [win deminiaturize:nil];
+        }
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_win_set_parent(void *backend_data,
+                                          uintptr_t child_handle,
+                                          uintptr_t parent_handle) {
+    if (backend_data == NULL || child_handle == 0u || parent_handle == 0u) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    int cslot = find_cocoa_slot(st, child_handle);
+    int pslot = find_cocoa_slot(st, parent_handle);
+    if (cslot < 0 || pslot < 0) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    @autoreleasepool {
+        NSWindow *child = (__bridge NSWindow *)st->windows[cslot];
+        NSWindow *parent = (__bridge NSWindow *)st->windows[pslot];
+        st->offscreen_mode ? (void)child : [parent addChildWindow:child ordered:NSWindowAbove];
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_ctrl_set_frame(void *backend_data,
+                                          uintptr_t ctrl_handle,
+                                          int32_t x,
+                                          int32_t y,
+                                          int32_t w,
+                                          int32_t h) {
+    if (backend_data == NULL || ctrl_handle == 0u) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        [view setFrame:NSMakeRect((CGFloat)x, (CGFloat)y, (CGFloat)w, (CGFloat)h)];
+    }
+    return OFUI_OK;
+}
+
 static void cocoa_ctrl_destroy(void *backend_data, uintptr_t ctrl_handle) {
     if (backend_data == NULL || ctrl_handle == 0u) {
         return;
@@ -2171,6 +2229,9 @@ ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state) {
     pal.table_set_data = cocoa_table_set_data;
     pal.tree_set_data = cocoa_tree_set_data;
     pal.canvas_draw_text = cocoa_canvas_draw_text;
+    pal.window_set_state = cocoa_win_set_state;
+    pal.window_set_parent = cocoa_win_set_parent;
+    pal.control_set_frame = cocoa_ctrl_set_frame;
     pal.control_destroy = cocoa_ctrl_destroy;
     return pal;
 }

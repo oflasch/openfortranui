@@ -52,6 +52,14 @@ typedef struct ofui_ctrl {
     bool has_real_limits;
     double real_min;
     double real_max;
+    ofui_rect_t base_rect;
+    bool no_down;
+    bool no_right;
+    bool has_width;
+    int32_t width;
+    bool has_precision;
+    int32_t precision;
+    char num_fmt;
     ofui_style_t style;
     uintptr_t native_handle;
 } ofui_ctrl_t;
@@ -66,6 +74,11 @@ typedef struct ofui_form {
     uintptr_t box_handles[OFUI_FORM_MAX_BOXES];
     size_t box_count;
     int32_t focused_ctrl_id;
+    int32_t base_w;
+    int32_t base_h;
+    bool has_pivot;
+    int32_t pivot_x;
+    int32_t pivot_y;
 } ofui_form_t;
 
 ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
@@ -87,6 +100,7 @@ ofui_status_t ofui_form_click_button(ofui_form_t *form, int32_t ctrl_id, int32_t
 ofui_status_t ofui_form_sync_from_vars(ofui_form_t *form);
 ofui_status_t ofui_form_enable_ctrl(ofui_form_t *form, int32_t ctrl_id, bool enabled);
 ofui_status_t ofui_form_set_focus(ofui_form_t *form, int32_t ctrl_id);
+void ofui_form_apply_resize(ofui_form_t *form, int32_t new_w, int32_t new_h);
 
 /* Active form bridge for Fortran control routines */
 void ofui_form_set_active(ofui_form_t *form);

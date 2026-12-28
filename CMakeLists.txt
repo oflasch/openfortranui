@@ -296,6 +296,13 @@ if(OFUI_BUILD_TESTS)
     target_link_options(test_phase_r9_tex_plot PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase_r9_tex_plot COMMAND test_phase_r9_tex_plot)
 
+    add_executable(test_phase_r10_fidelity tests/unit/test_phase_r10_fidelity.c)
+    target_include_directories(test_phase_r10_fidelity PRIVATE tests/harness)
+    target_link_libraries(test_phase_r10_fidelity PRIVATE ofui_pal m)
+    target_compile_options(test_phase_r10_fidelity PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase_r10_fidelity PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase_r10_fidelity COMMAND test_phase_r10_fidelity)
+
     if(APPLE)
         add_executable(test_phase04_cocoa tests/backend/test_phase04_cocoa.c)
         target_include_directories(test_phase04_cocoa PRIVATE tests/harness)
