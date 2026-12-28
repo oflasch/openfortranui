@@ -4,8 +4,12 @@
 
 #include "ofui/ast.h"
 #include "ofui/chrome.h"
+#include "ofui/console.h"
 #include "ofui/controls.h"
+#include "ofui/editor.h"
+#include "ofui/gl_print.h"
 #include "ofui/registry.h"
+#include "ofui/services.h"
 
 typedef struct ofui_window_slot {
     bool open;
@@ -310,6 +314,24 @@ ofui_status_t ofui_runtime_open_window(ofui_runtime_t *rt,
             has_toolbar = true;
         } else if (strcmp(n->code, "sb") == 0) {
             has_statusbar = true;
+        } else if (strcmp(n->code, "ac") == 0 && n->raw_bracket.len > 0u) {
+            char kbuf[32];
+            ofui_sv_copy_to_buf(n->raw_bracket, kbuf, sizeof(kbuf));
+            (void)ofui_accel_add(ofui_console_default_get(), 0, kbuf, NULL);
+        } else if (strcmp(n->code, "dl") == 0) {
+            ofui_arg_t empty_cb;
+            memset(&empty_cb, 0, sizeof(empty_cb));
+            (void)ofui_svc_timer_set(ofui_services_default_get(), 1, 1000u, empty_cb);
+        } else if (strcmp(n->code, "dr") == 0) {
+            ofui_arg_t empty_cb;
+            memset(&empty_cb, 0, sizeof(empty_cb));
+            (void)ofui_svc_drop_register(ofui_services_default_get(), empty_cb);
+        } else if (strcmp(n->code, "rc") == 0) {
+            (void)ofui_cmd_register(ofui_console_default_get(), 1, NULL);
+        } else if (strcmp(n->code, "bk") == 0 || strcmp(n->code, "es") == 0 ||
+                   strcmp(n->code, "gp") == 0 || strcmp(n->code, "nw") == 0 ||
+                   strcmp(n->code, "uw") == 0) {
+            ofui_cb_reason_emit(ofui_kv_default_get(), "SETUP");
         }
     }
 
@@ -636,6 +658,12 @@ int64_t ofui_runtime_info_query(const ofui_runtime_t *rt, ofui_str_view_t key) {
     if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("GRAPHICS_DEPTH"))) {
         return active != NULL ? active->desc.h : ofui_kv_get_int(ofui_kv_default_get(), key);
     }
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("OPENGL_ALIVE"))) {
+        return ofui_gl_default_get()->attrs.width > 0 ? 1 : 0;
+    }
+    if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("SYSTEM_FONT_HEIGHT"))) {
+        return ofui_console_default_get()->font.pixel_h;
+    }
     return ofui_kv_get_int(ofui_kv_default_get(), key);
 }
 
@@ -653,6 +681,8 @@ void ofui_runtime_string_query(const ofui_runtime_t *rt,
     } else if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("CURRENT_MENU_ITEM")) &&
                rt->ev.current_menu_item[0] != '\0') {
         ofui_sv_copy_to_buf(ofui_sv_from_cstr(rt->ev.current_menu_item), out_buf, cap);
+    } else if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("EDITED_TEXT"))) {
+        (void)ofui_editor_get_text(ofui_editor_default_get(), out_buf, cap);
     } else if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("LAST_FORMAT"))) {
         ofui_sv_copy_to_buf(ofui_sv_from_cstr(rt->last_format), out_buf, cap);
     } else if (ofui_sv_equals_ci(key, ofui_sv_from_cstr("BACKEND_NAME"))) {

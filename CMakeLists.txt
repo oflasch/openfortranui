@@ -69,6 +69,7 @@ add_library(ofui_core STATIC
     src/core/ofui_win32_stubs.c
     src/core/ofui_registry.c
     src/core/ofui_editor.c
+    src/core/ofui_console.c
 )
 target_include_directories(ofui_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(ofui_core PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
@@ -271,6 +272,13 @@ if(OFUI_BUILD_TESTS)
     target_link_options(test_phase_r5_services PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase_r5_services COMMAND test_phase_r5_services)
 
+    add_executable(test_phase_r6_parity tests/unit/test_phase_r6_parity.c)
+    target_include_directories(test_phase_r6_parity PRIVATE tests/harness)
+    target_link_libraries(test_phase_r6_parity PRIVATE ofui_pal m)
+    target_compile_options(test_phase_r6_parity PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase_r6_parity PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase_r6_parity COMMAND test_phase_r6_parity)
+
     if(APPLE)
         add_executable(test_phase04_cocoa tests/backend/test_phase04_cocoa.c)
         target_include_directories(test_phase04_cocoa PRIVATE tests/harness)
@@ -385,7 +393,7 @@ if(OFUI_BUILD_TESTS)
     # Run deterministic headless unit/Fortran tests with OFUI_BACKEND=headless
     set_tests_properties(
         test_phase00_core test_phase02_arg_preproc test_phase04_runtime test_parity_core
-        test_phase_r3_editor test_phase_r4_graphics test_phase_r5_services
+        test_phase_r3_editor test_phase_r4_graphics test_phase_r5_services test_phase_r6_parity
         test_phase00_fortran test_phase02_clearwin test_phase04_windows
         test_phase05_controls_ftn test_phase06_controls_ext_ftn test_phase07_chrome_ftn
         test_phase08_containers_ftn test_phase09_services_ftn test_phase10_graphics_ftn

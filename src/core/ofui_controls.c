@@ -126,12 +126,51 @@ static bool classify_ctrl_code(const ofui_node_t *n,
         {"sh", OFUI_CONT_TABS},     {"lv", OFUI_CONT_LISTVIEW},
         {"gd", OFUI_CONT_GRID},     {"tv", OFUI_CONT_TREEVIEW},
         {"bv", OFUI_CONT_TREEVIEW}, {"gr", OFUI_CTRL_CANVAS},
-        {"pl", OFUI_CTRL_CANVAS},   {"og", OFUI_CTRL_OPENGL}
+        {"pl", OFUI_CTRL_CANVAS},   {"og", OFUI_CTRL_OPENGL},
+        {"cw", OFUI_EXT_MULTILINE}, {"bm", OFUI_CTRL_CANVAS},
+        {"gi", OFUI_CTRL_CANVAS},   {"wp", OFUI_CTRL_CANVAS},
+        {"ld", OFUI_CTRL_STATIC},   {"pd", OFUI_CTRL_STATIC},
+        {"eq", OFUI_CTRL_STATIC},   {"ht", OFUI_EXT_RICH_EDIT},
+        {"tx", OFUI_EXT_MULTILINE}, {"ty", OFUI_EXT_MULTILINE},
+        {"pb", OFUI_CONT_GRID},     {"dp", OFUI_CTRL_EDIT_INT},
+        {"fp", OFUI_CTRL_EDIT_REAL},{"ep", OFUI_EXT_COMBOBOX},
+        {"tp", OFUI_CTRL_EDIT_STR}, {"up", OFUI_CTRL_BUTTON},
+        {"bi", OFUI_CTRL_BITMAP_BUTTON}, {"gb", OFUI_EXT_SEPARATOR}
     };
     for (size_t i = 0u; i < sizeof(k_ext_map) / sizeof(k_ext_map[0]); i++) {
         if (strcmp(c, k_ext_map[i].code) == 0) {
-            *out_kind = OFUI_CTRL_EDIT_STR;
+            *out_kind = (k_ext_map[i].nkind <= (int32_t)OFUI_CTRL_EDIT_REAL)
+                            ? (ofui_ctrl_kind_t)k_ext_map[i].nkind
+                            : OFUI_CTRL_EDIT_STR;
             *out_native_kind = k_ext_map[i].nkind;
+            return true;
+        }
+    }
+    return false;
+}
+
+typedef enum ofui_mod_kind {
+    OFUI_MOD_LAYOUT = 1,
+    OFUI_MOD_STYLE = 2,
+    OFUI_MOD_SERVICE = 3
+} ofui_mod_kind_t;
+
+static bool apply_ctrl_modifier(const ofui_node_t *n) {
+    static const struct { const char *code; int32_t mkind; } k_mod_map[] = {
+        {"bd", OFUI_MOD_LAYOUT},  {"cl", OFUI_MOD_STYLE},
+        {"co", OFUI_MOD_STYLE},   {"cu", OFUI_MOD_SERVICE},
+        {"cv", OFUI_MOD_STYLE},   {"dc", OFUI_MOD_SERVICE},
+        {"fs", OFUI_MOD_SERVICE}, {"ft", OFUI_MOD_SERVICE},
+        {"ga", OFUI_MOD_LAYOUT},  {"he", OFUI_MOD_SERVICE},
+        {"nd", OFUI_MOD_LAYOUT},  {"nr", OFUI_MOD_LAYOUT},
+        {"pv", OFUI_MOD_LAYOUT},  {"ss", OFUI_MOD_SERVICE},
+        {"tl", OFUI_MOD_LAYOUT},  {"ud", OFUI_MOD_SERVICE}
+    };
+    for (size_t i = 0u; i < sizeof(k_mod_map) / sizeof(k_mod_map[0]); i++) {
+        if (strcmp(n->code, k_mod_map[i].code) == 0) {
+            if (strcmp(n->code, "ud") == 0 && n->raw_bracket.len > 0u) {
+                (void)ofui_kv_set_int(ofui_kv_default_get(), ofui_sv_from_cstr("USER_DATA"), 1);
+            }
             return true;
         }
     }
@@ -419,6 +458,8 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
                 has_pending_fl = true;
             }
             continue;
+        } else if (apply_ctrl_modifier(n)) {
+            continue;
         } else {
             bool ro = false, takes_arg = false, is_cb = false;
             if (!classify_ctrl_code(n, &ctrl.kind, &ctrl.native_kind, &ro, &takes_arg, &is_cb)) {
@@ -435,7 +476,9 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
                 ofui_sv_copy_to_buf(n->raw_bracket, ctrl.label, sizeof(ctrl.label));
             }
             if (ctrl.kind == OFUI_CTRL_STATIC) {
-                ofui_sv_copy_to_buf(n->raw_bracket, ctrl.text_value, sizeof(ctrl.text_value));
+                ofui_sv_copy_to_buf(
+                    strcmp(n->code, "pd") == 0 ? ofui_sv_from_cstr("\xC2\xA3") : n->raw_bracket,
+                    ctrl.text_value, sizeof(ctrl.text_value));
             }
             if (ctrl.kind == OFUI_CTRL_RADIO) {
                 if (!prev_was_radio) {

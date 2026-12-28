@@ -8,6 +8,7 @@
 
 #include "ofui/arg.h"
 #include "ofui/chrome.h"
+#include "ofui/console.h"
 #include "ofui/containers.h"
 #include "ofui/controls.h"
 #include "ofui/controls_ext.h"
@@ -100,7 +101,8 @@ void ofui_cw_yield_program_control(int32_t opt) {
 }
 
 void ofui_cw_do_command(int32_t cmd_id) {
-    g_cw.last_cmd_id = cmd_id; ofui_cb_reason_emit(ofui_kv_default_get(), "DO_COMMAND");
+    g_cw.last_cmd_id = cmd_id;
+    (void)ofui_cmd_dispatch(ofui_console_default_get(), cmd_id, NULL);
 }
 
 int32_t ofui_cw_clearwin_version(void) {
@@ -217,11 +219,14 @@ void ofui_cw_set_max_dialog_size(int32_t w, int32_t h) {
 }
 
 void ofui_cw_set_max_lines(int64_t hwnd, int32_t n) {
-    (void)hwnd; g_cw.max_lines = n;
+    (void)hwnd;
+    g_cw.max_lines = n;
+    ofui_console_set_max_lines(ofui_console_default_get(), n);
 }
 
 void ofui_cw_set_all_max_lines(int32_t n) {
     g_cw.max_lines = n;
+    ofui_console_set_max_lines(ofui_console_default_get(), n);
 }
 
 void ofui_cw_set_control_back_colour(int64_t hwnd, int32_t col) {
@@ -311,35 +316,46 @@ void ofui_cw_adjust_ib_sizes(int64_t hwnd) {
 }
 
 void ofui_cw_open_to_window(int32_t unit, int64_t hwnd) {
-    g_cw.io_unit = unit; g_cw.io_hwnd = hwnd;
+    g_cw.io_unit = unit;
+    g_cw.io_hwnd = hwnd;
+    ofui_console_open(ofui_console_default_get(), unit, hwnd);
 }
 
 void ofui_cw_win_coua(int64_t hwnd, const CFI_cdesc_t * str, int32_t n) {
-    (void)hwnd; (void)n; ofui_sv_copy_to_buf(ofui_cfi_char_view(str), g_cw.console_buf, sizeof(g_cw.console_buf));
+    (void)hwnd;
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(str), g_cw.console_buf, sizeof(g_cw.console_buf));
+    ofui_console_write(ofui_console_default_get(), g_cw.console_buf, n);
 }
 
 int32_t ofui_cw_win_getchar(int64_t hwnd) {
-    (void)hwnd; return g_cw.last_key;
+    (void)hwnd;
+    int32_t k = ofui_console_get_key(ofui_console_default_get());
+    return k != 0 ? k : g_cw.last_key;
 }
 
 void ofui_cw_win_getline(int64_t hwnd, CFI_cdesc_t * line) {
-    (void)hwnd; ofui_cfi_write_char(line, ofui_sv_from_cstr(g_cw.console_buf));
+    (void)hwnd;
+    char buf[256];
+    ofui_console_getline(ofui_console_default_get(), buf, sizeof(buf));
+    ofui_cfi_write_char(line, ofui_sv_from_cstr(buf));
 }
 
 int32_t ofui_cw_get_wkey(void) {
-    return g_cw.last_key;
+    int32_t k = ofui_console_get_key(ofui_console_default_get());
+    return k != 0 ? k : g_cw.last_key;
 }
 
 int32_t ofui_cw_get_wkey1(void) {
-    return g_cw.last_key;
+    return ofui_cw_get_wkey();
 }
 
 void ofui_cw_feed_wkeyboard(int32_t key, int32_t * err) {
-    g_cw.last_key = key; *err = 0;
+    g_cw.last_key = key;
+    *err = (key != 0 && ofui_console_feed_key(ofui_console_default_get(), key) != OFUI_OK) ? 1 : 0;
 }
 
 int32_t ofui_cw_wkey_waiting(void) {
-    return g_cw.last_key != 0 ? 1 : 0;
+    return ofui_console_key_waiting(ofui_console_default_get()) ? 1 : 0;
 }
 
 void ofui_cw_add_menu_item(int64_t hwnd, const CFI_cdesc_t * name, int32_t enable, int32_t check, ofui_cw_cb_fn cb) {
@@ -402,35 +418,47 @@ void ofui_cw_set_status_text(int64_t hwnd, int32_t panel, const CFI_cdesc_t * te
 }
 
 void ofui_cw_add_accelerator(int64_t hwnd, const CFI_cdesc_t * key, ofui_cw_cb_fn cb) {
-    (void)hwnd; (void)ofui_cfi_char_view(key); (void)cb; g_cw.accel_count++;
+    char k[32];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(key), k, sizeof(k));
+    (void)ofui_accel_add(ofui_console_default_get(), hwnd, k, cb);
+    g_cw.accel_count++;
 }
 
 void ofui_cw_remove_accelerator(int64_t hwnd, const CFI_cdesc_t * key) {
-    (void)hwnd; (void)ofui_cfi_char_view(key); g_cw.accel_count--;
+    char k[32];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(key), k, sizeof(k));
+    (void)ofui_accel_remove(ofui_console_default_get(), hwnd, k);
+    g_cw.accel_count--;
 }
 
 void ofui_cw_add_cursor_monitor(ofui_cw_cb_fn cb) {
-    (void)cb; g_cw.monitor_count++;
+    (void)ofui_monitor_add(ofui_console_default_get(), OFUI_MON_CURSOR, cb);
+    g_cw.monitor_count++;
 }
 
 void ofui_cw_remove_cursor_monitor(ofui_cw_cb_fn cb) {
-    (void)cb; g_cw.monitor_count--;
+    (void)ofui_monitor_remove(ofui_console_default_get(), OFUI_MON_CURSOR, cb);
+    g_cw.monitor_count--;
 }
 
 void ofui_cw_add_focus_monitor(ofui_cw_cb_fn cb) {
-    (void)cb; g_cw.monitor_count++;
+    (void)ofui_monitor_add(ofui_console_default_get(), OFUI_MON_FOCUS, cb);
+    g_cw.monitor_count++;
 }
 
 void ofui_cw_remove_focus_monitor(ofui_cw_cb_fn cb) {
-    (void)cb; g_cw.monitor_count--;
+    (void)ofui_monitor_remove(ofui_console_default_get(), OFUI_MON_FOCUS, cb);
+    g_cw.monitor_count--;
 }
 
 void ofui_cw_add_keyboard_monitor(ofui_cw_cb_fn cb) {
-    (void)cb; g_cw.monitor_count++;
+    (void)ofui_monitor_add(ofui_console_default_get(), OFUI_MON_KEYBOARD, cb);
+    g_cw.monitor_count++;
 }
 
 void ofui_cw_remove_keyboard_monitor(ofui_cw_cb_fn cb) {
-    (void)cb; g_cw.monitor_count--;
+    (void)ofui_monitor_remove(ofui_console_default_get(), OFUI_MON_KEYBOARD, cb);
+    g_cw.monitor_count--;
 }
 
 void ofui_cw_set_cursor_waiting(int32_t wait) {
@@ -496,90 +524,115 @@ void ofui_cw_change_help_text(int64_t hwnd, const CFI_cdesc_t * text) {
 }
 
 void ofui_cw_auto_scale_font(void) {
+    ofui_console_default_get()->font.auto_scale = true;
     g_cw.font_auto_scale = true;
 }
 
 void ofui_cw_bold_font(int32_t active) {
+    ofui_console_default_get()->font.bold = (active != 0);
     g_cw.font_bold = (active != 0);
 }
 
 void ofui_cw_italic_font(int32_t ital) {
+    ofui_console_default_get()->font.italic = (ital != 0);
     g_cw.font_italic = (ital != 0);
 }
 
 void ofui_cw_underline_font(int32_t active) {
+    ofui_console_default_get()->font.underline = (active != 0);
     g_cw.font_underline = (active != 0);
 }
 
 void ofui_cw_rotate_font(double rot) {
+    ofui_console_default_get()->font.rotation = rot;
     g_cw.font_rot = rot;
 }
 
 void ofui_cw_scale_font(double sz) {
+    ofui_console_default_get()->font.scale = sz;
     g_cw.font_scale = sz;
 }
 
 void ofui_cw_select_font(const CFI_cdesc_t * name) {
-    ofui_sv_copy_to_buf(ofui_cfi_char_view(name), g_cw.font_name, sizeof(g_cw.font_name));
+    ofui_str_view_t sv = ofui_cfi_char_view(name);
+    ofui_sv_copy_to_buf(sv, ofui_console_default_get()->font.name,
+                        sizeof(ofui_console_default_get()->font.name));
+    ofui_sv_copy_to_buf(sv, g_cw.font_name, sizeof(g_cw.font_name));
 }
 
 int32_t ofui_cw_select_font_id(int64_t id) {
-    g_cw.font_id = id; return 1;
+    ofui_console_default_get()->font.font_id = id;
+    g_cw.font_id = id;
+    return 1;
 }
 
 void ofui_cw_get_font_id(int64_t * id) {
-    *id = g_cw.font_id;
+    *id = ofui_console_default_get()->font.font_id;
 }
 
 void ofui_cw_get_font_name(CFI_cdesc_t * name, int32_t num) {
-    (void)num; ofui_cfi_write_char(name, ofui_sv_from_cstr(g_cw.font_name));
+    (void)num;
+    ofui_cfi_write_char(name, ofui_sv_from_cstr(ofui_console_default_get()->font.name));
 }
 
 void ofui_cw_getfontsize(int64_t hfont, int32_t * w, int32_t * h) {
-    (void)hfont; *w = g_cw.font_w; *h = g_cw.font_h;
+    (void)hfont;
+    *w = ofui_console_default_get()->font.pixel_w;
+    *h = ofui_console_default_get()->font.pixel_h;
 }
 
 void ofui_cw_font_metrics(int32_t * metrics) {
-    for (int i = 0; i < 20; i++) {
-        metrics[i] = 0;
-    }
-    metrics[0] = g_cw.font_h;
-    metrics[5] = g_cw.font_w;
+    ofui_font_compute_metrics(&ofui_console_default_get()->font, metrics);
 }
 
 void ofui_cw_get_system_font(int32_t * h, int32_t * w, int32_t * esc, int32_t * ori, int32_t * wt, int32_t * it, int32_t * ul, CFI_cdesc_t * name) {
-    *h = 16; *w = 8; *esc = 0; *ori = 0; *wt = 400; *it = 0; *ul = 0; ofui_cfi_write_char(name, ofui_sv_from_cstr("System"));
+    const ofui_font_state_t *fs = &ofui_console_default_get()->font;
+    *h = fs->pixel_h; *w = fs->pixel_w; *esc = 0; *ori = 0;
+    *wt = fs->bold ? 700 : 400; *it = fs->italic ? 1 : 0; *ul = fs->underline ? 1 : 0;
+    ofui_cfi_write_char(name, ofui_sv_from_cstr(fs->name));
 }
 
 int32_t ofui_cw_get_text_height(const CFI_cdesc_t * s) {
-    (void)ofui_cfi_char_view(s); return g_cw.font_h;
+    int32_t h = 0;
+    ofui_font_measure_text(&ofui_console_default_get()->font, ofui_cfi_char_view(s), NULL, &h);
+    return h;
 }
 
 void ofui_cw_get_text_size(const CFI_cdesc_t * s, int32_t * w, int32_t * d) {
-    *w = (int32_t)ofui_cfi_char_view(s).len * g_cw.font_w; *d = g_cw.font_h;
+    ofui_font_measure_text(&ofui_console_default_get()->font, ofui_cfi_char_view(s), w, d);
 }
 
 void ofui_cw_gettextsize(int64_t hwnd, const CFI_cdesc_t * s, int32_t * w, int32_t * d) {
-    (void)hwnd; *w = (int32_t)ofui_cfi_char_view(s).len * g_cw.font_w; *d = g_cw.font_h;
+    (void)hwnd;
+    ofui_font_measure_text(&ofui_console_default_get()->font, ofui_cfi_char_view(s), w, d);
 }
 
 void ofui_cw_set_default_font(int64_t hfont) {
+    ofui_console_default_get()->font.font_id = hfont;
     g_cw.font_id = hfont;
 }
 
 void ofui_cw_set_default_proportional_font(void) {
+    ofui_sv_copy_to_buf(ofui_sv_from_cstr("Helvetica"), ofui_console_default_get()->font.name,
+                        sizeof(ofui_console_default_get()->font.name));
     ofui_sv_copy_to_buf(ofui_sv_from_cstr("Helvetica"), g_cw.font_name, sizeof(g_cw.font_name));
 }
 
 void ofui_cw_set_default_to_fixed_font(void) {
+    ofui_sv_copy_to_buf(ofui_sv_from_cstr("Courier"), ofui_console_default_get()->font.name,
+                        sizeof(ofui_console_default_get()->font.name));
     ofui_sv_copy_to_buf(ofui_sv_from_cstr("Courier"), g_cw.font_name, sizeof(g_cw.font_name));
 }
 
 void ofui_cw_size_in_pixels(int32_t h, int32_t w) {
+    ofui_console_default_get()->font.pixel_h = h;
+    ofui_console_default_get()->font.pixel_w = w;
     g_cw.font_h = h; g_cw.font_w = w;
 }
 
 void ofui_cw_size_in_points(int32_t h, int32_t w) {
+    ofui_console_default_get()->font.pixel_h = h;
+    ofui_console_default_get()->font.pixel_w = w;
     g_cw.font_h = h; g_cw.font_w = w;
 }
 

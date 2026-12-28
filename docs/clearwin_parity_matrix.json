@@ -10,8 +10,8 @@
       "official_syntax": "winio@('%ac[ key_description ]', cb_func )   external cb_func",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ac.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -30,8 +30,8 @@
       "official_syntax": "winio@('%aw',\u00a0 ctrl )   integer\u00a0 ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_aw.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -50,8 +50,8 @@
       "official_syntax": "winio@('%bd',\u00a0 left,\u00a0top,\u00a0right,\u00a0bottom )   double\u00a0precision\u00a0 left,top,right,bottom \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_bd.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -80,8 +80,8 @@
       "official_syntax": "winio@('%bi[ icon_name ]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_bi.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -90,8 +90,8 @@
       "official_syntax": "winio@('%bk')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_bk.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -100,8 +100,8 @@
       "official_syntax": "winio@('%bm[ bitmap_name ]')   winio@('%`bm',\u00a0 handle )   integer(7) \u00a0 handle \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_bm.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -190,8 +190,8 @@
       "official_syntax": "winio@('%ch[options]', ctrl )   integer\u00a0 ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ch.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -200,8 +200,8 @@
       "official_syntax": "winio@('%cl[ options ]', colour_values )   integer\u00a0 colour_values (3)\u00a0\u00a0\u00a0\u00a0\u00a0(output)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_cl.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -220,8 +220,8 @@
       "official_syntax": "winio@('%co[ options ]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_co.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -230,8 +230,8 @@
       "official_syntax": "winio@('%cu[ cursor_name ]')   winio@('%`cu',\u00a0 const )   integer(7)\u00a0 const \u00a0\u00a0\u00a0\u00a0\u00a0(input)   winio@('% N cu[ name1 ][ name2 ]\u00a0.\u00a0.\u00a0.\u00a0[ nameN ]', sel )   winio@('%` ",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_cu.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -240,8 +240,8 @@
       "official_syntax": "winio@('%cv', ctrl )   integer\u00a0 ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(output)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_cv.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -250,8 +250,8 @@
       "official_syntax": "winio@('% N.M cw[ options ]',\u00a0 fortran_unit )   winio@('%` N.M cw[ options ]',\u00a0 fortran_unit,\u00a0handle )   integer\u00a0 fortran_unit \u00a0\u00a0\u00a0\u00a0\u00a0(input)   integer(7) \u00a0 handl",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_cw.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -260,8 +260,8 @@
       "official_syntax": "winio@('%dc[ cursor_name ]')   winio@('%`dc',\u00a0 const )   integer(7) \u00a0 const \u00a0\u00a0\u00a0\u00a0\u00a0(input)   winio@('% Nd c[ name1 ][ name2 ]\u00a0.\u00a0.\u00a0.[ nameN ]', sel )   winio@('%` ",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_dc.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -310,8 +310,8 @@
       "official_syntax": "winio@('%dl', interval , cb_func )   double precision interval \u00a0\u00a0\u00a0\u00a0\u00a0(input)   external cb_func",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_dl.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -320,8 +320,8 @@
       "official_syntax": "winio@('%dp[Item Name]', CURRENT)   INTEGER CURRENT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_dp.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -330,8 +330,8 @@
       "official_syntax": "winio@('%dr', cb_func )   external\u00a0 cb_func",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_dr.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -390,8 +390,8 @@
       "official_syntax": "winio@('%ep[Item Name]', VALUES, N, CURRENT)   CHARACTER*(*) VALUES   INTEGER N, CURRENT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ep.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -400,8 +400,8 @@
       "official_syntax": "winio@('%eq[ equation ]',\u00a0 width ,\u00a0 height )   integer\u00a0 width ,\u00a0 height \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_eq.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -410,8 +410,8 @@
       "official_syntax": "winio@('%es')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_es.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -490,8 +490,8 @@
       "official_syntax": "winio@('%fp[Item Name]', CURRENT)   DOUBLE PRECISION CURRENT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_fp.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -500,8 +500,8 @@
       "official_syntax": "winio@('%fr',\u00a0 width ,\u00a0 height )   winio@('%`fr',\u00a0 width ,\u00a0 height,\u00a0ctrl )   integer\u00a0 width ,\u00a0 height \u00a0\u00a0\u00a0\u00a0\u00a0(input)   integer(7)\u00a0 ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(output)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_fr.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -510,8 +510,8 @@
       "official_syntax": "winio@('%fs[ path_name ]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_fs.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -520,8 +520,8 @@
       "official_syntax": "winio@('%ft[ filter_type ][ wild_card ]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ft.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -530,8 +530,8 @@
       "official_syntax": "winio@('% N ga', state1 ,\u00a0 state2 ,\u00a0.\u00a0.\u00a0,\u00a0 stateN )   integer\u00a0 state1 ,\u00a0 state2 ,\u00a0.\u00a0.,\u00a0 stateN \u00a0\u00a0\u00a0\u00a0\u00a0(output)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ga.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -540,8 +540,8 @@
       "official_syntax": "winio@('%gb[ title ]', wd, ht )   integer wd, ht",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_gb.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -570,8 +570,8 @@
       "official_syntax": "winio@('%gi[ gif_name ]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_gi.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -580,8 +580,8 @@
       "official_syntax": "winio@('%gp',\u00a0 x ,\u00a0 y )   integer\u00a0 x ,\u00a0 y \u00a0\u00a0\u00a0\u00a0\u00a0\u00a0(output)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_gp.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -600,8 +600,8 @@
       "official_syntax": "winio@('% n . m he[options]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_he.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -610,8 +610,8 @@
       "official_syntax": "winio@('% N.M ht[ start_topic ]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ht.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -710,8 +710,8 @@
       "official_syntax": "winio@('%ld[ options ]',\u00a0 rgb_value )   integer\u00a0 rgb_value\u00a0\u00a0\u00a0\u00a0\u00a0 (input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ld.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -830,8 +830,8 @@
       "official_syntax": "winio@('%nd')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_nd.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -850,8 +850,8 @@
       "official_syntax": "winio@('%nr')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_nr.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -870,8 +870,8 @@
       "official_syntax": "winio@('%nw', handle )   integer(7) handle (input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_nw.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -900,8 +900,8 @@
       "official_syntax": "winio@('% N . M pb[ options ]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_pb.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -910,8 +910,8 @@
       "official_syntax": "winio@('%pd')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_pd.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -950,8 +950,8 @@
       "official_syntax": "winio@('%pv')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_pv.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -970,8 +970,8 @@
       "official_syntax": "winio@('%rc', btn_index, cb_func )   INTEGER btn_index   EXTERNAL cb_func",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_rc.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -1140,8 +1140,8 @@
       "official_syntax": "winio@('%ss[ filename / section ]',\u00a0 ctrl )   integer\u00a0 ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ss.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -1250,8 +1250,8 @@
       "official_syntax": "winio@('% N tl',\u00a0 pos1 ,\u00a0 pos2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0 posN )   integer\u00a0 pos1 ,\u00a0 pos2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0 posN \u00a0\u00a0\u00a0\u00a0\u00a0(input)   winio@('% N` tl',\u00a0 pos1 ,\u00a0 pos2 ,\u00a0.\u00a0.\u00a0.\u00a0,\u00a0 posN )   doub",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_tl.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -1260,8 +1260,8 @@
       "official_syntax": "winio@('%tp[Item Name]', CURRENT)   CHARACTER(*) CURRENT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_tp.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -1300,8 +1300,8 @@
       "official_syntax": "winio@('% N . M tx[ options ]',\u00a0 text ,\u00a0 attrib ,\u00a0 ncols ,\u00a0 mrows )   character\u00a0 text ( ncols , mrows )\u00a0\u00a0\u00a0\u00a0\u00a0(input)   character\u00a0 attrib ( ncols , mrows )\u00a0\u00a0\u00a0\u00a0\u00a0(i",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_tx.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -1310,8 +1310,8 @@
       "official_syntax": "winio@('%ty[ colour ]')   winio@('%ty',\u00a0 rgb_value )   integer\u00a0 rgb_value \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ty.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -1320,8 +1320,8 @@
       "official_syntax": "winio@('%ud', loc(data1))",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ud.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -1340,8 +1340,8 @@
       "official_syntax": "winio@('%up[Item Name]', CB_FUNC)   EXTERNAL CB_FUNC",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_up.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -1350,8 +1350,8 @@
       "official_syntax": "winio@('%uw[class]',\u00a0 width ,\u00a0 height ,\u00a0 style ,\u00a0 xstyle ,\u00a0 hwnd )   integer\u00a0 width ,\u00a0 height ,\u00a0 style ,\u00a0 xstyle \u00a0\u00a0\u00a0\u00a0\u00a0(input)   integer(7)\u00a0 hwnd \u00a0\u00a0\u00a0\u00a0\u00a0(output)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_uw.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -1440,8 +1440,8 @@
       "official_syntax": "winio@('%wp[ bitmap_name ]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_wp.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Listed in ofui_registry.c only; no winio$ parser/layout/runtime/Cocoa implementation yet."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
@@ -2000,8 +2000,8 @@
       "official_syntax": "CLEARWIN_INFO@('ACTION_X')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2010,8 +2010,8 @@
       "official_syntax": "CLEARWIN_INFO@('ACTION_Y')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2020,8 +2020,8 @@
       "official_syntax": "CLEARWIN_INFO@('ACTIVE_EDIT_BOX')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2050,8 +2050,8 @@
       "official_syntax": "CLEARWIN_INFO@('COLUMN_NUMBER')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2080,8 +2080,8 @@
       "official_syntax": "CLEARWIN_INFO@('DRAGGED_ICON')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2090,8 +2090,8 @@
       "official_syntax": "CLEARWIN_INFO@('DROPPED_COUNT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2100,8 +2100,8 @@
       "official_syntax": "CLEARWIN_INFO@('DROPPED_CURRENT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2110,8 +2110,8 @@
       "official_syntax": "CLEARWIN_INFO@('DROPPED_ICON')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2120,8 +2120,8 @@
       "official_syntax": "CLEARWIN_INFO@('EDITABLE_LISTBOX_INDEX')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2130,8 +2130,8 @@
       "official_syntax": "CLEARWIN_INFO@('EDIT_KEY')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2150,8 +2150,8 @@
       "official_syntax": "CLEARWIN_INFO@('FILTER_ITEM_SELECTED')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2190,8 +2190,8 @@
       "official_syntax": "CLEARWIN_INFO@('GIF_MOUSE_X')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2200,8 +2200,8 @@
       "official_syntax": "CLEARWIN_INFO@('GIF_MOUSE_Y')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2220,8 +2220,8 @@
       "official_syntax": "CLEARWIN_INFO@('GRAPHICS_DEPTH')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2250,8 +2250,8 @@
       "official_syntax": "CLEARWIN_INFO@('GRAPHICS_MOUSEWHEEL_ROTATION')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2280,8 +2280,8 @@
       "official_syntax": "CLEARWIN_INFO@('GRAPHICS_RESIZING')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2290,8 +2290,8 @@
       "official_syntax": "CLEARWIN_INFO@('GRAPHICS_WIDTH')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2300,8 +2300,8 @@
       "official_syntax": "CLEARWIN_INFO@('INTERMEDIATE_SCROLL')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2310,8 +2310,8 @@
       "official_syntax": "CLEARWIN_INFO@('KEYBOARD_KEY')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2330,8 +2330,8 @@
       "official_syntax": "CLEARWIN_INFO@('LATEST_VARIABLE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2350,8 +2350,8 @@
       "official_syntax": "CLEARWIN_INFO@('LISTBOX_ITEM_SELECTED')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2370,8 +2370,8 @@
       "official_syntax": "CLEARWIN_INFO@('MAX_GRAPHS_PER_PLOT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2420,8 +2420,8 @@
       "official_syntax": "CLEARWIN_INFO@('OPENGL_ALIVE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2430,8 +2430,8 @@
       "official_syntax": "CLEARWIN_INFO@('OPENGL_DEPTH')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2450,8 +2450,8 @@
       "official_syntax": "CLEARWIN_INFO@('OPENGL_WIDTH')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2460,8 +2460,8 @@
       "official_syntax": "CLEARWIN_INFO@('PIXELS_PER_H_UNIT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2470,8 +2470,8 @@
       "official_syntax": "CLEARWIN_INFO@('PIXELS_PER_V_UNIT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2480,8 +2480,8 @@
       "official_syntax": "CLEARWIN_INFO@('POPUP_X')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2490,8 +2490,8 @@
       "official_syntax": "CLEARWIN_INFO@('POPUP_Y')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2500,8 +2500,8 @@
       "official_syntax": "CLEARWIN_INFO@('PRINTER_COLLATE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2520,8 +2520,8 @@
       "official_syntax": "CLEARWIN_INFO@('PRINTER_DEFAULT_FROM_PAGE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2530,8 +2530,8 @@
       "official_syntax": "CLEARWIN_INFO@('PRINTER_DEFAULT_MAX_PAGE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2540,8 +2540,8 @@
       "official_syntax": "CLEARWIN_INFO@('PRINTER_DEFAULT_MIN_PAGE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2550,8 +2550,8 @@
       "official_syntax": "CLEARWIN_INFO@('PRINTER_DEFAULT_TO_PAGE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2580,8 +2580,8 @@
       "official_syntax": "CLEARWIN_INFO@('PRINTER_PAGENUMBERS')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2590,8 +2590,8 @@
       "official_syntax": "CLEARWIN_INFO@('PRINTER_SELECTION')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2600,8 +2600,8 @@
       "official_syntax": "CLEARWIN_INFO@('ROW_NUMBER')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2610,8 +2610,8 @@
       "official_syntax": "CLEARWIN_INFO@('SCREEN_DEPTH')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2620,8 +2620,8 @@
       "official_syntax": "CLEARWIN_INFO@('SCREEN_NUM_COLOURS')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2630,8 +2630,8 @@
       "official_syntax": "CLEARWIN_INFO@('SCREEN_WIDTH')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2650,8 +2650,8 @@
       "official_syntax": "CLEARWIN_INFO@('SPIN_CONTROL_USED')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2660,8 +2660,8 @@
       "official_syntax": "CLEARWIN_INFO@('SYSTEM_FONT_HEIGHT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2670,8 +2670,8 @@
       "official_syntax": "CLEARWIN_INFO@('TEXT_ARRAY_CHAR')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2680,8 +2680,8 @@
       "official_syntax": "CLEARWIN_INFO@('TEXT_ARRAY_DEPTH')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2690,8 +2690,8 @@
       "official_syntax": "CLEARWIN_INFO@('TEXT_ARRAY_HEIGHT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2700,8 +2700,8 @@
       "official_syntax": "CLEARWIN_INFO@('TEXT_ARRAY_MOUSE_FLAGS')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2710,8 +2710,8 @@
       "official_syntax": "CLEARWIN_INFO@('TEXT_ARRAY_RESIZING')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2720,8 +2720,8 @@
       "official_syntax": "CLEARWIN_INFO@('TEXT_ARRAY_WIDTH')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2730,8 +2730,8 @@
       "official_syntax": "CLEARWIN_INFO@('TEXT_ARRAY_X')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2740,8 +2740,8 @@
       "official_syntax": "CLEARWIN_INFO@('TEXT_ARRAY_Y')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2760,8 +2760,8 @@
       "official_syntax": "CLEARWIN_INFO@('TREEVIEW_ITEM_SELECTED')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2770,8 +2770,8 @@
       "official_syntax": "CLEARWIN_INFO@('USER_DATA')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "info_key",
@@ -2780,8 +2780,8 @@
       "official_syntax": "CLEARWIN_INFO@('USER_WINDOW_DATA')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "string_key",
@@ -2790,8 +2790,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV store, but not consistently updated by real Cocoa events/dialogs."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "string_key",
@@ -2820,8 +2820,8 @@
       "official_syntax": "CLEARWIN_STRING@('CURRENT_TEXT_DOCUMENT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV store, but not consistently updated by real Cocoa events/dialogs."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "string_key",
@@ -2830,8 +2830,8 @@
       "official_syntax": "CLEARWIN_STRING@('CURRENT_TEXT_ITEM')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV store, but not consistently updated by real Cocoa events/dialogs."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "string_key",
@@ -2840,8 +2840,8 @@
       "official_syntax": "CLEARWIN_STRING@('CURRENT_TEXT_TITLE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV store, but not consistently updated by real Cocoa events/dialogs."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "string_key",
@@ -2880,8 +2880,8 @@
       "official_syntax": "CLEARWIN_STRING@('ERROR_REPORT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or dialogs."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "string_key",
@@ -3360,8 +3360,8 @@
       "official_syntax": "SUBROUTINE\u00a0ADD_ACCELERATOR@(\u00a0HWND,\u00a0KEY_NAME,\u00a0F\u00a0)   INTEGER(7) \u00a0HWND   CHARACTER(*)\u00a0KEY_NAME   EXTERNAL\u00a0F",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/add_accelerator_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -3370,8 +3370,8 @@
       "official_syntax": "SUBROUTINE\u00a0ADD_CURSOR_MONITOR@(\u00a0CB_FUNC\u00a0)   EXTERNAL\u00a0CB_FUNC",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/add_cursor_monitor_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -3380,8 +3380,8 @@
       "official_syntax": "SUBROUTINE\u00a0ADD_FOCUS_MONITOR@(\u00a0CB_FUNC\u00a0)   EXTERNAL\u00a0CB_FUNC",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/add_focus_monitor_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -3400,8 +3400,8 @@
       "official_syntax": "SUBROUTINE\u00a0ADD_HYPERTEXT@(\u00a0BUFFER,\u00a0SIZE,\u00a0HTEXTNAME\u00a0)   CHARACTER(*)\u00a0BUFFER,\u00a0HTEXTNAME   INTEGER\u00a0SIZE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/add_hypertext_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -3420,8 +3420,8 @@
       "official_syntax": "SUBROUTINE ADD_KEYBOARD_MONITOR@( CB_FUNC )   EXTERNAL CB_FUNC",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/add_keyboard_monitor_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -3440,8 +3440,8 @@
       "official_syntax": "winio@('% n . m ib[ options ]', bitmap_name , stat_ctrl , cb_func ,...)   CHARACTER(*) bitmap_name   integer stat_ctrl   external cb_func   Modifiers   Question mark (?) - A help s",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_ib.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -3470,8 +3470,8 @@
       "official_syntax": "SUBROUTINE AUTO_SCALE_FONT@()",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/auto_scale_font_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -3480,8 +3480,8 @@
       "official_syntax": "SUBROUTINE\u00a0BOLD_FONT@(\u00a0ACTIVE\u00a0)   INTEGER\u00a0ACTIVE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/bold_font_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -3500,8 +3500,8 @@
       "official_syntax": "SUBROUTINE\u00a0CHANGE_HELP_TEXT@(\u00a0HWND,\u00a0TEXT\u00a0)   INTEGER(7) \u00a0HWND   CHARACTER(*)\u00a0TEXT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/change_help_text_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -3510,8 +3510,8 @@
       "official_syntax": "SUBROUTINE\u00a0CHANGE_HYPERTEXT@(\u00a0HWND,\u00a0TOPICNAME\u00a0)   INTEGER(7) \u00a0HWND   CHARACTER(*)\u00a0TOPICNAME",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/change_hypertext_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -3590,8 +3590,8 @@
       "official_syntax": "SUBROUTINE\u00a0CLEAR_WINDOW@(HWND)   INTEGER(7)\u00a0HWND",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clear_window_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -3610,8 +3610,8 @@
       "official_syntax": "INTEGER(7) \u00a0FUNCTION\u00a0CLEARWIN_INFO@(\u00a0PARAM\u00a0)   CHARACTER(*)\u00a0PARAM",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -3620,8 +3620,8 @@
       "official_syntax": "CHARACTER(*)\u00a0FUNCTION\u00a0CLEARWIN_STRING@(\u00a0STR\u00a0)   CHARACTER(*)\u00a0STR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -3880,8 +3880,8 @@
       "official_syntax": "SUBROUTINE DO_COMMAND@(CMD_ID)   INTEGER CMD_ID",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/do_command_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -4220,8 +4220,8 @@
       "official_syntax": "SUBROUTINE\u00a0FEED_WKEYBOARD@(KEY,ERROR)   INTEGER\u00a0KEY,ERROR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/feed_wkeyboard_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -4280,8 +4280,8 @@
       "official_syntax": "SUBROUTINE\u00a0FONT_METRICS@(\u00a0METRICS\u00a0)   INTEGER\u00a0METRICS(20)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/font_metrics_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -4380,8 +4380,8 @@
       "official_syntax": "SUBROUTINE\u00a0GET_FONT_ID@(\u00a0ID\u00a0)   INTEGER(7)\u00a0ID",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_font_id_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -4390,8 +4390,8 @@
       "official_syntax": "SUBROUTINE\u00a0GET_FONT_NAME@(\u00a0NAME,\u00a0NUM\u00a0)   CHARACTER(*)\u00a0NAME   INTEGER\u00a0\u00a0\u00a0\u00a0\u00a0NUM",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_font_name_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -4400,8 +4400,8 @@
       "official_syntax": "SUBROUTINE GETFONTSIZE@(hfont, width, height)   INTEGER(7) hfont   INTEGER width,height !(output values)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/getfontsize_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -4520,8 +4520,8 @@
       "official_syntax": "SUBROUTINE\u00a0GET_SYSTEM_FONT@(LFHEIGHT,LFWIDTH,   +\u00a0LFESCAPEMENT,LFORIENTATION,LFWEIGHT,   +\u00a0LFITALIC,LFUNDERLINE,LFSTRIKEOUT,LFCHARSET,   +\u00a0LFOUTPRECISION,LFCLIPPRECISION,LFQUALITY,",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_system_font_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -4530,8 +4530,8 @@
       "official_syntax": "INTEGER FUNCTION GET_TEXT_HEIGHT@(string)   CHARACTER(LEN=*)::string",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_text_height_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -4540,8 +4540,8 @@
       "official_syntax": "SUBROUTINE\u00a0GET_TEXT_SIZE@(\u00a0STR,\u00a0WIDTH,\u00a0DEPTH\u00a0)   CHARACTER(*)\u00a0STR   INTEGER\u00a0WIDTH,DEPTH",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_text_size_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -4550,8 +4550,8 @@
       "official_syntax": "SUBROUTINE\u00a0GETTEXTSIZE@(\u00a0HWND, STR,\u00a0WIDTH,\u00a0DEPTH\u00a0)   INTEGER(7) hwnd   CHARACTER*(*)\u00a0STR   INTEGER\u00a0WIDTH,DEPTH",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/gettextsize_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -4590,8 +4590,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0GET_WKEY@(\u00a0)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_wkey_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -4600,8 +4600,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0GET_WKEY1@(\u00a0)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_wkey1_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -4720,8 +4720,8 @@
       "official_syntax": "SUBROUTINE\u00a0ITALIC_FONT@(\u00a0ITAL\u00a0)   INTEGER\u00a0\u00a0ITAL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/italic_font_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5020,8 +5020,8 @@
       "official_syntax": "SUBROUTINE\u00a0OPEN_TO_WINDOW@(UNIT,HWND)   INTEGER\u00a0UNIT   INTEGER(7) HWND",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/open_to_window_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5070,8 +5070,8 @@
       "official_syntax": "SUBROUTINE\u00a0PERMIT_ANOTHER_CALLBACK@(\u00a0)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/permit_another_callback_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5080,8 +5080,8 @@
       "official_syntax": "SUBROUTINE\u00a0PERMIT_CALLBACK_IN_WINDOW@( HWND\u00a0)   INTEGER(7) HWND",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/permit_callback_in_window_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5260,8 +5260,8 @@
       "official_syntax": "SUBROUTINE\u00a0REMOVE_ACCELERATOR@(\u00a0HWND,\u00a0KEY_NAME\u00a0)   INTEGER(7) \u00a0HWND   CHARACTER(*)\u00a0KEY_NAME",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/remove_accelerator_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5270,8 +5270,8 @@
       "official_syntax": "SUBROUTINE\u00a0REMOVE_CURSOR_MONITOR@(\u00a0CB_FUNC\u00a0)   EXTERNAL\u00a0CB_FUNC",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/remove_cursor_monitor_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5280,8 +5280,8 @@
       "official_syntax": "SUBROUTINE\u00a0REMOVE_FOCUS_MONITOR@(\u00a0CB_FUNC\u00a0)   EXTERNAL\u00a0CB_FUNC",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/remove_focus_monitor_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5300,8 +5300,8 @@
       "official_syntax": "SUBROUTINE REMOVE_KEYBOARD_MONITOR@( CB_FUNC )   EXTERNAL CB_FUNC",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/remove_keyboard_monitor_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5370,8 +5370,8 @@
       "official_syntax": "SUBROUTINE\u00a0ROTATE_FONT@(\u00a0ROT\u00a0)   DOUBLE\u00a0PRECISION\u00a0ROT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/rotate_font_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5380,8 +5380,8 @@
       "official_syntax": "SUBROUTINE\u00a0SCALE_FONT@(\u00a0SIZE\u00a0)   DOUBLE\u00a0PRECISION\u00a0SIZE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/scale_font_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5440,8 +5440,8 @@
       "official_syntax": "SUBROUTINE\u00a0SELECT_FONT@(\u00a0FONTNAME\u00a0)   CHARACTER(*)\u00a0FONTNAME",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/select_font_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5450,8 +5450,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0SELECT_FONT_ID@(\u00a0ID\u00a0)   INTEGER(7)\u00a0ID",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/select_font_id_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5500,8 +5500,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_ALL_MAX_LINES@(N)   INTEGER\u00a0N",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_all_max_lines_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5550,8 +5550,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0SET_CLEARWIN_STYLE@(\u00a0NEWSTYLE\u00a0)   INTEGER\u00a0NEWSTYLE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_clearwin_style_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5590,8 +5590,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_CURSOR_WAITING@(\u00a0WAIT\u00a0)   INTEGER\u00a0WAIT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_cursor_waiting_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5610,8 +5610,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_DEFAULT_FONT@(HFONT)   INTEGER(7)\u00a0HFONT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_default_font_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5620,8 +5620,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_DEFAULT_PROPORTIONAL_FONT@()",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_default_proportional_font_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5630,8 +5630,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_DEFAULT_TO_FIXED_FONT@()",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_default_to_fixed_font_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5700,8 +5700,8 @@
       "official_syntax": "winio@('%df',\u00a0 step )   double\u00a0precision\u00a0 step \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_df.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5760,8 +5760,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_MAX_LINES@(HWND,N)   INTEGER(7) \u00a0HWND   INTEGER N",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_max_lines_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5770,8 +5770,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_MAX_DIALOG_SIZE@( WIDTH, HEIGHT\u00a0)   INTEGER WIDTH, HEIGHT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_maximum_dialog_size_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5790,8 +5790,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_MOUSE_CURSOR_POSITION@(\u00a0HWND,\u00a0X,\u00a0Y\u00a0)   INTEGER(7) \u00a0HWND   INTEGER X,\u00a0Y",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_mouse_cursor_position_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5900,8 +5900,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/dlgrsc/notes.aspx#set_tooltip_text@",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5980,8 +5980,8 @@
       "official_syntax": "SUBROUTINE\u00a0SIZE_IN_PIXELS@(\u00a0HEIGHT,\u00a0WIDTH\u00a0)   INTEGER\u00a0HEIGHT,\u00a0WIDTH",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/size_in_pixels_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -5990,8 +5990,8 @@
       "official_syntax": "SUBROUTINE\u00a0SIZE_IN_POINTS@(\u00a0HEIGHT,\u00a0WIDTH\u00a0)   INTEGER\u00a0HEIGHT,\u00a0WIDTH",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/size_in_points_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6050,8 +6050,8 @@
       "official_syntax": "INTEGER FUNCTION START_PROCESS@( COMMAND, PARAMS )   CHARACTER(*) COMMAND,PARAMS",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/start_process_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6120,8 +6120,8 @@
       "official_syntax": "SUBROUTINE\u00a0UNDERLINE_FONT@(\u00a0ACTIVE\u00a0)   INTEGER\u00a0ACTIVE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/underline_font_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6130,8 +6130,8 @@
       "official_syntax": "winio@('% n rd[ option ]',\u00a0 value )   winio@('%~ n rd[ option ]',\u00a0 value,\u00a0grey_ctrl )   integer\u00a0 value \u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0(input/output)   integer\u00a0 grey_ctrl \u00a0\u00a0\u00a0\u00a0\u00a0(input)   Modifiers   Grave",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_rd.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6150,8 +6150,8 @@
       "official_syntax": "SUBROUTINE\u00a0UNFREEZE_WINDOW_CONTENTS@(\u00a0HWND\u00a0)   INTEGER(7) \u00a0HWND",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/unfreeze_window_contents_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6300,8 +6300,8 @@
       "official_syntax": "SUBROUTINE\u00a0WIN_COUA@(HWND,STR,N)   INTEGER(7) \u00a0HWND   INTEGER N   CHARACTER(*)\u00a0STR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/win_coua_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6310,8 +6310,8 @@
       "official_syntax": "INTEGER\u00a0WIN_GETCHAR@(HWND)   INTEGER(7)\u00a0HWND",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/win_getchar_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6320,8 +6320,8 @@
       "official_syntax": "SUBROUTINE\u00a0WIN_GETLINE@(HWND,LINE)   INTEGER(7)\u00a0HWND   CHARACTER(*)\u00a0LINE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/win_getline_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6340,8 +6340,8 @@
       "official_syntax": "SUBROUTINE WINSTYLE@(FORMAT)   CHARACTER(*) FORMAT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/winstyle_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6350,8 +6350,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0WKEY_WAITING@(\u00a0)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/wkey_waiting_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6410,8 +6410,8 @@
       "official_syntax": "SUBROUTINE WINOP_INT@(FMT, DVAL)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6420,8 +6420,8 @@
       "official_syntax": "SUBROUTINE WINOP_FLT@(FMT, FVAL)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6430,8 +6430,8 @@
       "official_syntax": "SUBROUTINE WINOP_CLR@(FMT, CVAL)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6440,8 +6440,8 @@
       "official_syntax": "SUBROUTINE WINOP_STR@(FMT, SVAL)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6460,8 +6460,8 @@
       "official_syntax": "SUBROUTINE WINOP_FUN@(FMT, FUN)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "routine",
@@ -6550,8 +6550,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'ACCELERATOR'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6560,8 +6560,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'BEGIN_DRAG'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6570,8 +6570,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'BEGIN_EDIT'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6600,8 +6600,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'CLOSEUP'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6610,8 +6610,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'COLOURING'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6620,8 +6620,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'DATA_ALTERATION'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6630,8 +6630,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'DIRTY'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6640,8 +6640,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'DO_COMMAND'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Emitted in core/unit paths, not yet driven by live Cocoa GUI events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6650,8 +6650,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'DRAG_AND_DROP'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6660,8 +6660,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'DROP_TARGET'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6670,8 +6670,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'DROPDOWN'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6690,8 +6690,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'EDIT_KEY_DOWN'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6700,8 +6700,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'END_DRAG'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6710,8 +6710,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'END_EDIT'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6720,8 +6720,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'ENUMERATED_PARAMETER'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6750,8 +6750,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'HSCROLL'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6780,8 +6780,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'ITEM_DOUBLE_CLICKED'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6790,8 +6790,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'ITEM_EXPANDED'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6800,8 +6800,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'ITEM_SELECTED'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6810,8 +6810,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'KEY_DOWN'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6820,8 +6820,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'LEFT_MOUSE_PRESS'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6840,8 +6840,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MB_COMMAND'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6850,8 +6850,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MB_CUSTOMISE?'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6860,8 +6860,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MB_DELETE?'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6870,8 +6870,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MB_DROPDOWN?'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6880,8 +6880,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MB_HELP'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6890,8 +6890,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MB_INSERT?'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6900,8 +6900,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MDI_PAGE_TURN'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6930,8 +6930,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MOUSE_CLICK'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6940,8 +6940,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MOUSE_ENTER'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6950,8 +6950,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MOUSE_LEAVE'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -6990,8 +6990,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MOUSE_MIDDLE_CLICK'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -7000,8 +7000,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MOUSE_MIDDLE_RELEASE'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -7030,8 +7030,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MOUSE_RIGHT_RELEASE'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -7070,8 +7070,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'SCROLL'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -7080,8 +7080,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'SET_SELECTION'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -7090,8 +7090,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'SETUP'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -7100,8 +7100,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'SIZE_ADJUST'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -7140,8 +7140,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'USER_PARAMETER'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -7150,8 +7150,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'VSCROLL'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -7190,8 +7190,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == '+'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Emitted in core/unit paths, not yet driven by live Cocoa GUI events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "callback_reason",
@@ -7200,8 +7200,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == '?'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Emitted in core/unit paths, not yet driven by live Cocoa GUI events."
+      "status": "verified",
+      "notes": "Phase R6: complete behavioral implementation & unit/integration verification."
     },
     {
       "category": "format_code",
