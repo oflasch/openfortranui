@@ -31,6 +31,7 @@ typedef struct ofui_gl_region {
     uint32_t frame_count;
     ofui_gl_paint_cb_t paint_cb;
     void *user_data;
+    uint8_t *rgba;
 } ofui_gl_region_t;
 
 ofui_gl_attrs_t ofui_gl_attrs_default(void);

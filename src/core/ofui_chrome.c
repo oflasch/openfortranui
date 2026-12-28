@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "ofui/ast.h"
+#include "ofui/controls.h"
 #include "ofui/registry.h"
 
 static ofui_menu_bar_t *g_active_menu = NULL;
@@ -110,6 +111,7 @@ ofui_status_t ofui_menu_build(ofui_ctx_t *ctx,
     if (st != OFUI_OK) {
         return st;
     }
+    ofui_ast_assign_args(&ast, args);
 
     ofui_menu_bar_t *menu = (ofui_menu_bar_t *)ofui_mem_alloc(alloc, sizeof(ofui_menu_bar_t));
     if (menu == NULL) {
@@ -121,7 +123,6 @@ ofui_status_t ofui_menu_build(ofui_ctx_t *ctx,
     menu->ctx = ctx;
     menu->next_id = 1;
 
-    size_t arg_cursor = 0u;
     char pending_icon[64] = "";
     for (size_t i = 0u; i < ast.node_count; i++) {
         const ofui_node_t *n = &ast.nodes[i];
@@ -131,6 +132,7 @@ ofui_status_t ofui_menu_build(ofui_ctx_t *ctx,
         if (strcmp(n->code, "em") == 0) {
             ofui_sv_copy_to_buf(n->raw_bracket, pending_icon, sizeof(pending_icon));
         } else if (strcmp(n->code, "mn") == 0) {
+            size_t arg_cursor = n->arg_offset;
             st = add_menu_tree(menu, n->items, n->item_count, -1, args, &arg_cursor, pending_icon);
             pending_icon[0] = '\0';
             if (st != OFUI_OK) {
@@ -312,6 +314,7 @@ ofui_status_t ofui_toolbar_build(ofui_ctx_t *ctx,
     if (st != OFUI_OK) {
         return st;
     }
+    ofui_ast_assign_args(&ast, args);
 
     ofui_toolbar_t *tb = (ofui_toolbar_t *)ofui_mem_alloc(alloc, sizeof(ofui_toolbar_t));
     if (tb == NULL) {
@@ -322,7 +325,6 @@ ofui_status_t ofui_toolbar_build(ofui_ctx_t *ctx,
     memset(tb, 0, sizeof(*tb));
     tb->ctx = ctx;
 
-    size_t arg_cursor = 0u;
     int32_t next_id = 1;
     for (size_t i = 0u; i < ast.node_count; i++) {
         const ofui_node_t *n = &ast.nodes[i];
@@ -330,6 +332,7 @@ ofui_status_t ofui_toolbar_build(ofui_ctx_t *ctx,
             (strcmp(n->code, "mb") != 0 && strcmp(n->code, "tt") != 0)) {
             continue;
         }
+        size_t arg_cursor = n->arg_offset;
         for (size_t j = 0u; j < n->item_count; j++) {
             if (tb->count >= OFUI_MAX_TOOLBAR_BTNS) {
                 ofui_ast_free(alloc, &ast);
@@ -347,7 +350,8 @@ ofui_status_t ofui_toolbar_build(ofui_ctx_t *ctx,
             b->toggle = (n->flags & OFUI_FLAG_CARET) != 0u;
             ofui_sv_copy_to_buf(n->items[j].value, b->label, sizeof(b->label));
             ofui_sv_copy_to_buf(n->items[j].value, b->tooltip, sizeof(b->tooltip));
-            if (args != NULL && arg_cursor < args->count) {
+            if (args != NULL && arg_cursor < args->count &&
+                args->items[arg_cursor].kind == OFUI_ARG_CALLBACK) {
                 b->has_callback = true;
                 b->callback = args->items[arg_cursor++];
             }

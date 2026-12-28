@@ -298,6 +298,94 @@ static bool is_real_array_arg(const ofui_arg_t *a) {
     return (a->kind == OFUI_ARG_REAL32 || a->kind == OFUI_ARG_REAL64) && a->rank >= 1u;
 }
 
+static size_t count_menu_leaves(const ofui_bracket_item_t *items, size_t count) {
+    size_t n = 0u;
+    for (size_t i = 0u; i < count; i++) {
+        if (ofui_sv_equals(items[i].value, ofui_sv_from_cstr("-"))) {
+            continue;
+        }
+        if (items[i].child_count > 0u) {
+            n += count_menu_leaves(items[i].children, items[i].child_count);
+        } else {
+            n++;
+        }
+    }
+    return n;
+}
+
+void ofui_ast_assign_args(ofui_ast_t *ast, const ofui_arg_list_t *args) {
+    if (ast == NULL) {
+        return;
+    }
+    size_t cursor = 0u;
+    size_t max_args = args != NULL ? args->count : 0u;
+    for (size_t i = 0u; i < ast->node_count; i++) {
+        ofui_node_t *n = &ast->nodes[i];
+        n->arg_offset = cursor;
+        if (n->kind != OFUI_NODE_DIRECTIVE) {
+            continue;
+        }
+        const char *c = n->code;
+        if (strcmp(c, "mn") == 0 || strcmp(c, "pm") == 0) {
+            size_t leaves = count_menu_leaves(n->items, n->item_count);
+            cursor = (cursor + leaves <= max_args) ? (cursor + leaves) : max_args;
+        } else if (strcmp(c, "mb") == 0 || strcmp(c, "tt") == 0) {
+            for (size_t j = 0u; j < n->item_count; j++) {
+                if (ofui_sv_equals(n->items[j].value, ofui_sv_from_cstr("-"))) {
+                    continue;
+                }
+                if (cursor < max_args && args->items[cursor].kind == OFUI_ARG_CALLBACK) {
+                    cursor++;
+                }
+            }
+        } else if (strcmp(c, "sz") == 0 && !n->has_bracket) {
+            if (cursor + 1u < max_args) {
+                cursor += 2u;
+            }
+        } else if (strcmp(c, "cc") == 0 || strcmp(c, "mv") == 0 ||
+                   (strcmp(c, "id") == 0 && !n->has_bracket) ||
+                   (strcmp(c, "ts") == 0 && !n->has_bracket)) {
+            if (cursor < max_args) {
+                cursor++;
+            }
+        } else {
+            ofui_ctrl_kind_t k = OFUI_CTRL_STATIC;
+            int32_t nk = 0;
+            bool ro = false, takes_arg = false, is_cb = false;
+            if (!classify_ctrl_code(n, &k, &nk, &ro, &takes_arg, &is_cb)) {
+                continue;
+            }
+            if (nk == OFUI_CTRL_CANVAS) {
+                if (strcmp(c, "pl") == 0 && cursor < max_args &&
+                    is_real_array_arg(&args->items[cursor])) {
+                    cursor++;
+                    bool want_x = ofui_plot_default_opts_get()->x_array ||
+                                  ofui_node_has_flag_option(n, "x_array");
+                    if (want_x && cursor < max_args && is_real_array_arg(&args->items[cursor])) {
+                        cursor++;
+                    }
+                    if (cursor < max_args && args->items[cursor].rank == 0u) {
+                        int64_t nv = 0;
+                        if (ofui_arg_read_int(&args->items[cursor], &nv) == OFUI_OK && nv > 0) {
+                            cursor++;
+                        }
+                    }
+                }
+                if (cursor < max_args && args->items[cursor].kind == OFUI_ARG_CALLBACK) {
+                    cursor++;
+                }
+            } else if (takes_arg && cursor < max_args) {
+                if (is_cb && n->item_count >= 2u && ofui_std_cb_exists(n->items[1].value)) {
+                    continue;
+                }
+                if (!is_cb || args->items[cursor].kind == OFUI_ARG_CALLBACK) {
+                    cursor++;
+                }
+            }
+        }
+    }
+}
+
 static void render_pl_node(const ofui_node_t *n, ofui_arg_list_t *args, size_t *arg_cursor) {
     ofui_plot_opts_t *opts = ofui_plot_default_opts_get();
     if (n->raw_bracket.len > 0u) {
@@ -423,6 +511,7 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
     if (st != OFUI_OK) {
         return st;
     }
+    ofui_ast_assign_args(&ast, args);
 
     ofui_layout_result_t layout;
     st = ofui_layout_solve(alloc, &ast, NULL, &layout, diag);
@@ -484,13 +573,13 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
     int64_t pending_il_min = 0, pending_il_max = 0;
     bool has_pending_fl = false;
     double pending_fl_min = 0.0, pending_fl_max = 0.0;
-    size_t arg_cursor = 0u;
     int32_t cur_radio_group = 1;
     int32_t cur_radio_idx = 0;
     bool prev_was_radio = false;
 
     for (size_t i = 0u; i < ast.node_count; i++) {
         const ofui_node_t *n = &ast.nodes[i];
+        size_t arg_cursor = n->arg_offset;
         ofui_ctrl_t ctrl;
         memset(&ctrl, 0, sizeof(ctrl));
         ctrl.enabled = !pending_disabled;
@@ -609,20 +698,8 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             }
             if (ctrl.native_kind == OFUI_CTRL_CANVAS) {
                 if (strcmp(n->code, "pl") == 0) {
-                    render_pl_node(n, args, &arg_cursor);
-                } else if (strcmp(n->code, "eq") == 0 && n->raw_bracket.len > 0u) {
-                    char lbuf[256];
-                    ofui_sv_copy_to_buf(n->raw_bracket, lbuf, sizeof(lbuf));
-                    (void)ofui_tex_render(ofui_canvas_default_get(), 4, 4, lbuf,
-                                          ofui_color_rgb(20u, 20u, 20u));
+                    /* Rect will be resolved before rendering below */
                 }
-                if (args != NULL && arg_cursor < args->count &&
-                    args->items[arg_cursor].kind == OFUI_ARG_CALLBACK) {
-                    ctrl.has_callback = true;
-                    ctrl.callback = args->items[arg_cursor++];
-                }
-            } else if (ctrl.native_kind == OFUI_CTRL_OPENGL) {
-                (void)ofui_gl_resize(ofui_gl_default_get(), 320, 240);
             }
             if (takes_arg && args != NULL && arg_cursor < args->count) {
                 if (is_cb && args->items[arg_cursor].kind == OFUI_ARG_CALLBACK) {
@@ -678,8 +755,32 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
                 break;
             }
         }
-        if (strcmp(n->code, "gr") == 0) {
-            (void)ofui_canvas_resize(ofui_canvas_default_get(), ctrl.rect.w, ctrl.rect.h);
+        if (ctrl.native_kind == OFUI_CTRL_CANVAS) {
+            if (strcmp(n->code, "eq") == 0 && n->raw_bracket.len > 0u) {
+                char lbuf[256];
+                ofui_sv_copy_to_buf(n->raw_bracket, lbuf, sizeof(lbuf));
+                ofui_diag_t eq_diag;
+                if (ofui_canvas_create(ctx, ctrl.rect.w * 2, ctrl.rect.h * 2, &ctrl.owned_canvas,
+                                       &eq_diag) == OFUI_OK) {
+                    (void)ofui_canvas_clear(ctrl.owned_canvas, ofui_color_rgb(255u, 255u, 255u));
+                    (void)ofui_tex_render_scaled(ctrl.owned_canvas, 0, 0, lbuf,
+                                                 ofui_color_rgb(20u, 20u, 20u), 2);
+                }
+            } else if (strcmp(n->code, "pl") == 0) {
+                (void)ofui_canvas_resize(ofui_canvas_default_get(), ctrl.rect.w, ctrl.rect.h);
+                render_pl_node(n, args, &arg_cursor);
+            } else if (strcmp(n->code, "gr") == 0) {
+                (void)ofui_canvas_resize(ofui_canvas_default_get(), ctrl.rect.w, ctrl.rect.h);
+            }
+            if (args != NULL && arg_cursor < args->count &&
+                args->items[arg_cursor].kind == OFUI_ARG_CALLBACK) {
+                ctrl.has_callback = true;
+                ctrl.callback = args->items[arg_cursor++];
+            }
+        } else if (ctrl.native_kind == OFUI_CTRL_OPENGL) {
+            ofui_gl_region_t *gl = ofui_gl_default_get();
+            (void)ofui_gl_resize(gl, ctrl.rect.w, ctrl.rect.h);
+            (void)ofui_gl_render(gl);
         }
 
         if (pal->control_create != NULL && window_handle != 0u) {
@@ -699,11 +800,20 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             if (ctrl.initial_focus && pal->control_set_focus != NULL) {
                 (void)pal->control_set_focus(pal->backend_data, window_handle, ctrl.native_handle);
             }
-            if (ctrl.native_kind == OFUI_CTRL_CANVAS && pal->canvas_attach != NULL) {
+            if (ctrl.owned_canvas != NULL && pal->canvas_attach != NULL) {
+                (void)pal->canvas_attach(pal->backend_data, ctrl.native_handle,
+                                         ctrl.owned_canvas->rgba, ctrl.owned_canvas->width,
+                                         ctrl.owned_canvas->height, ctrl_on_canvas_mouse, form);
+            } else if (ctrl.native_kind == OFUI_CTRL_CANVAS && pal->canvas_attach != NULL) {
                 ofui_canvas_t *cv = ofui_canvas_default_get();
                 (void)pal->canvas_attach(pal->backend_data, ctrl.native_handle, cv->rgba,
                                          cv->width, cv->height, ctrl_on_canvas_mouse, form);
                 ofui_canvas_set_live_view(ctx, ctrl.native_handle);
+            } else if (ctrl.native_kind == OFUI_CTRL_OPENGL && pal->canvas_attach != NULL) {
+                ofui_gl_region_t *gl = ofui_gl_default_get();
+                (void)pal->canvas_attach(pal->backend_data, ctrl.native_handle, gl->rgba,
+                                         gl->attrs.width, gl->attrs.height, ctrl_on_canvas_mouse,
+                                         form);
             }
             if (pal->control_set_callbacks != NULL) {
                 ofui_ctrl_callbacks_t ccbs;
@@ -729,6 +839,7 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             ofui_ctrl_t *grown = (ofui_ctrl_t *)ofui_mem_realloc(
                 alloc, ctrls, new_cap * sizeof(ofui_ctrl_t));
             if (grown == NULL) {
+                ofui_canvas_destroy(ctrl.owned_canvas);
                 form->controls = ctrls;
                 form->control_count = count;
                 ofui_form_destroy(form);
@@ -759,7 +870,9 @@ void ofui_form_destroy(ofui_form_t *form) {
     }
     const ofui_pal_t *pal = ofui_ctx_pal(form->ctx);
     for (size_t i = 0u; i < form->control_count; i++) {
-        if (form->controls[i].native_kind == OFUI_CTRL_CANVAS) {
+        if (form->controls[i].owned_canvas != NULL) {
+            ofui_canvas_destroy(form->controls[i].owned_canvas);
+        } else if (form->controls[i].native_kind == OFUI_CTRL_CANVAS) {
             ofui_canvas_set_live_view(NULL, 0u);
         }
         if (pal->control_destroy != NULL && form->controls[i].native_handle != 0u) {

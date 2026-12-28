@@ -25,6 +25,8 @@ typedef enum ofui_ctrl_kind {
     OFUI_CTRL_OPENGL = 301
 } ofui_ctrl_kind_t;
 
+struct ofui_canvas;
+
 typedef struct ofui_ctrl {
     int32_t id;
     ofui_ctrl_kind_t kind;
@@ -62,6 +64,7 @@ typedef struct ofui_ctrl {
     char num_fmt;
     ofui_style_t style;
     uintptr_t native_handle;
+    struct ofui_canvas *owned_canvas;
 } ofui_ctrl_t;
 
 #define OFUI_FORM_MAX_BOXES 32u
@@ -81,6 +84,7 @@ typedef struct ofui_form {
     int32_t pivot_y;
 } ofui_form_t;
 
+void ofui_ast_assign_args(ofui_ast_t *ast, const ofui_arg_list_t *args);
 ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
                               uintptr_t window_handle,
                               ofui_str_view_t fmt,

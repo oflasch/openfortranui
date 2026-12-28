@@ -31,6 +31,8 @@ set(OFUI_FORT_WARNINGS -Wall -Wextra -Werror)
 
 if(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
     list(APPEND OFUI_FORT_WARNINGS -fdollar-ok)
+elseif(WIN32 AND (CMAKE_Fortran_COMPILER_ID STREQUAL "IntelLLVM" OR CMAKE_Fortran_COMPILER_ID STREQUAL "Intel"))
+    set(OFUI_FORT_WARNINGS /warn:all /WX)
 endif()
 
 set(OFUI_COV_C_FLAGS "")

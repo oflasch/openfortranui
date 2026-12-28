@@ -24,6 +24,7 @@ typedef struct ofui_canvas {
     uint8_t *rgba;
     ofui_color_t pen_color;
     int32_t pen_width;
+    int32_t font_scale;
     bool pen_dashed;
     ofui_color_t brush_color;
     bool brush_hatched;

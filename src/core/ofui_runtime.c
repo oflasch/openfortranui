@@ -244,6 +244,7 @@ ofui_status_t ofui_runtime_open_window(ofui_runtime_t *rt,
     if (st != OFUI_OK) {
         return st;
     }
+    ofui_ast_assign_args(&ast, args);
 
     ofui_layout_result_t layout;
     st = ofui_layout_solve(alloc, &ast, NULL, &layout, diag);
@@ -274,13 +275,13 @@ ofui_status_t ofui_runtime_open_window(ofui_runtime_t *rt,
     memset(&cc_arg, 0, sizeof(cc_arg));
     memset(&ce_arg, 0, sizeof(ce_arg));
     memset(&mv_arg, 0, sizeof(mv_arg));
-    size_t cb_cursor = 0u;
 
     for (size_t i = 0u; i < ast.node_count; i++) {
         const ofui_node_t *n = &ast.nodes[i];
         if (n->kind != OFUI_NODE_DIRECTIVE) {
             continue;
         }
+        size_t cb_cursor = n->arg_offset;
         if (strcmp(n->code, "ca") == 0) {
             ofui_sv_copy_to_buf(n->raw_bracket, desc.caption, sizeof(desc.caption));
         } else if (strcmp(n->code, "lw") == 0) {

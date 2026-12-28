@@ -253,7 +253,15 @@ typedef ofui_status_t (*ofui_pal_canvas_draw_text_fn)(void *backend_data,
                                                       const char *text,
                                                       uint8_t r,
                                                       uint8_t g,
-                                                      uint8_t b);
+                                                      uint8_t b,
+                                                      int32_t scale);
+typedef void (*ofui_pal_gl_paint_fn)(int32_t width, int32_t height, void *user_data);
+typedef ofui_status_t (*ofui_pal_gl_render_fn)(void *backend_data,
+                                               int32_t width,
+                                               int32_t height,
+                                               ofui_pal_gl_paint_fn paint_cb,
+                                               void *user_data,
+                                               uint8_t *out_rgba);
 typedef ofui_status_t (*ofui_pal_win_set_state_fn)(void *backend_data,
                                                    uintptr_t handle,
                                                    int32_t state);
@@ -327,6 +335,7 @@ struct ofui_pal {
     ofui_pal_table_set_data_fn table_set_data;
     ofui_pal_tree_set_data_fn tree_set_data;
     ofui_pal_canvas_draw_text_fn canvas_draw_text;
+    ofui_pal_gl_render_fn gl_render_offscreen;
     ofui_pal_win_set_state_fn window_set_state;
     ofui_pal_win_set_parent_fn window_set_parent;
     ofui_pal_ctrl_set_frame_fn control_set_frame;

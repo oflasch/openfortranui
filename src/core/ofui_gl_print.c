@@ -42,6 +42,14 @@ ofui_status_t ofui_gl_region_create(ofui_ctx_t *ctx,
     memset(gl, 0, sizeof(*gl));
     gl->ctx = ctx;
     gl->attrs = eff;
+    size_t nbytes = (size_t)eff.width * (size_t)eff.height * 4u;
+    gl->rgba = (uint8_t *)ofui_mem_alloc(ofui_ctx_alloc(ctx), nbytes);
+    if (gl->rgba == NULL) {
+        ofui_mem_free(ofui_ctx_alloc(ctx), gl);
+        ofui_diag_set(diag, OFUI_ERR_OUT_OF_MEMORY, 0u, 0u, 0u, "gl_region_create: rgba OOM");
+        return OFUI_ERR_OUT_OF_MEMORY;
+    }
+    memset(gl->rgba, 0, nbytes);
     *out_gl = gl;
     return OFUI_OK;
 }
@@ -50,6 +58,7 @@ void ofui_gl_region_destroy(ofui_gl_region_t *gl) {
     if (gl == NULL) {
         return;
     }
+    ofui_mem_free(ofui_ctx_alloc(gl->ctx), gl->rgba);
     ofui_mem_free(ofui_ctx_alloc(gl->ctx), gl);
 }
 
@@ -76,6 +85,17 @@ ofui_status_t ofui_gl_resize(ofui_gl_region_t *gl, int32_t width, int32_t height
     if (gl == NULL || width <= 0 || height <= 0) {
         return OFUI_ERR_INVALID_ARG;
     }
+    if (gl->attrs.width != width || gl->attrs.height != height) {
+        const ofui_alloc_t *alloc = ofui_ctx_alloc(gl->ctx);
+        size_t nbytes = (size_t)width * (size_t)height * 4u;
+        uint8_t *buf = (uint8_t *)ofui_mem_alloc(alloc, nbytes);
+        if (buf == NULL) {
+            return OFUI_ERR_OUT_OF_MEMORY;
+        }
+        memset(buf, 0, nbytes);
+        ofui_mem_free(alloc, gl->rgba);
+        gl->rgba = buf;
+    }
     gl->attrs.width = width;
     gl->attrs.height = height;
     return OFUI_OK;
@@ -94,6 +114,18 @@ ofui_status_t ofui_gl_render(ofui_gl_region_t *gl) {
         return OFUI_ERR_INVALID_ARG;
     }
     gl->frame_count++;
+    const ofui_pal_t *pal = ofui_ctx_pal(gl->ctx);
+    if (pal->gl_render_offscreen != NULL) {
+        return pal->gl_render_offscreen(pal->backend_data, gl->attrs.width, gl->attrs.height,
+                                        gl->paint_cb, gl->user_data, gl->rgba);
+    }
+    size_t npx = (size_t)gl->attrs.width * (size_t)gl->attrs.height;
+    for (size_t i = 0u; i < npx; i++) {
+        gl->rgba[i * 4u + 0u] = 24u;
+        gl->rgba[i * 4u + 1u] = 34u;
+        gl->rgba[i * 4u + 2u] = 52u;
+        gl->rgba[i * 4u + 3u] = 255u;
+    }
     if (gl->paint_cb != NULL) {
         gl->paint_cb(gl->attrs.width, gl->attrs.height, gl->user_data);
     }

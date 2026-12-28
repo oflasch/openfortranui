@@ -2072,16 +2072,20 @@ static ofui_status_t cocoa_canvas_draw_text(void *backend_data,
                                             const char *text,
                                             uint8_t r,
                                             uint8_t g,
-                                            uint8_t b) {
+                                            uint8_t b,
+                                            int32_t scale) {
     if (backend_data == NULL || rgba == NULL || text == NULL || width <= 0 || height <= 0) {
         return OFUI_ERR_INVALID_ARG;
     }
+    int32_t sc = scale > 1 ? scale : 1;
     @autoreleasepool {
         CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
         CGContextRef cg = CGBitmapContextCreate(rgba, (size_t)width, (size_t)height, 8u,
                                                 (size_t)width * 4u, cs,
                                                 kCGBitmapByteOrderDefault | kCGImageAlphaPremultipliedLast);
         if (cg != NULL) {
+            CGContextSetShouldAntialias(cg, true);
+            CGContextSetAllowsFontSmoothing(cg, true);
             NSGraphicsContext *nsg = [NSGraphicsContext graphicsContextWithCGContext:cg flipped:YES];
             [NSGraphicsContext saveGraphicsState];
             [NSGraphicsContext setCurrentContext:nsg];
@@ -2092,7 +2096,7 @@ static ofui_status_t cocoa_canvas_draw_text(void *backend_data,
                                                 blue:(CGFloat)b / 255.0
                                                alpha:1.0];
             NSDictionary *attrs = @{
-                NSFontAttributeName : [NSFont systemFontOfSize:11.0],
+                NSFontAttributeName : [NSFont systemFontOfSize:11.0 * (CGFloat)sc],
                 NSForegroundColorAttributeName : col
             };
             NSString *ns = [NSString stringWithUTF8String:text];
@@ -2102,6 +2106,61 @@ static ofui_status_t cocoa_canvas_draw_text(void *backend_data,
         }
         CGColorSpaceRelease(cs);
     }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_gl_render_offscreen(void *backend_data,
+                                               int32_t width,
+                                               int32_t height,
+                                               ofui_pal_gl_paint_fn paint_cb,
+                                               void *user_data,
+                                               uint8_t *out_rgba) {
+    if (backend_data == NULL || out_rgba == NULL || width <= 0 || height <= 0) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    CGLPixelFormatAttribute attrs[] = {
+        kCGLPFAColorSize, (CGLPixelFormatAttribute)24,
+        kCGLPFADepthSize, (CGLPixelFormatAttribute)24,
+        (CGLPixelFormatAttribute)0
+    };
+    CGLPixelFormatObj pix = NULL;
+    GLint npix = 0;
+    CGLChoosePixelFormat(attrs, &pix, &npix);
+    CGLContextObj glctx = NULL;
+    CGLCreateContext(pix, NULL, &glctx);
+    CGLSetCurrentContext(glctx);
+
+    GLuint fbo = 0u, color_rb = 0u, depth_rb = 0u;
+    glGenFramebuffersEXT(1, &fbo);
+    glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, fbo);
+    glGenRenderbuffersEXT(1, &color_rb);
+    glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, color_rb);
+    glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_RGBA8, (GLsizei)width, (GLsizei)height);
+    glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT, GL_RENDERBUFFER_EXT,
+                                 color_rb);
+    glGenRenderbuffersEXT(1, &depth_rb);
+    glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, depth_rb);
+    glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_COMPONENT24, (GLsizei)width,
+                             (GLsizei)height);
+    glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT,
+                                 depth_rb);
+
+    glViewport(0, 0, (GLsizei)width, (GLsizei)height);
+    glClearColor(0.10f, 0.14f, 0.22f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    if (paint_cb != NULL) {
+        paint_cb(width, height, user_data);
+    }
+    glFinish();
+    glReadPixels(0, 0, (GLsizei)width, (GLsizei)height, GL_RGBA, GL_UNSIGNED_BYTE, out_rgba);
+
+    glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0u);
+    glDeleteRenderbuffersEXT(1, &depth_rb);
+    glDeleteRenderbuffersEXT(1, &color_rb);
+    glDeleteFramebuffersEXT(1, &fbo);
+    CGLSetCurrentContext(NULL);
+    CGLDestroyContext(glctx);
+    CGLDestroyPixelFormat(pix);
     return OFUI_OK;
 }
 
@@ -2229,6 +2288,7 @@ ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state) {
     pal.table_set_data = cocoa_table_set_data;
     pal.tree_set_data = cocoa_tree_set_data;
     pal.canvas_draw_text = cocoa_canvas_draw_text;
+    pal.gl_render_offscreen = cocoa_gl_render_offscreen;
     pal.window_set_state = cocoa_win_set_state;
     pal.window_set_parent = cocoa_win_set_parent;
     pal.control_set_frame = cocoa_ctrl_set_frame;

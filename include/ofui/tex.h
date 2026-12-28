@@ -15,5 +15,11 @@ ofui_status_t ofui_tex_render(ofui_canvas_t *canvas,
                               int32_t y,
                               const char *latex,
                               ofui_color_t color);
+ofui_status_t ofui_tex_render_scaled(ofui_canvas_t *canvas,
+                                     int32_t x,
+                                     int32_t y,
+                                     const char *latex,
+                                     ofui_color_t color,
+                                     int32_t scale);
 
 #endif /* OFUI_TEX_H */

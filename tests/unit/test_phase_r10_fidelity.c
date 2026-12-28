@@ -1,13 +1,18 @@
 #include "ofui_test.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "ofui/ast.h"
+#include "ofui/chrome.h"
 #include "ofui/controls.h"
 #include "ofui/ctx.h"
+#include "ofui/gl_print.h"
+#include "ofui/graphics.h"
 #include "ofui/layout.h"
 #include "ofui/registry.h"
 #include "ofui/runtime.h"
+#include "ofui/tex.h"
 
 #ifdef __APPLE__
 #include "ofui/pal_cocoa.h"
@@ -317,9 +322,217 @@ static void test_window_state_arrange_and_cocoa_hooks(void) {
 #endif
 }
 
+static int32_t dummy_f5_cb(void) {
+    return 1;
+}
+
+static void dummy_gl_paint(int32_t w, int32_t h, void *ud) {
+    (void)w;
+    (void)h;
+    int32_t *hits = (int32_t *)ud;
+    if (hits != NULL) {
+        (*hits)++;
+    }
+}
+
+static size_t g_f5_allocs = 0u;
+static size_t g_f5_fail_at = 0u;
+
+static void *f5_alloc(void *ud, size_t sz) {
+    (void)ud;
+    g_f5_allocs++;
+    if (g_f5_allocs > g_f5_fail_at) {
+        return NULL;
+    }
+    return malloc(sz);
+}
+
+static void *f5_realloc(void *ud, void *p, size_t sz) {
+    (void)ud;
+    g_f5_allocs++;
+    if (g_f5_allocs > g_f5_fail_at) {
+        return NULL;
+    }
+    return realloc(p, sz);
+}
+
+static void f5_free(void *ud, void *p) {
+    (void)ud;
+    free(p);
+}
+
+static void test_five_fixes_coverage(void) {
+    ofui_diag_t diag;
+    ofui_ctx_t *ctx = NULL;
+    OFUI_ASSERT_EQ_INT(ofui_ctx_create(NULL, NULL, &ctx, &diag), OFUI_OK);
+
+    /* Fix #1: Unified left-to-right AST arg binding across %mn + %mb + %sz + %cc + %id + %rs + %bt */
+    ofui_ast_assign_args(NULL, NULL);
+    int32_t wv = 400, hv = 300, cid = 42;
+    char sbuf[16] = "Hello";
+    ofui_arg_list_t al;
+    memset(&al, 0, sizeof(al));
+    al.count = 8u;
+    al.items[0] = (ofui_arg_t){.kind = OFUI_ARG_CALLBACK, .cb = {OFUI_CB_NOARG, dummy_f5_cb, NULL, 0}};
+    al.items[1] = (ofui_arg_t){.kind = OFUI_ARG_CALLBACK, .cb = {OFUI_CB_NOARG, dummy_f5_cb, NULL, 0}};
+    al.items[2] = (ofui_arg_t){.kind = OFUI_ARG_INT32, .data = &wv};
+    al.items[3] = (ofui_arg_t){.kind = OFUI_ARG_INT32, .data = &hv};
+    al.items[4] = (ofui_arg_t){.kind = OFUI_ARG_CALLBACK, .cb = {OFUI_CB_NOARG, dummy_f5_cb, NULL, 0}};
+    al.items[5] = (ofui_arg_t){.kind = OFUI_ARG_INT32, .data = &cid};
+    al.items[6] = (ofui_arg_t){.kind = OFUI_ARG_CHAR, .elem_len = 5u, .data = sbuf};
+    al.items[7] = (ofui_arg_t){.kind = OFUI_ARG_CALLBACK, .cb = {OFUI_CB_NOARG, dummy_f5_cb, NULL, 0}};
+    const char *mix_fmt =
+        "%mn[&File[&Open,-]]%mb[Run,-]%sz%cc%id%rs%bt[Quit,EXIT]%bt[Go]";
+    ofui_form_t *form = NULL;
+    OFUI_ASSERT_EQ_INT(ofui_form_build(ctx, 0u, ofui_sv_from_cstr(mix_fmt), &al, &form, &diag),
+                       OFUI_OK);
+    OFUI_ASSERT_EQ_INT(form->controls[0].id, 42);
+    OFUI_ASSERT_EQ_STR(form->controls[0].text_value, "Hello");
+    OFUI_ASSERT(form->controls[2].has_callback);
+    ofui_form_destroy(form);
+
+    /* Edge cases for ofui_ast_assign_args: short args, non-callback after %mb/%bt/%gr, %pl with callback */
+    ofui_arg_list_t short_al;
+    memset(&short_al, 0, sizeof(short_al));
+    short_al.count = 1u;
+    short_al.items[0] = (ofui_arg_t){.kind = OFUI_ARG_INT32, .data = &cid};
+    ofui_ast_t ast;
+    OFUI_ASSERT_EQ_INT(
+        ofui_parse_format(ofui_ctx_alloc(ctx),
+                          ofui_sv_from_cstr("%mn[&A[&B,&C]]%mb[T1]%sz%cc%bt[X]%gr"), &ast, &diag),
+        OFUI_OK);
+    ofui_ast_assign_args(&ast, &short_al);
+    ofui_ast_free(ofui_ctx_alloc(ctx), &ast);
+
+    OFUI_ASSERT_EQ_INT(
+        ofui_parse_format(ofui_ctx_alloc(ctx), ofui_sv_from_cstr("%mb[T1]%bt[X]%gr"), &ast, &diag),
+        OFUI_OK);
+    ofui_ast_assign_args(&ast, &short_al);
+    ofui_ast_free(ofui_ctx_alloc(ctx), &ast);
+
+    ofui_toolbar_t *tb_nc = NULL;
+    OFUI_ASSERT_EQ_INT(ofui_toolbar_build(ctx, ofui_sv_from_cstr("%mb[T1]"), &short_al, &tb_nc, &diag),
+                       OFUI_OK);
+    ofui_toolbar_destroy(tb_nc);
+
+    /* %pl with callback + %gr with callback + %og */
+    double yv[3] = {1.0, 2.0, 3.0};
+    ofui_arg_list_t cb_al;
+    memset(&cb_al, 0, sizeof(cb_al));
+    cb_al.count = 2u;
+    cb_al.items[0] = (ofui_arg_t){.kind = OFUI_ARG_REAL64, .rank = 1u, .dims = {3u}, .data = yv};
+    cb_al.items[1] = (ofui_arg_t){.kind = OFUI_ARG_CALLBACK, .cb = {OFUI_CB_NOARG, dummy_f5_cb, NULL, 0}};
+    OFUI_ASSERT_EQ_INT(
+        ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%pl%og"), &cb_al, &form, &diag), OFUI_OK);
+    ofui_form_destroy(form);
+
+    /* Fix #3: Multi-row %ob[Title] preserves max width across all rows & title clearance */
+    const char *box_fmt =
+        "%ob[Wide Title Box]"
+        "Very long first row inside the grouping box%nl"
+        "Short%cb%nl%bt[Below]";
+    ofui_layout_result_t lay;
+    OFUI_ASSERT_EQ_INT(ofui_parse_format(ofui_ctx_alloc(ctx), ofui_sv_from_cstr(box_fmt), &ast, &diag),
+                       OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_layout_solve(ofui_ctx_alloc(ctx), &ast, NULL, &lay, &diag), OFUI_OK);
+    /* Box width must enclose the wide row 1, not shrink to "Short" */
+    OFUI_ASSERT(lay.items[0].rect.w >= lay.items[1].rect.w + 20);
+    /* Row 1 must start below title clearance (>= box.y + 22) */
+    OFUI_ASSERT(lay.items[1].rect.y >= lay.items[0].rect.y + 22);
+    /* Button below box must start strictly below box bottom */
+    OFUI_ASSERT(lay.items[3].rect.y >= lay.items[0].rect.y + lay.items[0].rect.h);
+    ofui_layout_free(ofui_ctx_alloc(ctx), &lay);
+    ofui_ast_free(ofui_ctx_alloc(ctx), &ast);
+
+    /* Nested box narrower than enclosing box row 1 */
+    const char *nested_box =
+        "%ob[Outer]Very long outer row inside outer box%nl%ob[In]A%cb%cb";
+    OFUI_ASSERT_EQ_INT(
+        ofui_parse_format(ofui_ctx_alloc(ctx), ofui_sv_from_cstr(nested_box), &ast, &diag),
+        OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_layout_solve(ofui_ctx_alloc(ctx), &ast, NULL, &lay, &diag), OFUI_OK);
+    ofui_layout_free(ofui_ctx_alloc(ctx), &lay);
+    ofui_ast_free(ofui_ctx_alloc(ctx), &ast);
+
+    /* Fix #4: 2x scaled LaTeX + software bitmap font scale=2 */
+    ofui_canvas_t *cv = NULL;
+    OFUI_ASSERT_EQ_INT(ofui_canvas_create(ctx, 200, 80, &cv, &diag), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_tex_render_scaled(cv, 2, 2, "\\frac{a}{b}", ofui_color_rgb(0, 0, 0), 2),
+                       OFUI_OK);
+    ofui_canvas_destroy(cv);
+
+    /* Fix #5: GL region OOM on rgba create & resize + Cocoa %eq/%og live view attach */
+    g_f5_allocs = 0u;
+    g_f5_fail_at = 100u;
+    ofui_alloc_t fal = {f5_alloc, f5_realloc, f5_free, NULL};
+    ofui_ctx_t *fctx = NULL;
+    OFUI_ASSERT_EQ_INT(ofui_ctx_create(&fal, NULL, &fctx, &diag), OFUI_OK);
+    ofui_gl_region_t *gl = NULL;
+    /* Fail on rgba allocation (2nd alloc inside gl_region_create) */
+    g_f5_fail_at = g_f5_allocs + 1u;
+    OFUI_ASSERT_EQ_INT(ofui_gl_region_create(fctx, NULL, &gl, &diag), OFUI_ERR_OUT_OF_MEMORY);
+    g_f5_fail_at = g_f5_allocs + 10u;
+    OFUI_ASSERT_EQ_INT(ofui_gl_region_create(fctx, NULL, &gl, &diag), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_gl_resize(gl, 320, 240), OFUI_OK); /* same size */
+    OFUI_ASSERT_EQ_INT(ofui_gl_resize(gl, 320, 180), OFUI_OK); /* same w, diff h */
+    g_f5_fail_at = g_f5_allocs;
+    OFUI_ASSERT_EQ_INT(ofui_gl_resize(gl, 100, 100), OFUI_ERR_OUT_OF_MEMORY);
+    g_f5_fail_at = g_f5_allocs + 10u;
+    OFUI_ASSERT_EQ_INT(ofui_gl_resize(gl, 100, 100), OFUI_OK);
+    ofui_gl_region_destroy(gl);
+
+    /* OOM inside %eq owned_canvas creation */
+    for (size_t lim = 1u; lim <= 12u; lim++) {
+        g_f5_allocs = 0u;
+        g_f5_fail_at = lim;
+        ofui_form_t *oom_f = NULL;
+        if (ofui_form_build(fctx, 0u, ofui_sv_from_cstr("%eq[x]"), NULL, &oom_f, &diag) == OFUI_OK) {
+            ofui_form_destroy(oom_f);
+        }
+    }
+    ofui_ctx_destroy(fctx);
+
+#ifdef __APPLE__
+    ofui_cocoa_state_t st;
+    memset(&st, 0, sizeof(st));
+    st.offscreen_mode = true;
+    ofui_pal_t pal = ofui_pal_cocoa_make(&st);
+    ofui_ctx_t *cctx = NULL;
+    OFUI_ASSERT_EQ_INT(ofui_ctx_create(NULL, &pal, &cctx, &diag), OFUI_OK);
+    ofui_runtime_t *crt = NULL;
+    OFUI_ASSERT_EQ_INT(ofui_runtime_create(cctx, &crt, &diag), OFUI_OK);
+    int32_t gl_hits = 0;
+    ofui_gl_set_paint_cb(ofui_gl_default_get(), dummy_gl_paint, &gl_hits);
+    int32_t wid = 0;
+    OFUI_ASSERT_EQ_INT(
+        ofui_runtime_open_window(crt, ofui_sv_from_cstr("%ca[Multi]%lw%eq[\\frac{1}{2}]%nl%og"),
+                                 NULL, &wid, &diag),
+        OFUI_OK);
+    OFUI_ASSERT(gl_hits >= 1);
+    ofui_gl_set_paint_cb(ofui_gl_default_get(), NULL, NULL);
+    ofui_runtime_destroy(crt);
+    ofui_ctx_destroy(cctx);
+
+    /* Partial Cocoa PAL with canvas_attach == NULL for %eq and %og */
+    ofui_pal_t pal_no_cv = ofui_pal_cocoa_make(&st);
+    pal_no_cv.canvas_attach = NULL;
+    OFUI_ASSERT_EQ_INT(ofui_ctx_create(NULL, &pal_no_cv, &cctx, &diag), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_runtime_create(cctx, &crt, &diag), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(
+        ofui_runtime_open_window(crt, ofui_sv_from_cstr("%ca[NoCv]%lw%eq[x]%nl%og"), NULL, &wid,
+                                 &diag),
+        OFUI_OK);
+    ofui_runtime_destroy(crt);
+    ofui_ctx_destroy(cctx);
+#endif
+
+    ofui_ctx_destroy(ctx);
+}
+
 int main(void) {
     OFUI_RUN_TEST(test_nested_modal_stack);
     OFUI_RUN_TEST(test_numeric_width_precision_and_pivot_resize);
     OFUI_RUN_TEST(test_window_state_arrange_and_cocoa_hooks);
+    OFUI_RUN_TEST(test_five_fixes_coverage);
     OFUI_TEST_SUMMARY();
 }

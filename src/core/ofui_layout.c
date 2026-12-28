@@ -193,6 +193,7 @@ ofui_status_t ofui_layout_solve(const ofui_alloc_t *alloc,
     size_t cap = 0u;
 
     int32_t box_stack[OFUI_MAX_BOX_DEPTH];
+    int32_t box_max_x[OFUI_MAX_BOX_DEPTH];
     size_t box_depth = 0u;
 
     int32_t cur_x = m.pad_x;
@@ -232,6 +233,11 @@ ofui_status_t ofui_layout_solve(const ofui_alloc_t *alloc,
                 return st;
             }
             cur_x += w + 4;
+            for (size_t d = 0u; d < box_depth; d++) {
+                if (cur_x > box_max_x[d]) {
+                    box_max_x[d] = cur_x;
+                }
+            }
             if (cur_x + m.pad_x > max_w) {
                 max_w = cur_x + m.pad_x;
             }
@@ -369,9 +375,15 @@ ofui_status_t ofui_layout_solve(const ofui_alloc_t *alloc,
                 return st;
             }
             box_stack[box_depth] = (int32_t)(count - 1u);
+            int32_t top_pad = n->raw_bracket.len > 0u ? (m.box_pad + 12) : m.box_pad;
+            int32_t title_right =
+                n->raw_bracket.len > 0u
+                    ? (cur_x + (int32_t)n->raw_bracket.len * m.char_w + m.box_pad)
+                    : (cur_x + m.box_pad);
+            box_max_x[box_depth] = title_right;
             box_depth++;
             cur_x += m.box_pad;
-            cur_y += m.box_pad;
+            cur_y += top_pad;
             continue;
         }
         if (strcmp(c, "cb") == 0) {
@@ -384,9 +396,16 @@ ofui_status_t ofui_layout_solve(const ofui_alloc_t *alloc,
             box_depth--;
             int32_t bidx = box_stack[box_depth];
             ofui_layout_item_t *b = &items[bidx];
-            b->rect.w = (cur_x + m.box_pad) - b->rect.x;
+            int32_t right_edge = box_max_x[box_depth] > cur_x ? box_max_x[box_depth] : cur_x;
+            b->rect.w = (right_edge + m.box_pad) - b->rect.x;
             b->rect.h = (cur_y + row_h + m.box_pad) - b->rect.y;
             cur_x = b->rect.x + b->rect.w + 6;
+            for (size_t d = 0u; d < box_depth; d++) {
+                if (cur_x > box_max_x[d]) {
+                    box_max_x[d] = cur_x;
+                }
+            }
+            row_h = (b->rect.y + b->rect.h) - cur_y;
             if (cur_x + m.pad_x > max_w) {
                 max_w = cur_x + m.pad_x;
             }
@@ -419,6 +438,11 @@ ofui_status_t ofui_layout_solve(const ofui_alloc_t *alloc,
             return st;
         }
         cur_x += cw + 6;
+        for (size_t d = 0u; d < box_depth; d++) {
+            if (cur_x > box_max_x[d]) {
+                box_max_x[d] = cur_x;
+            }
+        }
         if (ch > row_h) {
             row_h = ch;
         }

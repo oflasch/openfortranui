@@ -82,6 +82,7 @@ typedef struct ofui_node {
     ofui_str_view_t raw_bracket;
     ofui_bracket_item_t *items;
     size_t item_count;
+    size_t arg_offset;
     size_t offset;
     uint32_t line;
     uint32_t col;

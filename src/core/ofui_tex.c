@@ -149,6 +149,27 @@ static const tex_sym_entry_t *lookup_tex_sym(const char *cmd, size_t len) {
     return NULL;
 }
 
+static int32_t g_tex_scale = 1;
+
+static void tex_line(ofui_canvas_t *cv, int32_t x0, int32_t y0, int32_t x1, int32_t y1) {
+    (void)ofui_canvas_draw_line(cv, x0 * g_tex_scale, y0 * g_tex_scale, x1 * g_tex_scale,
+                                y1 * g_tex_scale);
+}
+
+static void tex_ellipse(ofui_canvas_t *cv, int32_t cx, int32_t cy, int32_t rx, int32_t ry) {
+    (void)ofui_canvas_draw_ellipse(cv, cx * g_tex_scale, cy * g_tex_scale, rx * g_tex_scale,
+                                   ry * g_tex_scale);
+}
+
+static void tex_fill(ofui_canvas_t *cv, int32_t x, int32_t y, int32_t w, int32_t h) {
+    (void)ofui_canvas_fill_rect(cv, x * g_tex_scale, y * g_tex_scale, w * g_tex_scale,
+                                h * g_tex_scale);
+}
+
+static void tex_text(ofui_canvas_t *cv, int32_t x, int32_t y, const char *s) {
+    (void)ofui_canvas_draw_text(cv, x * g_tex_scale, y * g_tex_scale, s);
+}
+
 static void draw_vector_symbol(ofui_canvas_t *cv,
                                tex_sym_kind_t kind,
                                int32_t x,
@@ -156,51 +177,51 @@ static void draw_vector_symbol(ofui_canvas_t *cv,
                                int32_t h) {
     int32_t mid = y + h / 2;
     if (kind == TEX_SYM_INTEGRAL) {
-        (void)ofui_canvas_draw_line(cv, x + 4, y + 2, x + 2, y + h - 2);
-        (void)ofui_canvas_draw_line(cv, x + 4, y + 2, x + 7, y);
-        (void)ofui_canvas_draw_line(cv, x + 2, y + h - 2, x, y + h);
+        tex_line(cv, x + 4, y + 2, x + 2, y + h - 2);
+        tex_line(cv, x + 4, y + 2, x + 7, y);
+        tex_line(cv, x + 2, y + h - 2, x, y + h);
     } else if (kind == TEX_SYM_SUM) {
-        (void)ofui_canvas_draw_line(cv, x + 10, y, x, y);
-        (void)ofui_canvas_draw_line(cv, x, y, x + 6, mid);
-        (void)ofui_canvas_draw_line(cv, x + 6, mid, x, y + h);
-        (void)ofui_canvas_draw_line(cv, x, y + h, x + 10, y + h);
+        tex_line(cv, x + 10, y, x, y);
+        tex_line(cv, x, y, x + 6, mid);
+        tex_line(cv, x + 6, mid, x, y + h);
+        tex_line(cv, x, y + h, x + 10, y + h);
     } else if (kind == TEX_SYM_PROD) {
-        (void)ofui_canvas_draw_line(cv, x, y, x + 10, y);
-        (void)ofui_canvas_draw_line(cv, x + 2, y, x + 2, y + h);
-        (void)ofui_canvas_draw_line(cv, x + 8, y, x + 8, y + h);
+        tex_line(cv, x, y, x + 10, y);
+        tex_line(cv, x + 2, y, x + 2, y + h);
+        tex_line(cv, x + 8, y, x + 8, y + h);
     } else if (kind == TEX_SYM_PI) {
-        (void)ofui_canvas_draw_line(cv, x, y + 1, x + 7, y + 1);
-        (void)ofui_canvas_draw_line(cv, x + 2, y + 1, x + 2, y + 7);
-        (void)ofui_canvas_draw_line(cv, x + 5, y + 1, x + 5, y + 7);
+        tex_line(cv, x, y + 1, x + 7, y + 1);
+        tex_line(cv, x + 2, y + 1, x + 2, y + 7);
+        tex_line(cv, x + 5, y + 1, x + 5, y + 7);
     } else if (kind == TEX_SYM_INFINITY) {
-        (void)ofui_canvas_draw_ellipse(cv, x + 3, mid, 3, 2);
-        (void)ofui_canvas_draw_ellipse(cv, x + 9, mid, 3, 2);
+        tex_ellipse(cv, x + 3, mid, 3, 2);
+        tex_ellipse(cv, x + 9, mid, 3, 2);
     } else if (kind == TEX_SYM_PM) {
-        (void)ofui_canvas_draw_line(cv, x + 3, y, x + 3, y + 5);
-        (void)ofui_canvas_draw_line(cv, x, y + 2, x + 6, y + 2);
-        (void)ofui_canvas_draw_line(cv, x, y + 7, x + 6, y + 7);
+        tex_line(cv, x + 3, y, x + 3, y + 5);
+        tex_line(cv, x, y + 2, x + 6, y + 2);
+        tex_line(cv, x, y + 7, x + 6, y + 7);
     } else if (kind == TEX_SYM_TIMES) {
-        (void)ofui_canvas_draw_line(cv, x + 1, y + 1, x + 6, y + 6);
-        (void)ofui_canvas_draw_line(cv, x + 1, y + 6, x + 6, y + 1);
+        tex_line(cv, x + 1, y + 1, x + 6, y + 6);
+        tex_line(cv, x + 1, y + 6, x + 6, y + 1);
     } else if (kind == TEX_SYM_CDOT) {
-        (void)ofui_canvas_fill_rect(cv, x + 2, mid - 1, 2, 2);
+        tex_fill(cv, x + 2, mid - 1, 2, 2);
     } else if (kind == TEX_SYM_LE) {
-        (void)ofui_canvas_draw_line(cv, x + 6, y, x + 1, y + 3);
-        (void)ofui_canvas_draw_line(cv, x + 1, y + 3, x + 6, y + 5);
-        (void)ofui_canvas_draw_line(cv, x + 1, y + 7, x + 6, y + 7);
+        tex_line(cv, x + 6, y, x + 1, y + 3);
+        tex_line(cv, x + 1, y + 3, x + 6, y + 5);
+        tex_line(cv, x + 1, y + 7, x + 6, y + 7);
     } else if (kind == TEX_SYM_GE) {
-        (void)ofui_canvas_draw_line(cv, x + 1, y, x + 6, y + 3);
-        (void)ofui_canvas_draw_line(cv, x + 6, y + 3, x + 1, y + 5);
-        (void)ofui_canvas_draw_line(cv, x + 1, y + 7, x + 6, y + 7);
+        tex_line(cv, x + 1, y, x + 6, y + 3);
+        tex_line(cv, x + 6, y + 3, x + 1, y + 5);
+        tex_line(cv, x + 1, y + 7, x + 6, y + 7);
     } else if (kind == TEX_SYM_NEQ) {
-        (void)ofui_canvas_draw_line(cv, x, y + 2, x + 6, y + 2);
-        (void)ofui_canvas_draw_line(cv, x, y + 5, x + 6, y + 5);
-        (void)ofui_canvas_draw_line(cv, x + 5, y, x + 1, y + 7);
+        tex_line(cv, x, y + 2, x + 6, y + 2);
+        tex_line(cv, x, y + 5, x + 6, y + 5);
+        tex_line(cv, x + 5, y, x + 1, y + 7);
     } else {
         /* TEX_SYM_ARROW */
-        (void)ofui_canvas_draw_line(cv, x, mid, x + 8, mid);
-        (void)ofui_canvas_draw_line(cv, x + 6, mid - 2, x + 8, mid);
-        (void)ofui_canvas_draw_line(cv, x + 6, mid + 2, x + 8, mid);
+        tex_line(cv, x, mid, x + 8, mid);
+        tex_line(cv, x + 6, mid - 2, x + 8, mid);
+        tex_line(cv, x + 6, mid + 2, x + 8, mid);
     }
 }
 
@@ -249,7 +270,7 @@ static tex_box_t tex_layout_atom(ofui_canvas_t *cv,
             if (cv != NULL) {
                 (void)tex_layout_seq(cv, x + (w - nb.w) / 2, bar_y - 2 - (nb.h - nb.baseline), ns,
                                      nlen, depth + 1);
-                (void)ofui_canvas_draw_line(cv, x + 1, bar_y, x + w - 2, bar_y);
+                tex_line(cv, x + 1, bar_y, x + w - 2, bar_y);
                 (void)tex_layout_seq(cv, x + (w - db.w) / 2, bar_y + 3 + db.baseline, ds, dlen,
                                      depth + 1);
             }
@@ -270,10 +291,9 @@ static tex_box_t tex_layout_atom(ofui_canvas_t *cv,
                 if (has_opt) {
                     (void)tex_layout_seq(cv, x, top_y + 6, opt, olen, depth + 1);
                 }
-                (void)ofui_canvas_draw_line(cv, x + lead - 8, baseline_y - 3, x + lead - 5,
-                                            baseline_y);
-                (void)ofui_canvas_draw_line(cv, x + lead - 5, baseline_y, x + lead - 1, top_y);
-                (void)ofui_canvas_draw_line(cv, x + lead - 1, top_y, x + lead + bb.w + 2, top_y);
+                tex_line(cv, x + lead - 8, baseline_y - 3, x + lead - 5, baseline_y);
+                tex_line(cv, x + lead - 5, baseline_y, x + lead - 1, top_y);
+                tex_line(cv, x + lead - 1, top_y, x + lead + bb.w + 2, top_y);
                 (void)tex_layout_seq(cv, x + lead, baseline_y, body, blen, depth + 1);
             }
             box.w = lead + bb.w + 4;
@@ -291,12 +311,12 @@ static tex_box_t tex_layout_atom(ofui_canvas_t *cv,
             int32_t top_y = baseline_y - bb.baseline - 3;
             if (cv != NULL) {
                 if (cmd[0] == 'h') {
-                    (void)ofui_canvas_draw_line(cv, x, top_y + 2, x + bb.w / 2, top_y);
-                    (void)ofui_canvas_draw_line(cv, x + bb.w / 2, top_y, x + bb.w, top_y + 2);
+                    tex_line(cv, x, top_y + 2, x + bb.w / 2, top_y);
+                    tex_line(cv, x + bb.w / 2, top_y, x + bb.w, top_y + 2);
                 } else {
-                    (void)ofui_canvas_draw_line(cv, x, top_y + 1, x + bb.w, top_y + 1);
+                    tex_line(cv, x, top_y + 1, x + bb.w, top_y + 1);
                     if (cmd[0] == 'v') {
-                        (void)ofui_canvas_draw_line(cv, x + bb.w - 2, top_y, x + bb.w, top_y + 1);
+                        tex_line(cv, x + bb.w - 2, top_y, x + bb.w, top_y + 1);
                     }
                 }
                 (void)tex_layout_seq(cv, x, baseline_y, body, blen, depth + 1);
@@ -311,7 +331,7 @@ static tex_box_t tex_layout_atom(ofui_canvas_t *cv,
             if (c->pos < c->len) {
                 char delim[2] = {c->s[c->pos++], '\0'};
                 if (cv != NULL && delim[0] != '.') {
-                    (void)ofui_canvas_draw_text(cv, x, baseline_y - 7, delim);
+                    tex_text(cv, x, baseline_y - 7, delim);
                 }
                 box.w = delim[0] != '.' ? 6 : 0;
             }
@@ -321,7 +341,7 @@ static tex_box_t tex_layout_atom(ofui_canvas_t *cv,
         if (sym != NULL) {
             if (sym->kind == TEX_SYM_TEXT) {
                 if (cv != NULL) {
-                    (void)ofui_canvas_draw_text(cv, x, baseline_y - 7, sym->label);
+                    tex_text(cv, x, baseline_y - 7, sym->label);
                 }
                 box.w = (int32_t)strlen(sym->label) * 6;
                 return box;
@@ -348,7 +368,7 @@ static tex_box_t tex_layout_atom(ofui_canvas_t *cv,
         memcpy(fn, cmd, fl);
         fn[fl] = '\0';
         if (cv != NULL && fl > 0u) {
-            (void)ofui_canvas_draw_text(cv, x, baseline_y - 7, fn);
+            tex_text(cv, x, baseline_y - 7, fn);
         }
         box.w = (int32_t)fl * 6 + 2;
         return box;
@@ -357,7 +377,7 @@ static tex_box_t tex_layout_atom(ofui_canvas_t *cv,
     char one[2] = {ch, '\0'};
     c->pos++;
     if (cv != NULL) {
-        (void)ofui_canvas_draw_text(cv, x, baseline_y - 7, one);
+        tex_text(cv, x, baseline_y - 7, one);
     }
     box.w = 6;
     return box;
@@ -429,18 +449,33 @@ ofui_status_t ofui_tex_measure(const char *latex, int32_t *out_w, int32_t *out_h
     return OFUI_OK;
 }
 
+ofui_status_t ofui_tex_render_scaled(ofui_canvas_t *canvas,
+                                     int32_t x,
+                                     int32_t y,
+                                     const char *latex,
+                                     ofui_color_t color,
+                                     int32_t scale) {
+    if (canvas == NULL || latex == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    int32_t sc = scale > 1 ? scale : 1;
+    int32_t prev_scale = canvas->font_scale;
+    canvas->font_scale = sc;
+    g_tex_scale = sc;
+    ofui_canvas_set_pen(canvas, color, sc, false);
+    ofui_canvas_set_brush(canvas, color, false);
+    size_t len = strlen(latex);
+    tex_box_t m = tex_layout_seq(NULL, 0, 0, latex, len, 0);
+    (void)tex_layout_seq(canvas, x + 4, y + 4 + m.baseline, latex, len, 0);
+    g_tex_scale = 1;
+    canvas->font_scale = prev_scale;
+    return OFUI_OK;
+}
+
 ofui_status_t ofui_tex_render(ofui_canvas_t *canvas,
                               int32_t x,
                               int32_t y,
                               const char *latex,
                               ofui_color_t color) {
-    if (canvas == NULL || latex == NULL) {
-        return OFUI_ERR_INVALID_ARG;
-    }
-    ofui_canvas_set_pen(canvas, color, 1, false);
-    ofui_canvas_set_brush(canvas, color, false);
-    size_t len = strlen(latex);
-    tex_box_t m = tex_layout_seq(NULL, 0, 0, latex, len, 0);
-    (void)tex_layout_seq(canvas, x + 4, y + 4 + m.baseline, latex, len, 0);
-    return OFUI_OK;
+    return ofui_tex_render_scaled(canvas, x, y, latex, color, 1);
 }

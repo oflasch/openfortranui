@@ -54,24 +54,27 @@ program clearwin_tour
     rc = winio$( &
         '%ca[OpenFortranUI - ClearWin+ Fortran 95 Tour]%sz[760,560]%ww[resizable]' // &
         '%mn[&File[&Plot Wave,&Export SVG & WAV,-,E&xit],&Demo[&2D Canvas,&Edit Notes,&About]]' // &
-        '%tt[Plot,Canvas,Editor,Export]%sb' // &
+        '%mb[Plot,Canvas,Editor,Export]%sb' // &
         '%cn%bf%tc[blue]OpenFortranUI ClearWin+ Interactive Tour%`bf%`tc%nl%nl' // &
         '%ob[Damped Oscillator Parameters]' // &
         'Title:     %24rs%nl' // &
-        'Freq (Hz): %fl[0.5,10.0]%10rf   Damping: %fl[0.0,2.0]%10rf%nl' // &
+        'Freq (Hz): %fl[0.5,10.0]%10.2rf   Damping: %fl[0.0,2.0]%10.2rf%nl' // &
         'Samples:   %il[16,200]%6rd     %`rb[Show Gridlines]%nl' // &
         'Style:     %rb[Lines]  %rb[Curves]  %rb[Columns]%nl' // &
         'Progress:  %br' // &
         '%cb%nl' // &
         '%ob[Live Scientific Plot (%pl) & LaTeX Equation (%eq)]' // &
         '%eq[\int_0^\infty e^{-\gamma t}\cos(\omega t)\,dt = \frac{\gamma}{\gamma^2+\omega^2}]%nl' // &
-        '%pl[title=Damped Oscillator,x_axis=Sample,y_axis=Amplitude,frame,gridlines]' // &
+        '%pl[480,220,title=Damped Oscillator,x_axis=Sample,y_axis=Amplitude,frame,gridlines]' // &
         '%cb%nl' // &
         '%bt[Plot Wave]  %bt[2D Canvas]  %bt[Edit Notes]  %bt[Export Artifacts]  ' // &
         '%bt[About,ABOUT]  %bt[Quit,EXIT]', &
-        ! Menu callbacks (4 actionable items in %mn)
+        ! Menu callbacks (6 leaf items in %mn)
         cw_cb_f95(on_plot), cw_cb_f95(on_export), cw_cb_f95(on_exit), &
         cw_cb_f95(on_draw_canvas), cw_cb_f95(on_editor), cw_cb_f95(on_about), &
+        ! Toolbar callbacks (4 buttons in %mb)
+        cw_cb_f95(on_plot), cw_cb_f95(on_draw_canvas), &
+        cw_cb_f95(on_editor), cw_cb_f95(on_export), &
         ! Bound parameter controls
         plot_title, freq, damping, n_samples, show_grid, &
         link_mode, link_mode, link_mode, &

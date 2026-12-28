@@ -25,7 +25,8 @@ static ofui_status_t stub_draw_text_ok(void *bd,
                                        const char *text,
                                        uint8_t r,
                                        uint8_t g,
-                                       uint8_t b) {
+                                       uint8_t b,
+                                       int32_t scale) {
     (void)bd;
     (void)rgba;
     (void)w;
@@ -36,6 +37,7 @@ static ofui_status_t stub_draw_text_ok(void *bd,
     (void)r;
     (void)g;
     (void)b;
+    (void)scale;
     return OFUI_OK;
 }
 
@@ -48,7 +50,8 @@ static ofui_status_t stub_draw_text_fail(void *bd,
                                          const char *text,
                                          uint8_t r,
                                          uint8_t g,
-                                         uint8_t b) {
+                                         uint8_t b,
+                                         int32_t scale) {
     (void)bd;
     (void)rgba;
     (void)w;
@@ -59,6 +62,7 @@ static ofui_status_t stub_draw_text_fail(void *bd,
     (void)r;
     (void)g;
     (void)b;
+    (void)scale;
     return OFUI_ERR_NOT_SUPPORTED;
 }
 
@@ -330,10 +334,14 @@ static void test_layout_and_controls_r9(void) {
     ofui_form_t *form = NULL;
     OFUI_ASSERT_EQ_INT(
         ofui_form_build(ctx, 0u,
-                        ofui_sv_from_cstr("%gr[240,180]%nl%eq[\\sqrt{x}]%nl%eq%nl%pl[x_array]"),
+                        ofui_sv_from_cstr("%pl[x_array]%nl%eq[\\sqrt{x}]%nl%eq%nl%gr[240,180]"),
                         &al, &form, &diag),
         OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_canvas_default_get()->width, 240);
+    /* Verify %eq owns an independent 2x Retina canvas separate from %pl/%gr */
+    OFUI_ASSERT(form->controls[1].owned_canvas != NULL);
+    OFUI_ASSERT_EQ_INT(form->controls[1].owned_canvas->width, form->controls[1].rect.w * 2);
+    OFUI_ASSERT_EQ_INT(form->controls[1].owned_canvas->height, form->controls[1].rect.h * 2);
     ofui_form_destroy(form);
 
     ofui_arg_list_t al2;
@@ -383,17 +391,32 @@ static void test_cocoa_draw_text_and_rubber_band(void) {
 
     uint8_t px[32 * 32 * 4];
     memset(px, 255, sizeof(px));
-    OFUI_ASSERT_EQ_INT(pal.canvas_draw_text(NULL, px, 32, 32, 2, 2, "A", 0, 0, 0),
+    OFUI_ASSERT_EQ_INT(pal.canvas_draw_text(NULL, px, 32, 32, 2, 2, "A", 0, 0, 0, 1),
                        OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(pal.canvas_draw_text(&st, NULL, 32, 32, 2, 2, "A", 0, 0, 0),
+    OFUI_ASSERT_EQ_INT(pal.canvas_draw_text(&st, NULL, 32, 32, 2, 2, "A", 0, 0, 0, 1),
                        OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(pal.canvas_draw_text(&st, px, 32, 32, 2, 2, NULL, 0, 0, 0),
+    OFUI_ASSERT_EQ_INT(pal.canvas_draw_text(&st, px, 32, 32, 2, 2, NULL, 0, 0, 0, 1),
                        OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(pal.canvas_draw_text(&st, px, 0, 32, 2, 2, "A", 0, 0, 0),
+    OFUI_ASSERT_EQ_INT(pal.canvas_draw_text(&st, px, 0, 32, 2, 2, "A", 0, 0, 0, 1),
                        OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(pal.canvas_draw_text(&st, px, 32, 0, 2, 2, "A", 0, 0, 0),
+    OFUI_ASSERT_EQ_INT(pal.canvas_draw_text(&st, px, 32, 0, 2, 2, "A", 0, 0, 0, 1),
                        OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(pal.canvas_draw_text(&st, px, 32, 32, 2, 4, "Ok", 10, 20, 30), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(pal.canvas_draw_text(&st, px, 32, 32, 2, 4, "Ok", 10, 20, 30, 1), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(pal.canvas_draw_text(&st, px, 32, 32, 2, 4, "2x", 10, 20, 30, 2), OFUI_OK);
+
+    /* Live Cocoa CGL offscreen OpenGL FBO rendering + error paths */
+    uint8_t gl_px[32 * 32 * 4];
+    memset(gl_px, 0, sizeof(gl_px));
+    OFUI_ASSERT_EQ_INT(pal.gl_render_offscreen(NULL, 32, 32, NULL, NULL, gl_px),
+                       OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(pal.gl_render_offscreen(&st, 32, 32, NULL, NULL, NULL),
+                       OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(pal.gl_render_offscreen(&st, 0, 32, NULL, NULL, gl_px),
+                       OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(pal.gl_render_offscreen(&st, 32, 0, NULL, NULL, gl_px),
+                       OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(pal.gl_render_offscreen(&st, 32, 32, NULL, NULL, gl_px), OFUI_OK);
+    OFUI_ASSERT(gl_px[3] == 255u); /* OpenGL cleared alpha channel to 1.0 */
 
     ofui_diag_t diag;
     ofui_ctx_t *ctx = NULL;

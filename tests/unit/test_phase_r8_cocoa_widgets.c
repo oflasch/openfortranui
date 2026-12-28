@@ -46,7 +46,11 @@ static void test_r8_cocoa_live_chrome_containers_and_editor(void) {
                                  {OFUI_CB_NOARG, r8_tb_cb_cont, NULL, 0}};
     args.items[1] = (ofui_arg_t){OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL,
                                  {OFUI_CB_NOARG, r8_tb_cb_exit, NULL, 0}};
-    args.count = 2u;
+    args.items[2] = (ofui_arg_t){OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL,
+                                 {OFUI_CB_NOARG, r8_tb_cb_cont, NULL, 0}};
+    args.items[3] = (ofui_arg_t){OFUI_ARG_CALLBACK, 0u, {0u, 0u}, 0u, NULL,
+                                 {OFUI_CB_NOARG, r8_tb_cb_exit, NULL, 0}};
+    args.count = 4u;
 
     const char *fmt =
         "%ca[R8 Live]%lw"

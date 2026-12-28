@@ -73,6 +73,7 @@ ofui_status_t ofui_canvas_create(ofui_ctx_t *ctx,
     c->width = width;
     c->height = height;
     c->pen_color = ofui_color_rgb(0u, 0u, 0u);
+    c->font_scale = 1;
     c->pen_width = 1;
     c->brush_color = ofui_color_rgb(200u, 200u, 200u);
     c->clip = (ofui_rect_t){0, 0, width, height};
@@ -501,11 +502,12 @@ ofui_status_t ofui_canvas_draw_text(ofui_canvas_t *canvas,
     if (canvas == NULL || text == NULL) {
         return OFUI_ERR_INVALID_ARG;
     }
+    int32_t sc = canvas->font_scale > 1 ? canvas->font_scale : 1;
     const ofui_pal_t *pal = ofui_ctx_pal(canvas->ctx);
     if (pal->canvas_draw_text != NULL &&
         pal->canvas_draw_text(pal->backend_data, canvas->rgba, canvas->width, canvas->height, x, y,
-                              text, canvas->pen_color.r, canvas->pen_color.g,
-                              canvas->pen_color.b) == OFUI_OK) {
+                              text, canvas->pen_color.r, canvas->pen_color.g, canvas->pen_color.b,
+                              sc) == OFUI_OK) {
         canvas->cmd_count++;
         return OFUI_OK;
     }
@@ -517,12 +519,17 @@ ofui_status_t ofui_canvas_draw_text(ofui_canvas_t *canvas,
                 uint8_t bits = glyph_row_5x7(ch, r);
                 for (int32_t c = 0; c < 5; c++) {
                     if ((bits & (uint8_t)(1u << (unsigned int)(4 - c))) != 0u) {
-                        put_pixel_clipped(canvas, cx + c, y + r, canvas->pen_color);
+                        for (int32_t sy = 0; sy < sc; sy++) {
+                            for (int32_t sx = 0; sx < sc; sx++) {
+                                put_pixel_clipped(canvas, cx + c * sc + sx, y + r * sc + sy,
+                                                  canvas->pen_color);
+                            }
+                        }
                     }
                 }
             }
         }
-        cx += 6;
+        cx += 6 * sc;
     }
     canvas->cmd_count++;
     return OFUI_OK;
