@@ -40,6 +40,7 @@ program corpus_03_tex_graphics
     open(newunit=u, file='/tmp/ofui_corpus03.svg', status='old', iostat=ios)
     if (ios == 0) close(u, status='delete')
 
+    call stop_when_windows_close@()
     call stop@()
     call ftn_test_summary()
 end program corpus_03_tex_graphics

@@ -446,17 +446,85 @@ static void form_on_toggle(void *user_data, int32_t ctrl_id, bool checked) {
     (void)ofui_form_set_checked(form, ctrl_id, checked);
 }
 
+static ofui_status_t apply_text_to_ctrl(ofui_form_t *form,
+                                        ofui_ctrl_t *c,
+                                        const char *text,
+                                        bool clamp_limits,
+                                        bool push_native) {
+    if (c->read_only) {
+        return OFUI_ERR_STATE;
+    }
+
+    if (c->kind == OFUI_CTRL_EDIT_INT) {
+        int64_t iv = 0;
+        if (!parse_i64_strict(text, &iv)) {
+            return OFUI_ERR_PARSE;
+        }
+        if (c->has_int_limits) {
+            if (iv < c->int_min) {
+                if (!clamp_limits) {
+                    return OFUI_ERR_STATE;
+                }
+                iv = c->int_min;
+            } else if (iv > c->int_max) {
+                if (!clamp_limits) {
+                    return OFUI_ERR_STATE;
+                }
+                iv = c->int_max;
+            }
+        }
+        if (c->has_bound_arg) {
+            (void)ofui_arg_write_int(&c->bound_arg, iv);
+        }
+    } else if (c->kind == OFUI_CTRL_EDIT_REAL) {
+        double rv = 0.0;
+        if (!parse_f64_strict(text, &rv)) {
+            return OFUI_ERR_PARSE;
+        }
+        if (c->has_real_limits) {
+            if (rv < c->real_min) {
+                if (!clamp_limits) {
+                    return OFUI_ERR_STATE;
+                }
+                rv = c->real_min;
+            } else if (rv > c->real_max) {
+                if (!clamp_limits) {
+                    return OFUI_ERR_STATE;
+                }
+                rv = c->real_max;
+            }
+        }
+        if (c->has_bound_arg) {
+            (void)ofui_arg_write_real(&c->bound_arg, rv);
+        }
+    } else if (c->kind == OFUI_CTRL_EDIT_STR && c->has_bound_arg) {
+        (void)ofui_arg_write_str(&c->bound_arg, ofui_sv_from_cstr(text));
+    }
+
+    ofui_sv_copy_to_buf(ofui_sv_from_cstr(text), c->text_value, sizeof(c->text_value));
+    if (push_native) {
+        const ofui_pal_t *pal = ofui_ctx_pal(form->ctx);
+        if (pal->control_set_text != NULL && c->native_handle != 0u) {
+            (void)pal->control_set_text(pal->backend_data, c->native_handle, text);
+        }
+    }
+    return OFUI_OK;
+}
+
 static void form_on_text_change(void *user_data, int32_t ctrl_id, const char *text) {
     ofui_form_t *form = (ofui_form_t *)user_data;
     ofui_cb_reason_emit(ofui_kv_default_get(), "STRING_CHANGE");
     (void)ofui_kv_set_str(ofui_kv_default_get(), ofui_sv_from_cstr("EDITED_TEXT"),
                           ofui_sv_from_cstr(text));
     ofui_ctrl_t *c = ofui_form_find_ctrl(form, ctrl_id);
-    if (c != NULL && c->native_kind == OFUI_EXT_MULTILINE) {
+    if (c == NULL) {
+        return;
+    }
+    if (c->native_kind == OFUI_EXT_MULTILINE) {
         ofui_editor_set_text(ofui_editor_default_get(), text);
         ofui_editor_default_get()->modified = true;
     }
-    (void)ofui_form_set_text(form, ctrl_id, text);
+    (void)apply_text_to_ctrl(form, c, text, true, false);
 }
 
 static void form_on_select(void *user_data, int32_t ctrl_id, int32_t row, int32_t col) {
@@ -504,6 +572,12 @@ static void form_on_focus(void *user_data, int32_t ctrl_id, bool gained) {
     ofui_cb_reason_emit(ofui_kv_default_get(), gained ? "GAINING_FOCUS" : "LOSING_FOCUS");
     (void)ofui_kv_set_int(ofui_kv_default_get(),
                           ofui_sv_from_cstr(gained ? "GAINING_FOCUS" : "LOSING_FOCUS"), ctrl_id);
+    if (!gained) {
+        ofui_ctrl_t *c = ofui_form_find_ctrl(form, ctrl_id);
+        if (c != NULL && (c->kind == OFUI_CTRL_EDIT_INT || c->kind == OFUI_CTRL_EDIT_REAL)) {
+            sync_single_ctrl_from_arg(ofui_ctx_pal(form->ctx), c);
+        }
+    }
 }
 
 ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
@@ -931,42 +1005,7 @@ ofui_status_t ofui_form_set_text(ofui_form_t *form, int32_t ctrl_id, const char 
     if (c == NULL) {
         return OFUI_ERR_NOT_FOUND;
     }
-    if (c->read_only) {
-        return OFUI_ERR_STATE;
-    }
-
-    if (c->kind == OFUI_CTRL_EDIT_INT) {
-        int64_t iv = 0;
-        if (!parse_i64_strict(text, &iv)) {
-            return OFUI_ERR_PARSE;
-        }
-        if (c->has_int_limits && (iv < c->int_min || iv > c->int_max)) {
-            return OFUI_ERR_STATE;
-        }
-        if (c->has_bound_arg) {
-            (void)ofui_arg_write_int(&c->bound_arg, iv);
-        }
-    } else if (c->kind == OFUI_CTRL_EDIT_REAL) {
-        double rv = 0.0;
-        if (!parse_f64_strict(text, &rv)) {
-            return OFUI_ERR_PARSE;
-        }
-        if (c->has_real_limits && (rv < c->real_min || rv > c->real_max)) {
-            return OFUI_ERR_STATE;
-        }
-        if (c->has_bound_arg) {
-            (void)ofui_arg_write_real(&c->bound_arg, rv);
-        }
-    } else if (c->kind == OFUI_CTRL_EDIT_STR && c->has_bound_arg) {
-        (void)ofui_arg_write_str(&c->bound_arg, ofui_sv_from_cstr(text));
-    }
-
-    ofui_sv_copy_to_buf(ofui_sv_from_cstr(text), c->text_value, sizeof(c->text_value));
-    const ofui_pal_t *pal = ofui_ctx_pal(form->ctx);
-    if (pal->control_set_text != NULL && c->native_handle != 0u) {
-        (void)pal->control_set_text(pal->backend_data, c->native_handle, text);
-    }
-    return OFUI_OK;
+    return apply_text_to_ctrl(form, c, text, false, true);
 }
 
 ofui_status_t ofui_form_get_text(const ofui_form_t *form,

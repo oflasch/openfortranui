@@ -33,16 +33,19 @@ program corpus_02_modal_calculator
     call window_update@(a_val)
     rc = on_reset()
     call ftn_assert_eq_int(rc, 1, 'reset callback returned 1')
+    call stop_when_windows_close@()
     call stop@()
     call ftn_test_summary()
 contains
     integer function on_compute()
         a_val = a_val * 2.0d0
+        call window_update@(a_val)
         on_compute = 1
     end function on_compute
 
     integer function on_reset()
         a_val = 1.0d0
+        call window_update@(a_val)
         on_reset = 1
     end function on_reset
 end program corpus_02_modal_calculator

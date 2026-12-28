@@ -22,6 +22,7 @@ program corpus_05_grid_data
     call ftn_assert_eq_int(rc, 1, 'child window %ch attached to parent cleanly')
     call ftn_assert_true(clearwin_info@('OPEN_WINDOWS') >= 2, 'both parent and child are open')
 
+    call stop_when_windows_close@()
     call stop@()
     call ftn_test_summary()
 end program corpus_05_grid_data

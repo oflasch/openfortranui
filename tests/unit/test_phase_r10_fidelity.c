@@ -56,6 +56,56 @@ static void nested_modal_stop_missing_slot(void *bd, ofui_modal_continue_fn cont
     ofui_runtime_stop_modal(g_nested_rt);
 }
 
+static ofui_ctrl_callbacks_t g_spy_ctrl_cbs;
+static int32_t g_spy_set_text_calls = 0;
+
+static ofui_status_t spy_ctrl_create(void *bd,
+                                     uintptr_t wh,
+                                     int32_t kind,
+                                     int32_t x,
+                                     int32_t y,
+                                     int32_t w,
+                                     int32_t h,
+                                     const char *text,
+                                     const char *tip,
+                                     bool ro,
+                                     uintptr_t *out_h) {
+    (void)bd;
+    (void)wh;
+    (void)kind;
+    (void)x;
+    (void)y;
+    (void)w;
+    (void)h;
+    (void)text;
+    (void)tip;
+    (void)ro;
+    static uintptr_t next_h = 100u;
+    *out_h = next_h++;
+    return OFUI_OK;
+}
+
+static ofui_status_t spy_set_callbacks(void *bd,
+                                       uintptr_t ch,
+                                       int32_t cid,
+                                       const ofui_ctrl_callbacks_t *cbs) {
+    (void)bd;
+    (void)ch;
+    (void)cid;
+    if (cbs != NULL) {
+        g_spy_ctrl_cbs = *cbs;
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t spy_set_text(void *bd, uintptr_t ch, const char *text) {
+    (void)bd;
+    (void)ch;
+    (void)text;
+    g_spy_set_text_calls++;
+    return OFUI_OK;
+}
+
 static void test_nested_modal_stack(void) {
     ofui_diag_t diag;
     ofui_headless_state_t hs;
@@ -592,6 +642,75 @@ static void test_five_fixes_coverage(void) {
     OFUI_ASSERT_EQ_INT(iv_sp, 42);
     OFUI_ASSERT_NEAR(rv_sp, 3.25, 1e-6);
     ofui_form_destroy(sp_form);
+
+    /* Interactive typing clamping (no live echo) & blur re-sync on %il/%rd and %fl/%rf */
+    {
+        ofui_headless_state_t hst;
+        memset(&hst, 0, sizeof(hst));
+        ofui_pal_t hpal = ofui_pal_headless_make(&hst);
+        hpal.control_create = spy_ctrl_create;
+        hpal.control_set_callbacks = spy_set_callbacks;
+        hpal.control_set_text = spy_set_text;
+        memset(&g_spy_ctrl_cbs, 0, sizeof(g_spy_ctrl_cbs));
+        ofui_ctx_t *hctx = NULL;
+        OFUI_ASSERT_EQ_INT(ofui_ctx_create(NULL, &hpal, &hctx, &diag), OFUI_OK);
+        ofui_win_desc_t wdesc;
+        memset(&wdesc, 0, sizeof(wdesc));
+        wdesc.w = 300;
+        wdesc.h = 200;
+        uintptr_t hwin = 0u;
+        OFUI_ASSERT_EQ_INT(hpal.window_create(&hst, &wdesc, &hwin, &diag), OFUI_OK);
+        int32_t lim_i = 50;
+        double lim_r = 2.0;
+        char lim_s[16] = "abc";
+        ofui_arg_list_t lal;
+        memset(&lal, 0, sizeof(lal));
+        lal.count = 3u;
+        lal.items[0] = (ofui_arg_t){.kind = OFUI_ARG_INT32, .data = &lim_i};
+        lal.items[1] = (ofui_arg_t){.kind = OFUI_ARG_REAL64, .data = &lim_r};
+        lal.items[2] = (ofui_arg_t){.kind = OFUI_ARG_CHAR, .data = lim_s, .elem_len = 16u};
+        ofui_form_t *lform = NULL;
+        OFUI_ASSERT_EQ_INT(
+            ofui_form_build(hctx, hwin,
+                            ofui_sv_from_cstr("%il[24,200]%rd%fl[0.25,5.0]%.2rf%rs"), &lal, &lform,
+                            &diag),
+            OFUI_OK);
+        OFUI_ASSERT(g_spy_ctrl_cbs.on_text_change != NULL);
+        OFUI_ASSERT(g_spy_ctrl_cbs.on_focus != NULL);
+
+        /* Interactive typing clamps out-of-range without echoing back to native text field */
+        g_spy_set_text_calls = 0;
+        g_spy_ctrl_cbs.on_text_change(g_spy_ctrl_cbs.user_data, lform->controls[0].id, "10");
+        OFUI_ASSERT_EQ_INT(lim_i, 24);
+        g_spy_ctrl_cbs.on_text_change(g_spy_ctrl_cbs.user_data, lform->controls[0].id, "999");
+        OFUI_ASSERT_EQ_INT(lim_i, 200);
+        g_spy_ctrl_cbs.on_text_change(g_spy_ctrl_cbs.user_data, lform->controls[0].id, "64");
+        OFUI_ASSERT_EQ_INT(lim_i, 64);
+
+        g_spy_ctrl_cbs.on_text_change(g_spy_ctrl_cbs.user_data, lform->controls[1].id, "0.05");
+        OFUI_ASSERT_NEAR(lim_r, 0.25, 1e-6);
+        g_spy_ctrl_cbs.on_text_change(g_spy_ctrl_cbs.user_data, lform->controls[1].id, "12.0");
+        OFUI_ASSERT_NEAR(lim_r, 5.0, 1e-6);
+        g_spy_ctrl_cbs.on_text_change(g_spy_ctrl_cbs.user_data, lform->controls[1].id, "3.5");
+        OFUI_ASSERT_NEAR(lim_r, 3.5, 1e-6);
+        OFUI_ASSERT_EQ_INT(g_spy_set_text_calls, 0);
+
+        /* Focus loss re-formats int and real controls; non-numeric and unknown id stay safe */
+        g_spy_ctrl_cbs.on_focus(g_spy_ctrl_cbs.user_data, lform->controls[0].id, true);
+        g_spy_ctrl_cbs.on_focus(g_spy_ctrl_cbs.user_data, lform->controls[0].id, false);
+        g_spy_ctrl_cbs.on_focus(g_spy_ctrl_cbs.user_data, lform->controls[1].id, false);
+        g_spy_ctrl_cbs.on_focus(g_spy_ctrl_cbs.user_data, lform->controls[2].id, false);
+        OFUI_ASSERT_EQ_STR(lform->controls[1].text_value, "3.50");
+        OFUI_ASSERT_EQ_INT(g_spy_set_text_calls, 2);
+
+        /* Direct callback invocation with unknown control ID for NULL-guard branch */
+        g_spy_ctrl_cbs.on_text_change(g_spy_ctrl_cbs.user_data, 9999, "1");
+        g_spy_ctrl_cbs.on_focus(g_spy_ctrl_cbs.user_data, 9999, false);
+
+        ofui_form_destroy(lform);
+        (void)hpal.window_destroy(&hst, hwin);
+        ofui_ctx_destroy(hctx);
+    }
 
     ofui_ctx_destroy(ctx);
 }

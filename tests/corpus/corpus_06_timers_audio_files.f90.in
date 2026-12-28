@@ -55,12 +55,25 @@ program corpus_06_timers_audio_files
     rc = copy_to_clipboard@('Corpus06PureF95', 15, 1)
     call ftn_assert_eq_int(rc, 1, 'copy_to_clipboard@ succeeded')
 
+    ! 6. Interactive summary window with live sinc(x) function plot
+    call winop@('title=Pure F95 Function Plot: sinc(x),x_axis=x,y_axis=sin(x)/x,frame,gridlines')
+    rc = winio@('%ca[Corpus 06: Timers, Audio, PDF & sinc(x)]%lw%sb' // &
+                '%cn%bfTimers, File Scan, PDF, RIFF/WAV & Function Plot%`bf%nl' // &
+                '%pl[440,240,frame,gridlines]%nl' // &
+                '%cn%bt[Close,EXIT]')
+    call ftn_assert_eq_int(rc, 1, 'corpus 06 summary window opened cleanly')
+    call winop_fun@('function', cw_rfun_f95(sinc_fn))
+    call plot_redraw@()
+    call set_status_text@(0_8, 0, 'Timer, PDF, WAV & Clipboard OK')
+
     ! Cleanup temp files
     open(newunit=u, file='/tmp/ofui_corpus06.pdf', status='old', iostat=ios)
     if (ios == 0) close(u, status='delete')
     open(newunit=u, file='/tmp/ofui_corpus06.wav', status='old', iostat=ios)
     if (ios == 0) close(u, status='delete')
 
+    call stop_when_windows_close@()
+    call stop@()
     call ftn_test_summary()
 contains
     real(kind=8) function sinc_fn(x)

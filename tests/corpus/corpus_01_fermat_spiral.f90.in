@@ -32,6 +32,7 @@ program corpus_01_fermat_spiral
 
     rc = on_redraw()
     call ftn_assert_eq_int(rc, 1, 'F95 redraw callback succeeded')
+    call stop_when_windows_close@()
     call stop@()
     call ftn_test_summary()
 contains
