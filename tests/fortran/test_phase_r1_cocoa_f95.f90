@@ -37,11 +37,14 @@ program test_phase_r1_cocoa_f95
     call ftn_assert_eq_int(w, 420, 'get_window_location$ fallback keeps last width')
 
     ! Phase R3 live Cocoa controls sync (progress bar + %eb editor)
-    rc = winio$('%ca[R3 Cocoa]%lw%eb%br%bt[OK]')
+    rc = winio$('%ca[R3 Cocoa]%lw%mn[&File[&Open]]%sb%eb%cw%br%bt[OK]')
     call ftn_assert_eq_int(rc, 1, 'R3 Cocoa %eb/%br window opened')
     call progress_bar$(0.75)
     call insert_edit_string$('Cocoa Edit')
     call edit_refresh$()
+    call set_status_text$(0_8, 0, 'Cocoa Status')
+    call display_popup_menu$()
+    call win_coua$(0_8, 'Console Live Line', 17)
     call stop$()
 
     ! Phase R4 live Cocoa %gr/%pl + ImageIO GIF/PNG + flood fill + plot_redraw$

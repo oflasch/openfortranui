@@ -117,6 +117,16 @@ static void win_on_menu_click(void *user_data, int32_t item_id) {
     }
 }
 
+static void win_on_toolbar_click(void *user_data, int32_t btn_id) {
+    ofui_window_slot_t *slot = (ofui_window_slot_t *)user_data;
+    int32_t ret = 1;
+    ofui_cb_reason_emit(ofui_kv_default_get(), "MB_COMMAND");
+    (void)ofui_toolbar_click(slot->toolbar, btn_id, &ret);
+    if (ret == 0) {
+        ofui_runtime_stop_all(slot->owner);
+    }
+}
+
 static void win_cb_will_close(void *user_data) {
     ofui_window_slot_t *slot = (ofui_window_slot_t *)user_data;
     if (slot->has_exit_cb) {
@@ -396,12 +406,20 @@ ofui_status_t ofui_runtime_open_window(ofui_runtime_t *rt,
                                    slot);
         }
     }
-    if (has_toolbar) {
-        (void)ofui_toolbar_build(rt->ctx, fmt, args, &slot->toolbar, &form_diag);
+    if (has_toolbar &&
+        ofui_toolbar_build(rt->ctx, fmt, args, &slot->toolbar, &form_diag) == OFUI_OK) {
+        if (pal->toolbar_attach != NULL) {
+            (void)pal->toolbar_attach(pal->backend_data, native_handle, slot->toolbar,
+                                      win_on_toolbar_click, slot);
+        }
     }
     if (has_statusbar &&
         ofui_statusbar_create(rt->ctx, 3u, NULL, &slot->statusbar, &form_diag) == OFUI_OK) {
         ofui_chrome_set_active_statusbar(slot->statusbar);
+        if (pal->statusbar_attach != NULL) {
+            (void)pal->statusbar_attach(pal->backend_data, native_handle,
+                                        slot->statusbar->pane_count);
+        }
     }
 
     rt->active_win_id = slot->id;

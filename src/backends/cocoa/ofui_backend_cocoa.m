@@ -198,6 +198,19 @@ static void cocoa_shutdown(void *backend_data) {
                 (void)del;
                 st->delegates[i] = NULL;
             }
+            if (st->toolbar_proxies[i] != NULL) {
+                id tp = (__bridge_transfer id)st->toolbar_proxies[i];
+                (void)tp;
+                st->toolbar_proxies[i] = NULL;
+            }
+            for (size_t p = 0u; p < st->status_pane_counts[i]; p++) {
+                if (st->status_panes[i][p] != NULL) {
+                    NSView *sp = (__bridge_transfer NSView *)st->status_panes[i][p];
+                    (void)sp;
+                    st->status_panes[i][p] = NULL;
+                }
+            }
+            st->status_pane_counts[i] = 0u;
         }
         if (st->active_menu != NULL) {
             NSMenu *m = (__bridge_transfer NSMenu *)st->active_menu;
@@ -307,6 +320,19 @@ static void cocoa_win_destroy(void *backend_data, uintptr_t handle) {
             (void)del;
             st->delegates[slot] = NULL;
         }
+        if (st->toolbar_proxies[slot] != NULL) {
+            id tp = (__bridge_transfer id)st->toolbar_proxies[slot];
+            (void)tp;
+            st->toolbar_proxies[slot] = NULL;
+        }
+        for (size_t p = 0u; p < st->status_pane_counts[slot]; p++) {
+            if (st->status_panes[slot][p] != NULL) {
+                NSView *sp = (__bridge_transfer NSView *)st->status_panes[slot][p];
+                (void)sp;
+                st->status_panes[slot][p] = NULL;
+            }
+        }
+        st->status_pane_counts[slot] = 0u;
     }
     st->window_count--;
 }
@@ -603,6 +629,8 @@ static ofui_status_t cocoa_ctrl_create(void *backend_data,
             view = cb;
         } else if (kind == OFUI_EXT_SLIDER || kind == OFUI_EXT_SCROLLBAR) {
             NSSlider *sl = [[NSSlider alloc] initWithFrame:frame];
+            [sl setMinValue:0.0];
+            [sl setMaxValue:100.0];
             view = sl;
         } else if (kind == OFUI_EXT_SPINNER) {
             NSStepper *stView = [[NSStepper alloc] initWithFrame:frame];
@@ -667,11 +695,12 @@ static ofui_status_t cocoa_ctrl_create(void *backend_data,
     return OFUI_OK;
 }
 
-@interface OFUIControlProxy : NSObject <NSTextFieldDelegate>
+@interface OFUIControlProxy : NSObject <NSTextFieldDelegate, NSTextViewDelegate, NSTabViewDelegate, NSComboBoxDelegate>
 @property (nonatomic, assign) int32_t ctrlId;
 @property (nonatomic, assign) BOOL isToggle;
 @property (nonatomic, assign) ofui_ctrl_callbacks_t callbacks;
 - (void)onButtonAction:(id)sender;
+- (void)onValueAction:(id)sender;
 @end
 
 @implementation OFUIControlProxy
@@ -684,6 +713,13 @@ static ofui_status_t cocoa_ctrl_create(void *backend_data,
         }
     } else if (self.callbacks.on_click != NULL) {
         self.callbacks.on_click(self.callbacks.user_data, self.ctrlId);
+    }
+}
+
+- (void)onValueAction:(id)sender {
+    if (self.callbacks.on_value_change != NULL) {
+        self.callbacks.on_value_change(self.callbacks.user_data, self.ctrlId,
+                                       [(NSControl *)sender doubleValue]);
     }
 }
 
@@ -708,7 +744,134 @@ static ofui_status_t cocoa_ctrl_create(void *backend_data,
         self.callbacks.on_focus(self.callbacks.user_data, self.ctrlId, false);
     }
 }
+
+- (void)textDidChange:(NSNotification *)notification {
+    NSTextView *tv = (NSTextView *)[notification object];
+    if (self.callbacks.on_text_change != NULL) {
+        self.callbacks.on_text_change(self.callbacks.user_data, self.ctrlId,
+                                      [[tv string] UTF8String]);
+    }
+}
+
+- (void)comboBoxSelectionDidChange:(NSNotification *)notification {
+    NSComboBox *cb = (NSComboBox *)[notification object];
+    if (self.callbacks.on_select != NULL) {
+        self.callbacks.on_select(self.callbacks.user_data, self.ctrlId,
+                                 (int32_t)[cb indexOfSelectedItem] + 1, 1);
+    }
+}
+
+- (void)tabView:(NSTabView *)tabView didSelectTabViewItem:(NSTabViewItem *)tabViewItem {
+    if (self.callbacks.on_select != NULL) {
+        NSInteger idx = [tabView indexOfTabViewItem:tabViewItem];
+        self.callbacks.on_select(self.callbacks.user_data, self.ctrlId, (int32_t)idx + 1, 1);
+    }
+}
 @end
+
+@interface OFUITableProxy : NSObject <NSTableViewDataSource, NSTableViewDelegate>
+@property (nonatomic, assign) int32_t ctrlId;
+@property (nonatomic, assign) ofui_ctrl_callbacks_t callbacks;
+@property (nonatomic, strong) NSMutableArray<NSMutableArray<NSString *> *> *rows;
+@end
+
+@implementation OFUITableProxy
+- (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView {
+    (void)tableView;
+    return (NSInteger)[self.rows count];
+}
+
+- (id)tableView:(NSTableView *)tableView objectValueForTableColumn:(NSTableColumn *)col row:(NSInteger)row {
+    NSInteger c = [[tableView tableColumns] indexOfObject:col];
+    if (row >= 0 && (NSUInteger)row < [self.rows count] && c >= 0 &&
+        (NSUInteger)c < [self.rows[(NSUInteger)row] count]) {
+        return self.rows[(NSUInteger)row][(NSUInteger)c];
+    }
+    return @"";
+}
+
+- (void)tableView:(NSTableView *)tableView setObjectValue:(id)obj forTableColumn:(NSTableColumn *)col row:(NSInteger)row {
+    NSInteger c = [[tableView tableColumns] indexOfObject:col];
+    if (row >= 0 && (NSUInteger)row < [self.rows count] && c >= 0 &&
+        (NSUInteger)c < [self.rows[(NSUInteger)row] count] && [obj isKindOfClass:[NSString class]]) {
+        self.rows[(NSUInteger)row][(NSUInteger)c] = (NSString *)obj;
+        if (self.callbacks.on_select != NULL) {
+            self.callbacks.on_select(self.callbacks.user_data, self.ctrlId, (int32_t)row + 1,
+                                     (int32_t)c + 1);
+        }
+    }
+}
+
+- (void)tableViewSelectionDidChange:(NSNotification *)notification {
+    NSTableView *tv = (NSTableView *)[notification object];
+    if (self.callbacks.on_select != NULL) {
+        self.callbacks.on_select(self.callbacks.user_data, self.ctrlId,
+                                 (int32_t)[tv selectedRow] + 1, 1);
+    }
+}
+@end
+
+@interface OFUIOutlineProxy : NSObject <NSOutlineViewDataSource, NSOutlineViewDelegate>
+@property (nonatomic, assign) int32_t ctrlId;
+@property (nonatomic, assign) ofui_ctrl_callbacks_t callbacks;
+@property (nonatomic, strong) NSMutableArray<NSNumber *> *nodeIds;
+@property (nonatomic, strong) NSMutableArray<NSNumber *> *parentIds;
+@property (nonatomic, strong) NSMutableArray<NSString *> *labels;
+- (NSArray<NSNumber *> *)childrenOf:(int32_t)pid;
+@end
+
+@implementation OFUIOutlineProxy
+- (NSArray<NSNumber *> *)childrenOf:(int32_t)pid {
+    NSMutableArray<NSNumber *> *out = [NSMutableArray array];
+    for (NSUInteger i = 0u; i < [self.nodeIds count]; i++) {
+        if ([self.parentIds[i] intValue] == pid) {
+            [out addObject:self.nodeIds[i]];
+        }
+    }
+    return out;
+}
+
+- (NSInteger)outlineView:(NSOutlineView *)ov numberOfChildrenOfItem:(id)item {
+    (void)ov;
+    int32_t pid = item != nil ? [(NSNumber *)item intValue] : 0;
+    return (NSInteger)[[self childrenOf:pid] count];
+}
+
+- (id)outlineView:(NSOutlineView *)ov child:(NSInteger)index ofItem:(id)item {
+    (void)ov;
+    int32_t pid = item != nil ? [(NSNumber *)item intValue] : 0;
+    return [self childrenOf:pid][(NSUInteger)index];
+}
+
+- (BOOL)outlineView:(NSOutlineView *)ov isItemExpandable:(id)item {
+    (void)ov;
+    int32_t pid = item != nil ? [(NSNumber *)item intValue] : 0;
+    return [[self childrenOf:pid] count] > 0u;
+}
+
+- (id)outlineView:(NSOutlineView *)ov objectValueForTableColumn:(NSTableColumn *)col byItem:(id)item {
+    (void)ov; (void)col;
+    int32_t nid = [(NSNumber *)item intValue];
+    for (NSUInteger i = 0u; i < [self.nodeIds count]; i++) {
+        if ([self.nodeIds[i] intValue] == nid) {
+            return self.labels[i];
+        }
+    }
+    return @"";
+}
+
+- (void)outlineViewSelectionDidChange:(NSNotification *)notification {
+    NSOutlineView *ov = (NSOutlineView *)[notification object];
+    NSInteger r = [ov selectedRow];
+    id item = (r >= 0) ? [ov itemAtRow:r] : nil;
+    if (self.callbacks.on_select != NULL) {
+        self.callbacks.on_select(self.callbacks.user_data, self.ctrlId,
+                                 item != nil ? [(NSNumber *)item intValue] : 0, 1);
+    }
+}
+@end
+
+static const char kOfuiDataProxyAssocKey = 0;
 
 static const char kOfuiProxyAssocKey = 0;
 
@@ -848,8 +1011,21 @@ static ofui_status_t cocoa_ctrl_set_callbacks(void *backend_data,
             proxy.isToggle = (cbs->on_toggle != NULL);
             [btn setTarget:proxy];
             [btn setAction:@selector(onButtonAction:)];
+        } else if ([view isKindOfClass:[NSSlider class]] || [view isKindOfClass:[NSStepper class]]) {
+            NSControl *ctl = (NSControl *)view;
+            [ctl setTarget:proxy];
+            [ctl setAction:@selector(onValueAction:)];
+        } else if ([view isKindOfClass:[NSComboBox class]]) {
+            [(NSComboBox *)view setDelegate:proxy];
         } else if ([view isKindOfClass:[NSTextField class]]) {
             [(NSTextField *)view setDelegate:proxy];
+        } else if ([view isKindOfClass:[NSTabView class]]) {
+            [(NSTabView *)view setDelegate:proxy];
+        } else if ([view isKindOfClass:[NSScrollView class]]) {
+            NSView *doc = [(NSScrollView *)view documentView];
+            if ([doc isKindOfClass:[NSTextView class]]) {
+                [(NSTextView *)doc setDelegate:proxy];
+            }
         }
     }
     return OFUI_OK;
@@ -1560,6 +1736,333 @@ static ofui_status_t cocoa_open_url(void *backend_data, const char *url) {
     return OFUI_OK;
 }
 
+static ofui_status_t cocoa_toolbar_attach(void *backend_data,
+                                          uintptr_t win_handle,
+                                          const void *toolbar_ptr,
+                                          ofui_menu_click_fn on_click,
+                                          void *user_data) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    const ofui_toolbar_t *tb = (const ofui_toolbar_t *)toolbar_ptr;
+    if (st == NULL || tb == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    int slot = find_cocoa_slot(st, win_handle);
+    if (slot < 0) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    @autoreleasepool {
+        if (st->toolbar_proxies[slot] != NULL) {
+            id old = (__bridge_transfer id)st->toolbar_proxies[slot];
+            (void)old;
+            st->toolbar_proxies[slot] = NULL;
+        }
+        NSWindow *win = (__bridge NSWindow *)st->windows[slot];
+        OFUIMenuProxy *proxy = [[OFUIMenuProxy alloc] init];
+        proxy.onClick = on_click;
+        proxy.userData = user_data;
+        CGFloat x = 6.0;
+        for (size_t i = 0u; i < tb->count; i++) {
+            const ofui_toolbar_btn_t *b = &tb->buttons[i];
+            if (b->is_separator) {
+                x += 8.0;
+                continue;
+            }
+            NSButton *btn = [[NSButton alloc] initWithFrame:NSMakeRect(x, 2.0, 68.0, 22.0)];
+            [btn setBezelStyle:NSBezelStyleRegularSquare];
+            [btn setTitle:[NSString stringWithUTF8String:b->label]];
+            [btn setTag:(NSInteger)b->id];
+            [btn setTarget:proxy];
+            [btn setAction:@selector(onMenuAction:)];
+            [btn setEnabled:b->enabled ? YES : NO];
+            [[win contentView] addSubview:btn];
+            x += 72.0;
+        }
+        st->toolbar_proxies[slot] = (__bridge_retained void *)proxy;
+    }
+    return OFUI_OK;
+}
+
+void ofui_cocoa_simulate_toolbar_click(ofui_cocoa_state_t *st, uintptr_t win_handle, int32_t btn_id) {
+    if (st == NULL) {
+        return;
+    }
+    int slot = find_cocoa_slot(st, win_handle);
+    if (slot < 0 || st->toolbar_proxies[slot] == NULL) {
+        return;
+    }
+    @autoreleasepool {
+        OFUIMenuProxy *proxy = (__bridge OFUIMenuProxy *)st->toolbar_proxies[slot];
+        NSButton *fake = [[NSButton alloc] initWithFrame:NSMakeRect(0, 0, 10, 10)];
+        [fake setTag:(NSInteger)btn_id];
+        [proxy onMenuAction:fake];
+    }
+}
+
+static ofui_status_t cocoa_statusbar_attach(void *backend_data,
+                                            uintptr_t win_handle,
+                                            size_t pane_count) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL || pane_count == 0u) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    int slot = find_cocoa_slot(st, win_handle);
+    if (slot < 0) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    size_t n = pane_count > 8u ? 8u : pane_count;
+    @autoreleasepool {
+        for (size_t p = 0u; p < st->status_pane_counts[slot]; p++) {
+            NSView *old = (__bridge_transfer NSView *)st->status_panes[slot][p];
+            [old removeFromSuperview];
+            st->status_panes[slot][p] = NULL;
+        }
+        st->status_pane_counts[slot] = 0u;
+        NSWindow *win = (__bridge NSWindow *)st->windows[slot];
+        NSRect bounds = [[win contentView] bounds];
+        CGFloat pw = bounds.size.width / (CGFloat)n;
+        CGFloat sy = bounds.size.height - 20.0;
+        for (size_t i = 0u; i < n; i++) {
+            NSTextField *pane = [[NSTextField alloc] initWithFrame:NSMakeRect((CGFloat)i * pw, sy, pw, 18.0)];
+            [pane setEditable:NO];
+            [pane setBezeled:YES];
+            [pane setFont:[NSFont systemFontOfSize:10.0]];
+            [pane setStringValue:@""];
+            [[win contentView] addSubview:pane];
+            st->status_panes[slot][i] = (__bridge_retained void *)pane;
+        }
+        st->status_pane_counts[slot] = n;
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_statusbar_set_text(void *backend_data,
+                                              uintptr_t win_handle,
+                                              size_t pane_idx,
+                                              const char *text) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL || text == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    int slot = find_cocoa_slot(st, win_handle);
+    if (slot < 0 || pane_idx >= st->status_pane_counts[slot]) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    @autoreleasepool {
+        NSTextField *pane = (__bridge NSTextField *)st->status_panes[slot][pane_idx];
+        [pane setStringValue:[NSString stringWithUTF8String:text]];
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_menu_popup(void *backend_data,
+                                      uintptr_t win_handle,
+                                      const void *menu_bar_ptr,
+                                      int32_t x,
+                                      int32_t y,
+                                      ofui_menu_click_fn on_click,
+                                      void *user_data) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    const ofui_menu_bar_t *menu = (const ofui_menu_bar_t *)menu_bar_ptr;
+    if (st == NULL || menu == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    int slot = find_cocoa_slot(st, win_handle);
+    if (slot < 0) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    @autoreleasepool {
+        NSWindow *win = (__bridge NSWindow *)st->windows[slot];
+        OFUIMenuProxy *proxy = [[OFUIMenuProxy alloc] init];
+        proxy.onClick = on_click;
+        proxy.userData = user_data;
+        NSMenu *pop = [[NSMenu alloc] initWithTitle:@"Popup"];
+        for (size_t i = 0u; i < menu->count; i++) {
+            const ofui_menu_item_t *it = &menu->items[i];
+            if (it->is_separator) {
+                [pop addItem:[NSMenuItem separatorItem]];
+            } else {
+                NSMenuItem *ni = [[NSMenuItem alloc]
+                    initWithTitle:[NSString stringWithUTF8String:it->clean_label]
+                           action:@selector(onMenuAction:)
+                    keyEquivalent:@""];
+                [ni setTag:(NSInteger)it->id];
+                [ni setTarget:proxy];
+                [pop addItem:ni];
+            }
+        }
+        NSPoint pt = NSMakePoint((CGFloat)x, (CGFloat)y);
+        (void)(st->offscreen_mode ? YES : [pop popUpMenuPositioningItem:nil atLocation:pt inView:[win contentView]]);
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_table_set_data(void *backend_data,
+                                          uintptr_t ctrl_handle,
+                                          const char *const *headers,
+                                          size_t col_count,
+                                          const char *const *cells,
+                                          size_t row_count) {
+    if (backend_data == NULL || ctrl_handle == 0u || col_count == 0u) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        if (![view isKindOfClass:[NSScrollView class]]) {
+            return OFUI_OK;
+        }
+        NSView *doc = [(NSScrollView *)view documentView];
+        if (![doc isKindOfClass:[NSTableView class]] || [doc isKindOfClass:[NSOutlineView class]]) {
+            return OFUI_OK;
+        }
+        NSTableView *tv = (NSTableView *)doc;
+        while ([[tv tableColumns] count] > 0u) {
+            [tv removeTableColumn:[[tv tableColumns] lastObject]];
+        }
+        for (size_t c = 0u; c < col_count; c++) {
+            NSString *cid = [NSString stringWithFormat:@"c%zu", c];
+            NSTableColumn *tc = [[NSTableColumn alloc] initWithIdentifier:cid];
+            if (headers != NULL && headers[c] != NULL) {
+                [[tc headerCell] setStringValue:[NSString stringWithUTF8String:headers[c]]];
+            }
+            [tv addTableColumn:tc];
+        }
+        OFUITableProxy *tp = [[OFUITableProxy alloc] init];
+        OFUIControlProxy *cp = objc_getAssociatedObject(view, &kOfuiProxyAssocKey);
+        if (cp != nil) {
+            tp.ctrlId = cp.ctrlId;
+            tp.callbacks = cp.callbacks;
+        }
+        tp.rows = [NSMutableArray arrayWithCapacity:row_count];
+        for (size_t r = 0u; r < row_count; r++) {
+            NSMutableArray<NSString *> *rowArr = [NSMutableArray arrayWithCapacity:col_count];
+            for (size_t c = 0u; c < col_count; c++) {
+                const char *val = (cells != NULL && cells[r * col_count + c] != NULL)
+                                      ? cells[r * col_count + c]
+                                      : "";
+                [rowArr addObject:[NSString stringWithUTF8String:val]];
+            }
+            [tp.rows addObject:rowArr];
+        }
+        objc_setAssociatedObject(view, &kOfuiDataProxyAssocKey, tp,
+                                 OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        [tv setDataSource:tp];
+        [tv setDelegate:tp];
+        [tv reloadData];
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_tree_set_data(void *backend_data,
+                                         uintptr_t ctrl_handle,
+                                         const void *tree_ptr) {
+    const ofui_treeview_t *tree = (const ofui_treeview_t *)tree_ptr;
+    if (backend_data == NULL || ctrl_handle == 0u || tree == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        if (![view isKindOfClass:[NSScrollView class]]) {
+            return OFUI_OK;
+        }
+        NSView *doc = [(NSScrollView *)view documentView];
+        if (![doc isKindOfClass:[NSOutlineView class]]) {
+            return OFUI_OK;
+        }
+        NSOutlineView *ov = (NSOutlineView *)doc;
+        if ([[ov tableColumns] count] == 0u) {
+            NSTableColumn *tc = [[NSTableColumn alloc] initWithIdentifier:@"tree"];
+            [ov addTableColumn:tc];
+            [ov setOutlineTableColumn:tc];
+        }
+        OFUIOutlineProxy *op = [[OFUIOutlineProxy alloc] init];
+        OFUIControlProxy *cp = objc_getAssociatedObject(view, &kOfuiProxyAssocKey);
+        if (cp != nil) {
+            op.ctrlId = cp.ctrlId;
+            op.callbacks = cp.callbacks;
+        }
+        op.nodeIds = [NSMutableArray arrayWithCapacity:tree->count];
+        op.parentIds = [NSMutableArray arrayWithCapacity:tree->count];
+        op.labels = [NSMutableArray arrayWithCapacity:tree->count];
+        for (size_t i = 0u; i < tree->count; i++) {
+            [op.nodeIds addObject:@(tree->nodes[i].id)];
+            [op.parentIds addObject:@(tree->nodes[i].parent_id)];
+            [op.labels addObject:[NSString stringWithUTF8String:tree->nodes[i].label]];
+        }
+        objc_setAssociatedObject(view, &kOfuiDataProxyAssocKey, op,
+                                 OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        [ov setDataSource:op];
+        [ov setDelegate:op];
+        [ov reloadData];
+    }
+    return OFUI_OK;
+}
+
+void ofui_cocoa_simulate_r8_widget_event(uintptr_t ctrl_handle,
+                                         int32_t ev_kind,
+                                         double val,
+                                         const char *text) {
+    if (ctrl_handle == 0u) {
+        return;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        OFUIControlProxy *cp = objc_getAssociatedObject(view, &kOfuiProxyAssocKey);
+        if (ev_kind == 0 && [view isKindOfClass:[NSControl class]] && cp != nil) {
+            [(NSControl *)view setDoubleValue:val];
+            [cp onValueAction:view];
+        } else if (ev_kind == 1 && [view isKindOfClass:[NSComboBox class]] && cp != nil) {
+            NSNotification *n = [NSNotification notificationWithName:NSComboBoxSelectionDidChangeNotification
+                                                              object:view];
+            [cp comboBoxSelectionDidChange:n];
+        } else if (ev_kind == 2 && [view isKindOfClass:[NSTabView class]] && cp != nil) {
+            NSTabView *tv = (NSTabView *)view;
+            if ([tv numberOfTabViewItems] > 0) {
+                [cp tabView:tv didSelectTabViewItem:[tv tabViewItemAtIndex:0]];
+            }
+        } else if (ev_kind == 3 && [view isKindOfClass:[NSScrollView class]] && cp != nil) {
+            NSView *doc = [(NSScrollView *)view documentView];
+            if ([doc isKindOfClass:[NSTextView class]]) {
+                NSTextView *tv = (NSTextView *)doc;
+                [tv setString:[NSString stringWithUTF8String:(text != NULL ? text : "")]];
+                NSNotification *n = [NSNotification notificationWithName:NSTextDidChangeNotification
+                                                                  object:tv];
+                [cp textDidChange:n];
+            }
+        } else if (ev_kind == 4 && [view isKindOfClass:[NSScrollView class]]) {
+            OFUITableProxy *tp = objc_getAssociatedObject(view, &kOfuiDataProxyAssocKey);
+            NSView *doc = [(NSScrollView *)view documentView];
+            if ([tp isKindOfClass:[OFUITableProxy class]] && [doc isKindOfClass:[NSTableView class]]) {
+                NSTableView *tv = (NSTableView *)doc;
+                (void)[tp numberOfRowsInTableView:tv];
+                NSTableColumn *col0 = [[tv tableColumns] firstObject];
+                (void)[tp tableView:tv objectValueForTableColumn:col0 row:0];
+                (void)[tp tableView:tv objectValueForTableColumn:col0 row:999];
+                [tp tableView:tv setObjectValue:[NSString stringWithUTF8String:(text != NULL ? text : "v")]
+                                 forTableColumn:col0 row:0];
+                [tv selectRowIndexes:[NSIndexSet indexSetWithIndex:0u] byExtendingSelection:NO];
+                NSNotification *n = [NSNotification notificationWithName:NSTableViewSelectionDidChangeNotification
+                                                                  object:tv];
+                [tp tableViewSelectionDidChange:n];
+            }
+        } else if (ev_kind == 5 && [view isKindOfClass:[NSScrollView class]]) {
+            OFUIOutlineProxy *op = objc_getAssociatedObject(view, &kOfuiDataProxyAssocKey);
+            NSView *doc = [(NSScrollView *)view documentView];
+            if ([op isKindOfClass:[OFUIOutlineProxy class]] && [doc isKindOfClass:[NSOutlineView class]]) {
+                NSOutlineView *ov = (NSOutlineView *)doc;
+                (void)[op outlineView:ov numberOfChildrenOfItem:nil];
+                id child0 = [op outlineView:ov child:0 ofItem:nil];
+                (void)[op outlineView:ov isItemExpandable:child0];
+                (void)[op outlineView:ov objectValueForTableColumn:nil byItem:child0];
+                (void)[op outlineView:ov objectValueForTableColumn:nil byItem:@(9999)];
+                [ov selectRowIndexes:[NSIndexSet indexSetWithIndex:0u] byExtendingSelection:NO];
+                NSNotification *n = [NSNotification notificationWithName:NSOutlineViewSelectionDidChangeNotification
+                                                                  object:ov];
+                [op outlineViewSelectionDidChange:n];
+            }
+        }
+    }
+}
+
 static void cocoa_ctrl_destroy(void *backend_data, uintptr_t ctrl_handle) {
     if (backend_data == NULL || ctrl_handle == 0u) {
         return;
@@ -1567,6 +2070,7 @@ static void cocoa_ctrl_destroy(void *backend_data, uintptr_t ctrl_handle) {
     @autoreleasepool {
         NSView *view = (__bridge_transfer NSView *)(void *)ctrl_handle;
         objc_setAssociatedObject(view, &kOfuiProxyAssocKey, nil, OBJC_ASSOCIATION_ASSIGN);
+        objc_setAssociatedObject(view, &kOfuiDataProxyAssocKey, nil, OBJC_ASSOCIATION_ASSIGN);
         [view removeFromSuperview];
     }
 }
@@ -1618,6 +2122,12 @@ ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state) {
     pal.timer_stop = cocoa_timer_stop;
     pal.find_files = cocoa_find_files;
     pal.open_url = cocoa_open_url;
+    pal.toolbar_attach = cocoa_toolbar_attach;
+    pal.statusbar_attach = cocoa_statusbar_attach;
+    pal.statusbar_set_text = cocoa_statusbar_set_text;
+    pal.menu_popup = cocoa_menu_popup;
+    pal.table_set_data = cocoa_table_set_data;
+    pal.tree_set_data = cocoa_tree_set_data;
     pal.control_destroy = cocoa_ctrl_destroy;
     return pal;
 }

@@ -87,6 +87,8 @@ typedef struct ofui_ctrl_callbacks {
     void (*on_toggle)(void *user_data, int32_t ctrl_id, bool checked);
     void (*on_text_change)(void *user_data, int32_t ctrl_id, const char *text);
     void (*on_focus)(void *user_data, int32_t ctrl_id, bool gained);
+    void (*on_select)(void *user_data, int32_t ctrl_id, int32_t row, int32_t col);
+    void (*on_value_change)(void *user_data, int32_t ctrl_id, double value);
     void *user_data;
 } ofui_ctrl_callbacks_t;
 
@@ -214,6 +216,34 @@ typedef ofui_status_t (*ofui_pal_find_files_fn)(void *backend_data,
                                                 ofui_find_file_fn on_found,
                                                 void *user_data);
 typedef ofui_status_t (*ofui_pal_open_url_fn)(void *backend_data, const char *url);
+typedef ofui_status_t (*ofui_pal_toolbar_attach_fn)(void *backend_data,
+                                                    uintptr_t win_handle,
+                                                    const void *toolbar_ptr,
+                                                    ofui_menu_click_fn on_click,
+                                                    void *user_data);
+typedef ofui_status_t (*ofui_pal_statusbar_attach_fn)(void *backend_data,
+                                                      uintptr_t win_handle,
+                                                      size_t pane_count);
+typedef ofui_status_t (*ofui_pal_statusbar_set_text_fn)(void *backend_data,
+                                                        uintptr_t win_handle,
+                                                        size_t pane_idx,
+                                                        const char *text);
+typedef ofui_status_t (*ofui_pal_menu_popup_fn)(void *backend_data,
+                                                uintptr_t win_handle,
+                                                const void *menu_bar_ptr,
+                                                int32_t x,
+                                                int32_t y,
+                                                ofui_menu_click_fn on_click,
+                                                void *user_data);
+typedef ofui_status_t (*ofui_pal_table_set_data_fn)(void *backend_data,
+                                                    uintptr_t ctrl_handle,
+                                                    const char *const *headers,
+                                                    size_t col_count,
+                                                    const char *const *cells,
+                                                    size_t row_count);
+typedef ofui_status_t (*ofui_pal_tree_set_data_fn)(void *backend_data,
+                                                   uintptr_t ctrl_handle,
+                                                   const void *tree_ptr);
 typedef void (*ofui_pal_ctrl_destroy_fn)(void *backend_data, uintptr_t ctrl_handle);
 
 struct ofui_pal {
@@ -261,6 +291,12 @@ struct ofui_pal {
     ofui_pal_timer_stop_fn timer_stop;
     ofui_pal_find_files_fn find_files;
     ofui_pal_open_url_fn open_url;
+    ofui_pal_toolbar_attach_fn toolbar_attach;
+    ofui_pal_statusbar_attach_fn statusbar_attach;
+    ofui_pal_statusbar_set_text_fn statusbar_set_text;
+    ofui_pal_menu_popup_fn menu_popup;
+    ofui_pal_table_set_data_fn table_set_data;
+    ofui_pal_tree_set_data_fn tree_set_data;
     ofui_pal_ctrl_destroy_fn control_destroy;
 };
 

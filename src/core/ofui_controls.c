@@ -7,6 +7,7 @@
 #include "ofui/ast.h"
 #include "ofui/containers.h"
 #include "ofui/controls_ext.h"
+#include "ofui/editor.h"
 #include "ofui/gl_print.h"
 #include "ofui/graphics.h"
 #include "ofui/plot.h"
@@ -316,7 +317,51 @@ static void form_on_text_change(void *user_data, int32_t ctrl_id, const char *te
     ofui_cb_reason_emit(ofui_kv_default_get(), "STRING_CHANGE");
     (void)ofui_kv_set_str(ofui_kv_default_get(), ofui_sv_from_cstr("EDITED_TEXT"),
                           ofui_sv_from_cstr(text));
+    ofui_ctrl_t *c = ofui_form_find_ctrl(form, ctrl_id);
+    if (c != NULL && c->native_kind == OFUI_EXT_MULTILINE) {
+        ofui_editor_set_text(ofui_editor_default_get(), text);
+        ofui_editor_default_get()->modified = true;
+    }
     (void)ofui_form_set_text(form, ctrl_id, text);
+}
+
+static void form_on_select(void *user_data, int32_t ctrl_id, int32_t row, int32_t col) {
+    ofui_form_t *form = (ofui_form_t *)user_data;
+    ofui_kv_store_t *kv = ofui_kv_default_get();
+    ofui_ctrl_t *c = ofui_form_find_ctrl(form, ctrl_id);
+    if (c == NULL) {
+        return;
+    }
+    if (c->native_kind == OFUI_CONT_TABS) {
+        (void)ofui_kv_set_int(kv, ofui_sv_from_cstr("SHEET_NO"), row);
+        ofui_cb_reason_emit(kv, "ITEM_SELECTED");
+    } else if (c->native_kind == OFUI_CONT_TREEVIEW) {
+        (void)ofui_kv_set_int(kv, ofui_sv_from_cstr("TREEVIEW_ITEM_SELECTED"), row);
+        ofui_cb_reason_emit(kv, "ITEM_SELECTED");
+    } else if (c->native_kind == OFUI_CONT_GRID || c->native_kind == OFUI_CONT_LISTVIEW) {
+        (void)ofui_kv_set_int(kv, ofui_sv_from_cstr("ROW_NUMBER"), row);
+        (void)ofui_kv_set_int(kv, ofui_sv_from_cstr("COLUMN_NUMBER"), col);
+        ofui_cb_reason_emit(kv, "ITEM_SELECTED");
+    } else {
+        (void)ofui_kv_set_int(kv, ofui_sv_from_cstr("LISTBOX_ITEM_SELECTED"), row);
+        (void)ofui_kv_set_int(kv, ofui_sv_from_cstr("EDITABLE_LISTBOX_INDEX"), row);
+        ofui_cb_reason_emit(kv, "SET_SELECTION");
+    }
+}
+
+static void form_on_value_change(void *user_data, int32_t ctrl_id, double value) {
+    ofui_form_t *form = (ofui_form_t *)user_data;
+    ofui_kv_store_t *kv = ofui_kv_default_get();
+    ofui_ctrl_t *c = ofui_form_find_ctrl(form, ctrl_id);
+    if (c == NULL) {
+        return;
+    }
+    (void)ofui_kv_set_int(kv, ofui_sv_from_cstr("INTERMEDIATE_SCROLL"), (int64_t)value);
+    ofui_cb_reason_emit(kv, "SCROLL");
+    if (c->has_bound_arg) {
+        (void)ofui_arg_write_int(&c->bound_arg, (int64_t)value);
+        (void)ofui_arg_write_real(&c->bound_arg, value);
+    }
 }
 
 static void form_on_focus(void *user_data, int32_t ctrl_id, bool gained) {
@@ -585,6 +630,8 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
                 } else if (!ctrl.read_only) {
                     ccbs.on_text_change = form_on_text_change;
                     ccbs.on_focus = form_on_focus;
+                    ccbs.on_select = form_on_select;
+                    ccbs.on_value_change = form_on_value_change;
                 }
                 (void)pal->control_set_callbacks(pal->backend_data, ctrl.native_handle, ctrl.id,
                                                  &ccbs);

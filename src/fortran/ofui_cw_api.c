@@ -325,6 +325,18 @@ void ofui_cw_win_coua(int64_t hwnd, const CFI_cdesc_t * str, int32_t n) {
     (void)hwnd;
     ofui_sv_copy_to_buf(ofui_cfi_char_view(str), g_cw.console_buf, sizeof(g_cw.console_buf));
     ofui_console_write(ofui_console_default_get(), g_cw.console_buf, n);
+    ofui_form_t *form = ofui_form_get_active();
+    if (form != NULL && form->ctx != NULL) {
+        const ofui_pal_t *pal = ofui_ctx_pal(form->ctx);
+        if (pal->control_set_text != NULL) {
+            for (size_t i = 0u; i < form->control_count; i++) {
+                if (form->controls[i].native_kind == OFUI_EXT_MULTILINE) {
+                    (void)pal->control_set_text(pal->backend_data, form->controls[i].native_handle,
+                                                g_cw.console_buf);
+                }
+            }
+        }
+    }
 }
 
 int32_t ofui_cw_win_getchar(int64_t hwnd) {
@@ -406,6 +418,11 @@ void ofui_cw_display_popup_menu(void) {
     ofui_menu_bar_t *menu = ofui_chrome_get_active_menu();
     if (menu != NULL) {
         (void)ofui_menu_popup(menu, 0, 0, 0, ofui_runtime_default_get(), NULL);
+        const ofui_pal_t *pal = ofui_ctx_pal(ofui_ctx_default_get());
+        ofui_form_t *form = ofui_form_get_active();
+        if (pal->menu_popup != NULL && form != NULL) {
+            (void)pal->menu_popup(pal->backend_data, form->window_handle, menu, 10, 10, NULL, NULL);
+        }
     }
     ofui_cb_reason_emit(ofui_kv_default_get(), "MENU_SELECTION");
 }
@@ -415,6 +432,13 @@ void ofui_cw_set_status_text(int64_t hwnd, int32_t panel, const CFI_cdesc_t * te
     char t[128];
     ofui_sv_copy_to_buf(ofui_cfi_char_view(text), t, sizeof(t));
     (void)ofui_statusbar_set_text(ofui_chrome_get_active_statusbar(), (size_t)panel, t);
+    ofui_form_t *form = ofui_form_get_active();
+    if (form != NULL && form->ctx != NULL) {
+        const ofui_pal_t *pal = ofui_ctx_pal(form->ctx);
+        if (pal->statusbar_set_text != NULL) {
+            (void)pal->statusbar_set_text(pal->backend_data, form->window_handle, (size_t)panel, t);
+        }
+    }
 }
 
 void ofui_cw_add_accelerator(int64_t hwnd, const CFI_cdesc_t * key, ofui_cw_cb_fn cb) {
