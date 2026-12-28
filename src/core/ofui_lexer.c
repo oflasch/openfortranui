@@ -183,8 +183,68 @@ static ofui_status_t lex_directive(const ofui_alloc_t *alloc,
         lb.line = c->line;
         lb.col = c->col;
         advance_char(c);
+        st = push_token(alloc, list, &lb, diag);
+        if (st != OFUI_OK) {
+            return st;
+        }
+        if (tok.code[0] == 'e' && tok.code[1] == 'q') {
+            /* Raw balanced-bracket LaTeX payload for %eq[...] */
+            size_t inner_start = c->pos;
+            uint32_t inner_line = c->line;
+            uint32_t inner_col = c->col;
+            int32_t depth = 1;
+            while (c->pos < c->len && depth > 0) {
+                if (c->data[c->pos] == '[') {
+                    depth++;
+                    advance_char(c);
+                } else if (c->data[c->pos] == ']') {
+                    depth--;
+                    if (depth > 0) {
+                        advance_char(c);
+                    }
+                } else {
+                    advance_char(c);
+                }
+            }
+            if (depth != 0) {
+                ofui_diag_set(diag, OFUI_ERR_PARSE, lb.offset, lb.line, lb.col,
+                              "unterminated '[' in %eq directive");
+                return OFUI_ERR_PARSE;
+            }
+            size_t rb_pos = c->pos;
+            uint32_t rb_line = c->line;
+            uint32_t rb_col = c->col;
+            size_t inner_end = rb_pos;
+            if (inner_end >= inner_start + 2u && c->data[inner_start] == '"' &&
+                c->data[inner_end - 1u] == '"') {
+                inner_start++;
+                inner_end--;
+            }
+            if (inner_end > inner_start) {
+                ofui_token_t eq_tok;
+                memset(&eq_tok, 0, sizeof(eq_tok));
+                eq_tok.kind = OFUI_TOK_ATOM;
+                eq_tok.text = ofui_sv_from_parts(c->data + inner_start, inner_end - inner_start);
+                eq_tok.offset = inner_start;
+                eq_tok.line = inner_line;
+                eq_tok.col = inner_col;
+                st = push_token(alloc, list, &eq_tok, diag);
+                if (st != OFUI_OK) {
+                    return st;
+                }
+            }
+            ofui_token_t rb;
+            memset(&rb, 0, sizeof(rb));
+            rb.kind = OFUI_TOK_RBRACKET;
+            rb.text = ofui_sv_from_parts(c->data + rb_pos, 1u);
+            rb.offset = rb_pos;
+            rb.line = rb_line;
+            rb.col = rb_col;
+            advance_char(c);
+            return push_token(alloc, list, &rb, diag);
+        }
         c->bracket_depth++;
-        return push_token(alloc, list, &lb, diag);
+        return OFUI_OK;
     }
 
     return OFUI_OK;

@@ -146,14 +146,14 @@ static void test_audit_form_and_png_writer(void) {
     OFUI_ASSERT_EQ_INT(ofui_qa_write_png_rgba(NULL, NULL, 4, 4), OFUI_ERR_INVALID_ARG);
     uint8_t px[4 * 4 * 4];
     memset(px, 0x80, sizeof(px));
-    OFUI_ASSERT_EQ_INT(ofui_qa_write_png_rgba("/tmp/ofui_qa_bad.png", px, 0, 4),
-                       OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(ofui_qa_write_png_rgba("/tmp/ofui_qa_bad.png", px, 4, 0),
-                       OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(ofui_qa_write_png_rgba("/nonexistent_qa_dir/x.png", px, 4, 4),
+    char qa_bad[256], qa_ok[256];
+    ofui_test_tmp_path(qa_bad, sizeof(qa_bad), "ofui_qa_bad.png");
+    OFUI_ASSERT_EQ_INT(ofui_qa_write_png_rgba(qa_bad, px, 0, 4), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_qa_write_png_rgba(qa_bad, px, 4, 0), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(ofui_qa_write_png_rgba("nonexistent_qa_dir/x.png", px, 4, 4),
                        OFUI_ERR_BACKEND);
 
-    const char *png_path = "/tmp/ofui_phase14_test.png";
+    const char *png_path = ofui_test_tmp_path(qa_ok, sizeof(qa_ok), "ofui_phase14_test.png");
     OFUI_ASSERT_EQ_INT(ofui_qa_write_png_rgba(png_path, px, 4, 4), OFUI_OK);
     FILE *fp = fopen(png_path, "rb");
     OFUI_ASSERT(fp != NULL);

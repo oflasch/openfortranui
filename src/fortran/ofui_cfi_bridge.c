@@ -71,10 +71,17 @@ bool ofui_cfi_decode_arg(const CFI_cdesc_t *d, ofui_arg_t *out) {
         out->kind = OFUI_ARG_REAL64;
         return true;
     }
+#ifdef CFI_type_mask
     if (d->type == CFI_type_Bool || (d->type & CFI_type_mask) == CFI_type_Logical) {
         out->kind = OFUI_ARG_LOGICAL;
         return true;
     }
+#else
+    if (d->type == CFI_type_Bool) {
+        out->kind = OFUI_ARG_LOGICAL;
+        return true;
+    }
+#endif
     if (d->type == CFI_type_char) {
         out->kind = OFUI_ARG_CHAR;
         return true;

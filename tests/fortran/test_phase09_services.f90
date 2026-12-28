@@ -60,13 +60,13 @@ program test_phase09_services
     call ftn_assert_eq_int(sound_playing$(), 0, 'sound_playing$ 0')
     call set_sound_sample_rate$(22050)
     call ftn_assert_eq_int(sound_sample_rate$(), 22050, 'sound_sample_rate$ 22050')
-    wh = open_wav_file_read$('/tmp/in.wav', nc, ns, sr)
+    wh = open_wav_file_read$(ftn_tmp_path('in.wav'), nc, ns, sr)
     call wav_file_read$(wh, lbuf, rbuf, 4)
     call close_wav_file$(wh)
-    wh = open_wav_file_write$('/tmp/out.wav', 2, 44100)
+    wh = open_wav_file_write$(ftn_tmp_path('out.wav'), 2, 44100)
     call wav_file_write$(wh, lbuf, rbuf, 4)
     call close_wav_file$(wh)
-    call write_wav_file$('/tmp/out2.wav', 2, 4, lbuf, rbuf)
+    call write_wav_file$(ftn_tmp_path('out2.wav'), 2, 4, lbuf, rbuf)
 
     call ftn_test_summary()
 contains

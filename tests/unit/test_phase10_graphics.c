@@ -3,6 +3,9 @@
 #include "ofui/alloc.h"
 #include "ofui/ctx.h"
 #include "ofui/graphics.h"
+#ifdef __APPLE__
+#include "ofui/pal_cocoa.h"
+#endif
 
 typedef struct oom_st {
     int calls;
@@ -156,7 +159,8 @@ static void test_2d_primitives_and_transforms(void) {
     /* Bitmaps & BMP export/import round-trip (padded odd width 65 + unpadded width 4) */
     ofui_bitmap_t *bmp = NULL, *reloaded = NULL;
     OFUI_ASSERT_EQ_INT(ofui_bitmap_capture(c, &bmp, &diag), OFUI_OK);
-    const char *tmp_bmp = "/tmp/ofui_test_phase10.bmp";
+    char tmp_bmp_buf[256], bad_bmp_buf[256], missing_bmp[256];
+    const char *tmp_bmp = ofui_test_tmp_path(tmp_bmp_buf, sizeof(tmp_bmp_buf), "ofui_test_phase10.bmp");
     OFUI_ASSERT_EQ_INT(ofui_bitmap_export_bmp(bmp, tmp_bmp), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_bitmap_import_bmp(ctx, tmp_bmp, &reloaded, &diag), OFUI_OK);
     OFUI_ASSERT_EQ_INT(reloaded->width, 65);
@@ -175,7 +179,7 @@ static void test_2d_primitives_and_transforms(void) {
     remove(tmp_bmp);
 
     /* Bad BMP files & invalid bitmap args */
-    const char *bad_bmp = "/tmp/ofui_test_bad.bmp";
+    const char *bad_bmp = ofui_test_tmp_path(bad_bmp_buf, sizeof(bad_bmp_buf), "ofui_test_bad.bmp");
     FILE *bf = fopen(bad_bmp, "wb");
     fwrite("NOTABMP", 1u, 7u, bf);
     fclose(bf);
@@ -206,8 +210,11 @@ static void test_2d_primitives_and_transforms(void) {
     OFUI_ASSERT_EQ_INT(ofui_bitmap_import_bmp(ctx, bad_bmp, &reloaded, &diag), OFUI_ERR_INVALID_ARG);
     remove(bad_bmp);
 
-    OFUI_ASSERT_EQ_INT(ofui_bitmap_import_bmp(ctx, "/tmp/ofui_does_not_exist.bmp", &reloaded, &diag),
-                       OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(
+        ofui_bitmap_import_bmp(
+            ctx, ofui_test_tmp_path(missing_bmp, sizeof(missing_bmp), "ofui_does_not_exist.bmp"),
+            &reloaded, &diag),
+        OFUI_ERR_NOT_FOUND);
     OFUI_ASSERT_EQ_INT(ofui_bitmap_import_bmp(NULL, "a", &reloaded, &diag), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_bitmap_import_bmp(ctx, NULL, &reloaded, &diag), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_bitmap_import_bmp(ctx, "a", NULL, &diag), OFUI_ERR_INVALID_ARG);
@@ -218,7 +225,7 @@ static void test_2d_primitives_and_transforms(void) {
     OFUI_ASSERT_EQ_INT(ofui_bitmap_create(ctx, 4, 0, &bmp, &diag), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_bitmap_create(ctx, 4, 4, &bmp, &diag), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_bitmap_export_bmp(bmp, NULL), OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(ofui_bitmap_export_bmp(bmp, "/tmp/no_such_dir_ofui/x.bmp"), OFUI_ERR_BACKEND);
+    OFUI_ASSERT_EQ_INT(ofui_bitmap_export_bmp(bmp, "no_such_dir_ofui_p10/x.bmp"), OFUI_ERR_BACKEND);
     ofui_bitmap_destroy(bmp);
     ofui_bitmap_destroy(NULL);
     OFUI_ASSERT_EQ_INT(ofui_bitmap_capture(NULL, &bmp, &diag), OFUI_ERR_INVALID_ARG);

@@ -49,7 +49,7 @@ typedef struct ofui_cw_api_state {
 static ofui_cw_api_state_t g_cw = {
     .font_w = 8, .font_h = 16, .line_width = 1, .miter_limit = 10,
     .opacity = 255, .rgb_mode = true, .sample_rate = 44100,
-    .font_scale = 1.0, .font_name = "System", .svg_path = "/tmp/ofui_cw.svg"
+    .font_scale = 1.0, .font_name = "System", .svg_path = "ofui_cw.svg"
 };
 
 static ofui_color_t unpack_rgb(int32_t c) {

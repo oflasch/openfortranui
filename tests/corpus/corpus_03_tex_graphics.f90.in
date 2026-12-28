@@ -28,16 +28,16 @@ program corpus_03_tex_graphics
     call get_graphics_selected_area@(x1, y1, x2, y2)
     call ftn_assert_true(x2 >= x1 .and. y2 >= y1, 'selection area query returned valid rect')
 
-    call write_graphics_to_bmp@('/tmp/ofui_corpus03.bmp', err)
+    call write_graphics_to_bmp@(ftn_tmp_path('ofui_corpus03.bmp'), err)
     call ftn_assert_eq_int(err, 0, 'BMP export succeeded')
-    rc = open_svg@('/tmp/ofui_corpus03.svg', 400, 260)
+    rc = open_svg@(ftn_tmp_path('ofui_corpus03.svg'), 400, 260)
     call draw_line_between@(0, 0, 400, 260, rgb@(200, 0, 0))
     rc = close_svg@(1)
     call ftn_assert_eq_int(rc, 1, 'SVG export succeeded')
 
-    open(newunit=u, file='/tmp/ofui_corpus03.bmp', status='old', iostat=ios)
+    open(newunit=u, file=ftn_tmp_path('ofui_corpus03.bmp'), status='old', iostat=ios)
     if (ios == 0) close(u, status='delete')
-    open(newunit=u, file='/tmp/ofui_corpus03.svg', status='old', iostat=ios)
+    open(newunit=u, file=ftn_tmp_path('ofui_corpus03.svg'), status='old', iostat=ios)
     if (ios == 0) close(u, status='delete')
 
     call stop_when_windows_close@()

@@ -267,12 +267,12 @@ contains
         call draw_characters$('CLEARWIN+ 2D GRAPHICS GALLERY (BMP / PCX EXPORTED)', 22, h - 28, rgb$(40, 40, 40))
         call perform_graphics_update$()
 
-        ! Export snapshot to BMP and PCX in /tmp (clean up in headless mode)
-        call write_graphics_to_bmp$('/tmp/ofui_tour_canvas.bmp', err)
-        call write_graphics_to_pcx$('/tmp/ofui_tour_canvas.pcx', err)
+        ! Export snapshot to BMP and PCX in system temp dir (clean up in headless mode)
+        call write_graphics_to_bmp$(temp_file_path('ofui_tour_canvas.bmp'), err)
+        call write_graphics_to_pcx$(temp_file_path('ofui_tour_canvas.pcx'), err)
         if (headless_mode) then
-            call remove_temp_file('/tmp/ofui_tour_canvas.bmp')
-            call remove_temp_file('/tmp/ofui_tour_canvas.pcx')
+            call remove_temp_file(temp_file_path('ofui_tour_canvas.bmp'))
+            call remove_temp_file(temp_file_path('ofui_tour_canvas.pcx'))
         end if
         call set_status_text$(0_8, 1, '2D Gallery drawn')
         on_draw_canvas = 1
@@ -303,7 +303,7 @@ contains
         real(kind=8), parameter :: two_pi = 6.2831853071795864769d0
 
         ! 1. Record and export a vector SVG drawing
-        st = open_svg$('/tmp/ofui_tour_vector.svg', 320, 200)
+        st = open_svg$(temp_file_path('ofui_tour_vector.svg'), 320, 200)
         call draw_rectangle$(10, 10, 310, 190, rgb$(40, 80, 160))
         call draw_line_between$(10, 100, 310, 100, rgb$(180, 40, 40))
         call draw_ellipse$(160, 100, 70, 45, rgb$(30, 140, 60))
@@ -311,7 +311,7 @@ contains
         st = close_svg$(1)
 
         ! 2. Export PDF via printer-to-file
-        st = open_printer_to_file$(1, '/tmp/ofui_tour_print.pdf')
+        st = open_printer_to_file$(1, temp_file_path('ofui_tour_print.pdf'))
         st = close_printer$(1)
 
         ! 3. Synthesize a 440 Hz stereo 16-bit RIFF/WAV sample
@@ -320,15 +320,15 @@ contains
             left_pcm(k)  = int(12000.0d0 * sin(two_pi * 440.0d0 * dble(k - 1) / 22050.0d0), kind=2)
             right_pcm(k) = left_pcm(k)
         end do
-        call write_wav_file$('/tmp/ofui_tour_tone.wav', 2, 64, left_pcm, right_pcm)
+        call write_wav_file$(temp_file_path('ofui_tour_tone.wav'), 2, 64, left_pcm, right_pcm)
 
         ! 4. Copy summary string to clipboard
         st = copy_to_clipboard$('OpenFortranUI Tour Export Complete', 34, 1)
 
         if (headless_mode) then
-            call remove_temp_file('/tmp/ofui_tour_vector.svg')
-            call remove_temp_file('/tmp/ofui_tour_print.pdf')
-            call remove_temp_file('/tmp/ofui_tour_tone.wav')
+            call remove_temp_file(temp_file_path('ofui_tour_vector.svg'))
+            call remove_temp_file(temp_file_path('ofui_tour_print.pdf'))
+            call remove_temp_file(temp_file_path('ofui_tour_tone.wav'))
         end if
         call set_status_text$(0_8, 2, 'Exported SVG, PDF, WAV')
         on_export = 1
@@ -349,6 +349,23 @@ contains
     integer function on_exit()
         on_exit = 0
     end function on_exit
+
+    function temp_file_path(fname) result(path)
+        character(len=*), intent(in) :: fname
+        character(len=:), allocatable :: path
+        character(len=256) :: dir
+        integer :: st, ln
+        call get_environment_variable('TMPDIR', dir, length=ln, status=st)
+        if (st /= 0 .or. ln == 0) call get_environment_variable('TEMP', dir, length=ln, status=st)
+        if (st /= 0 .or. ln == 0) call get_environment_variable('TMP', dir, length=ln, status=st)
+        if (st /= 0 .or. ln == 0) then
+            path = trim(fname)
+        else if (dir(ln:ln) == '/' .or. dir(ln:ln) == '\') then
+            path = dir(1:ln) // trim(fname)
+        else
+            path = dir(1:ln) // '/' // trim(fname)
+        end if
+    end function temp_file_path
 
     subroutine remove_temp_file(path)
         character(len=*), intent(in) :: path

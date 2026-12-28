@@ -73,7 +73,15 @@ ofui_status_t ofui_arg_read_bool(const ofui_arg_t *arg, bool *out_val) {
     if (arg->kind != OFUI_ARG_LOGICAL) {
         return OFUI_ERR_BIND;
     }
-    *out_val = (*(const int32_t *)arg->data) != 0;
+    if (arg->elem_len == 1u) {
+        *out_val = (*(const uint8_t *)arg->data) != 0u;
+    } else if (arg->elem_len == 2u) {
+        *out_val = (*(const uint16_t *)arg->data) != 0u;
+    } else if (arg->elem_len == 8u) {
+        *out_val = (*(const uint64_t *)arg->data) != 0u;
+    } else {
+        *out_val = (*(const uint32_t *)arg->data) != 0u;
+    }
     return OFUI_OK;
 }
 
@@ -84,7 +92,15 @@ ofui_status_t ofui_arg_write_bool(ofui_arg_t *arg, bool val) {
     if (arg->kind != OFUI_ARG_LOGICAL) {
         return OFUI_ERR_BIND;
     }
-    *(int32_t *)arg->data = val ? 1 : 0;
+    if (arg->elem_len == 1u) {
+        *(uint8_t *)arg->data = val ? 1u : 0u;
+    } else if (arg->elem_len == 2u) {
+        *(uint16_t *)arg->data = val ? 1u : 0u;
+    } else if (arg->elem_len == 8u) {
+        *(uint64_t *)arg->data = val ? 1u : 0u;
+    } else {
+        *(uint32_t *)arg->data = val ? 1u : 0u;
+    }
     return OFUI_OK;
 }
 

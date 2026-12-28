@@ -20,13 +20,13 @@ program corpus_06_timers_audio_files
     call set_timer@(1_8, 0.5d0, cw_cb_f95(on_tick))
     call kill_timer@(1_8, cw_cb_f95(on_tick))
 
-    rc = open_printer_to_file@(1, '/tmp/ofui_corpus06.pdf')
+    rc = open_printer_to_file@(1, ftn_tmp_path('ofui_corpus06.pdf'))
     rc = print_graphics@(cw_cb_f95(on_print_page))
     call ftn_assert_eq_int(rc, 1, 'print_graphics@ with pure F95 callback succeeded')
     rc = close_printer@(1)
 
     ! 3. Pure F95 find_file@ on real generated PDF (real disk scan on Cocoa, mock on headless)
-    rc = find_file@('/tmp', 'ofui_corpus06.pdf', cw_cb_f95(on_file_found))
+    rc = find_file@(ftn_tmp_dir(), 'ofui_corpus06.pdf', cw_cb_f95(on_file_found))
     if (trim(clearwin_string@('BACKEND_NAME')) == 'cocoa') then
         call ftn_assert_true(rc >= 1, 'find_file@ located generated PDF with pure F95 callback')
     else
@@ -39,11 +39,11 @@ program corpus_06_timers_audio_files
         lpcm(k) = int(8000.0d0 * sin(TWO_PI * 440.0d0 * dble(k - 1) / 22050.0d0), kind=2)
         rpcm(k) = lpcm(k)
     end do
-    call write_wav_file@('/tmp/ofui_corpus06.wav', 2, 32, lpcm, rpcm)
+    call write_wav_file@(ftn_tmp_path('ofui_corpus06.wav'), 2, 32, lpcm, rpcm)
     ch_out = 0
     n_out = 0
     sr_out = 0
-    hwav = open_wav_file_read@('/tmp/ofui_corpus06.wav', ch_out, n_out, sr_out)
+    hwav = open_wav_file_read@(ftn_tmp_path('ofui_corpus06.wav'), ch_out, n_out, sr_out)
     call ftn_assert_true(hwav > 0_8, 'open_wav_file_read@ opened WAV cleanly')
     call ftn_assert_eq_int(ch_out, 2, 'WAV round-trip channels == 2')
     call ftn_assert_eq_int(n_out, 32, 'WAV round-trip frames == 32')
@@ -67,9 +67,9 @@ program corpus_06_timers_audio_files
     call set_status_text@(0_8, 0, 'Timer, PDF, WAV & Clipboard OK')
 
     ! Cleanup temp files
-    open(newunit=u, file='/tmp/ofui_corpus06.pdf', status='old', iostat=ios)
+    open(newunit=u, file=ftn_tmp_path('ofui_corpus06.pdf'), status='old', iostat=ios)
     if (ios == 0) close(u, status='delete')
-    open(newunit=u, file='/tmp/ofui_corpus06.wav', status='old', iostat=ios)
+    open(newunit=u, file=ftn_tmp_path('ofui_corpus06.wav'), status='old', iostat=ios)
     if (ios == 0) close(u, status='delete')
 
     call stop_when_windows_close@()

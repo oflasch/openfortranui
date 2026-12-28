@@ -119,9 +119,10 @@ static void test_services_pal_bridge_and_wav_codec(void) {
     ofui_ctx_destroy(ctx);
 
     /* Pure C17 RIFF/WAV 16-bit PCM codec: stereo & mono roundtrips + error paths */
-    const char *wpath = "/tmp/ofui_r5_test.wav";
-    const char *mpath = "/tmp/ofui_r5_mono.wav";
-    const char *bpath = "/tmp/ofui_r5_bad.wav";
+    char wpath_buf[256], mpath_buf[256], bpath_buf[256], missing_wav[256];
+    const char *wpath = ofui_test_tmp_path(wpath_buf, sizeof(wpath_buf), "ofui_r5_test.wav");
+    const char *mpath = ofui_test_tmp_path(mpath_buf, sizeof(mpath_buf), "ofui_r5_mono.wav");
+    const char *bpath = ofui_test_tmp_path(bpath_buf, sizeof(bpath_buf), "ofui_r5_bad.wav");
     int16_t l_in[4] = {100, -200, 300, -400};
     int16_t r_in[4] = {10, -20, 30, -40};
     int16_t l_out[4] = {0}, r_out[4] = {0};
@@ -133,7 +134,10 @@ static void test_services_pal_bridge_and_wav_codec(void) {
     OFUI_ASSERT_EQ_INT(ofui_wav_open_read(wpath, &ch, NULL, &sr, &h), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_wav_open_read(wpath, &ch, &ns, NULL, &h), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_wav_open_read(wpath, &ch, &ns, &sr, NULL), OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(ofui_wav_open_read("/tmp/no_such_r5.wav", &ch, &ns, &sr, &h), OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(
+        ofui_wav_open_read(ofui_test_tmp_path(missing_wav, sizeof(missing_wav), "no_such_r5.wav"),
+                           &ch, &ns, &sr, &h),
+        OFUI_ERR_NOT_FOUND);
 
     OFUI_ASSERT_EQ_INT(ofui_wav_open_write(NULL, 2, 44100, &h), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_wav_open_write(wpath, 3, 44100, &h), OFUI_ERR_INVALID_ARG);
@@ -378,36 +382,40 @@ static void test_cocoa_r5_native_services(void) {
     OFUI_ASSERT_EQ_INT(pal.timer_stop(&st, 1), OFUI_OK);
 
     /* Real NSFileManager find_files */
-    FILE *fp1 = fopen("/tmp/ofui_r5_find_a.tmp", "wb");
+    const char *tdir = ofui_test_tmp_dir();
+    char fa[256], fb[256];
+    ofui_test_tmp_path(fa, sizeof(fa), "ofui_r5_find_a.tmp");
+    ofui_test_tmp_path(fb, sizeof(fb), "ofui_r5_find_b.tmp");
+    FILE *fp1 = fopen(fa, "wb");
     if (fp1 != NULL) fclose(fp1);
-    FILE *fp2 = fopen("/tmp/ofui_r5_find_b.tmp", "wb");
+    FILE *fp2 = fopen(fb, "wb");
     if (fp2 != NULL) fclose(fp2);
-    OFUI_ASSERT_EQ_INT(pal.find_files(NULL, "/tmp", "*.tmp", on_cocoa_found, NULL), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(pal.find_files(NULL, tdir, "*.tmp", on_cocoa_found, NULL), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(pal.find_files(&st, NULL, "*.tmp", on_cocoa_found, NULL), OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(pal.find_files(&st, "/tmp", NULL, on_cocoa_found, NULL), OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(pal.find_files(&st, "/tmp", "*.tmp", NULL, NULL), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(pal.find_files(&st, tdir, NULL, on_cocoa_found, NULL), OFUI_ERR_INVALID_ARG);
+    OFUI_ASSERT_EQ_INT(pal.find_files(&st, tdir, "*.tmp", NULL, NULL), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(pal.find_files(&st, "/nonexistent_r5_dir", "*", on_cocoa_found, NULL),
                        OFUI_ERR_NOT_FOUND);
     g_find_hits = 0;
     g_find_stop_first = false;
-    OFUI_ASSERT_EQ_INT(pal.find_files(&st, "/tmp", "ofui_r5_find_*.tmp", on_cocoa_found, NULL),
+    OFUI_ASSERT_EQ_INT(pal.find_files(&st, tdir, "ofui_r5_find_*.tmp", on_cocoa_found, NULL),
                        OFUI_OK);
     OFUI_ASSERT(g_find_hits >= 2);
     g_find_hits = 0;
     g_find_stop_first = true;
-    OFUI_ASSERT_EQ_INT(pal.find_files(&st, "/tmp", "ofui_r5_find_*.tmp", on_cocoa_found, NULL),
+    OFUI_ASSERT_EQ_INT(pal.find_files(&st, tdir, "ofui_r5_find_*.tmp", on_cocoa_found, NULL),
                        OFUI_OK);
     OFUI_ASSERT_EQ_INT(g_find_hits, 1);
 
-    (void)remove("/tmp/ofui_r5_find_a.tmp");
-    (void)remove("/tmp/ofui_r5_find_b.tmp");
+    (void)remove(fa);
+    (void)remove(fb);
     /* Shutdown cleans up remaining active timers (2..16) cleanly with zero leaks */
     ofui_services_destroy(svc);
     ofui_ctx_destroy(ctx);
 
     /* Exercise INTERNET_HYPERLINK against default Cocoa offscreen PAL (both empty and non-empty URL) */
     ofui_ctx_default_reset();
-    setenv("OFUI_BACKEND", "cocoa_offscreen", 1);
+    ofui_test_setenv("OFUI_BACKEND", "cocoa_offscreen");
     ofui_kv_store_t ckv;
     ofui_kv_init(&ckv);
     OFUI_ASSERT_EQ_INT(
@@ -417,7 +425,7 @@ static void test_cocoa_r5_native_services(void) {
     OFUI_ASSERT_EQ_INT(
         ofui_std_cb_invoke(&ckv, ofui_sv_from_cstr("INTERNET_HYPERLINK"), NULL, NULL), 1);
     ofui_ctx_default_reset();
-    setenv("OFUI_BACKEND", "headless", 1);
+    ofui_test_setenv("OFUI_BACKEND", "headless");
 }
 #endif
 

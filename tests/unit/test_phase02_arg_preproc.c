@@ -108,6 +108,35 @@ static void test_arg_numeric_and_bool(void) {
     OFUI_ASSERT_EQ_INT(ofui_arg_read_bool(&ab, &bv), OFUI_OK);
     OFUI_ASSERT(!bv);
     OFUI_ASSERT_EQ_INT(ofui_arg_write_bool(&ab, true), OFUI_OK);
+    /* Test 1-byte, 2-byte, and 8-byte Fortran LOGICAL kinds (c_bool / ifx / gfortran) */
+    {
+        uint8_t b1 = 1u;
+        uint16_t b2 = 1u;
+        uint64_t b8 = 1u;
+        ofui_arg_t ab1 = {.kind = OFUI_ARG_LOGICAL, .elem_len = 1u, .data = &b1};
+        ofui_arg_t ab2 = {.kind = OFUI_ARG_LOGICAL, .elem_len = 2u, .data = &b2};
+        ofui_arg_t ab8 = {.kind = OFUI_ARG_LOGICAL, .elem_len = 8u, .data = &b8};
+        OFUI_ASSERT_EQ_INT(ofui_arg_read_bool(&ab1, &bv), OFUI_OK);
+        OFUI_ASSERT(bv);
+        OFUI_ASSERT_EQ_INT(ofui_arg_write_bool(&ab1, false), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(b1, 0);
+        OFUI_ASSERT_EQ_INT(ofui_arg_write_bool(&ab1, true), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(b1, 1);
+
+        OFUI_ASSERT_EQ_INT(ofui_arg_read_bool(&ab2, &bv), OFUI_OK);
+        OFUI_ASSERT(bv);
+        OFUI_ASSERT_EQ_INT(ofui_arg_write_bool(&ab2, false), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(b2, 0);
+        OFUI_ASSERT_EQ_INT(ofui_arg_write_bool(&ab2, true), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(b2, 1);
+
+        OFUI_ASSERT_EQ_INT(ofui_arg_read_bool(&ab8, &bv), OFUI_OK);
+        OFUI_ASSERT(bv);
+        OFUI_ASSERT_EQ_INT(ofui_arg_write_bool(&ab8, false), OFUI_OK);
+        OFUI_ASSERT_EQ_INT((int)b8, 0);
+        OFUI_ASSERT_EQ_INT(ofui_arg_write_bool(&ab8, true), OFUI_OK);
+        OFUI_ASSERT_EQ_INT((int)b8, 1);
+    }
     OFUI_ASSERT_EQ_INT(lg, 1);
     OFUI_ASSERT_EQ_INT(ofui_arg_read_bool(&a32, &bv), OFUI_ERR_BIND);
     OFUI_ASSERT_EQ_INT(ofui_arg_write_bool(&a32, true), OFUI_ERR_BIND);

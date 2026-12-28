@@ -22,10 +22,10 @@ program test_phase12_gl_print
     ok = close_printer_only$(1)
     call ftn_assert_eq_int(1, ok, 'close_printer_only$ ok')
 
-    ok = open_printer_to_file$(1, '/tmp/ofui_prn.ps')
+    ok = open_printer_to_file$(1, ftn_tmp_path('ofui_prn.ps'))
     call ftn_assert_eq_int(1, ok, 'open_printer_to_file$ ok')
     ok = close_printer(1)
-    ok = open_printer1_to_file$(1, '/tmp/ofui_prn2.ps')
+    ok = open_printer1_to_file$(1, ftn_tmp_path('ofui_prn2.ps'))
     call ftn_assert_eq_int(1, ok, 'open_printer1_to_file$ ok')
     ok = close_printer_only(1)
 
@@ -40,19 +40,19 @@ program test_phase12_gl_print
     ok = close_metafile$(1)
     call ftn_assert_eq_int(1, ok, 'close_metafile$ ok')
 
-    ok = open_svg$('/tmp/ofui_phase12_ftn.svg', 200, 150)
+    ok = open_svg$(ftn_tmp_path('ofui_phase12_ftn.svg'), 200, 150)
     call ftn_assert_eq_int(1, ok, 'open_svg$ ok')
     ok = close_svg$(1)
     call ftn_assert_eq_int(1, ok, 'close_svg$ ok')
 
-    ok = open_svg1$('/tmp/ofui_phase12_ftn2.svg', 200, 150, 2)
+    ok = open_svg1$(ftn_tmp_path('ofui_phase12_ftn2.svg'), 200, 150, 2)
     call ftn_assert_eq_int(1, ok, 'open_svg1$ ok')
     ok = close_svg(2)
     call ftn_assert_eq_int(1, ok, 'close_svg ok')
 
-    open(newunit=u, file='/tmp/ofui_phase12_ftn.svg', status='old', iostat=ios)
+    open(newunit=u, file=ftn_tmp_path('ofui_phase12_ftn.svg'), status='old', iostat=ios)
     if (ios == 0) close(u, status='delete')
-    open(newunit=u, file='/tmp/ofui_phase12_ftn2.svg', status='old', iostat=ios)
+    open(newunit=u, file=ftn_tmp_path('ofui_phase12_ftn2.svg'), status='old', iostat=ios)
     if (ios == 0) close(u, status='delete')
 
     call ftn_test_summary()

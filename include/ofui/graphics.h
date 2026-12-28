@@ -184,8 +184,4 @@ ofui_status_t ofui_canvas_resize(ofui_canvas_t *canvas, int32_t width, int32_t h
 void ofui_canvas_set_selection(int32_t x1, int32_t y1, int32_t x2, int32_t y2);
 void ofui_canvas_get_selection(int32_t *x1, int32_t *y1, int32_t *x2, int32_t *y2);
 
-#ifdef __APPLE__
-bool ofui_cocoa_cgbitmap_probe(const ofui_canvas_t *canvas);
-#endif
-
 #endif /* OFUI_GRAPHICS_H */

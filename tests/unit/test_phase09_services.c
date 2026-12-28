@@ -3,6 +3,9 @@
 #include "ofui/alloc.h"
 #include "ofui/ctx.h"
 #include "ofui/services.h"
+#ifdef __APPLE__
+#include "ofui/pal_cocoa.h"
+#endif
 
 static int32_t g_timer_fires = 0;
 static int32_t g_drop_fires = 0;
@@ -128,7 +131,7 @@ static void test_dialogs_and_os_services(void) {
     OFUI_ASSERT_EQ_INT(ofui_svc_drop_notify(svc, "before.txt"), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_svc_drop_register(NULL, dcb), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_svc_drop_register(svc, dcb), OFUI_OK);
-    OFUI_ASSERT_EQ_INT(ofui_svc_drop_notify(svc, "/tmp/data.csv"), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_svc_drop_notify(svc, "data.csv"), OFUI_OK);
     OFUI_ASSERT_EQ_INT(g_drop_fires, 1);
     OFUI_ASSERT_EQ_INT(ofui_svc_drop_notify(NULL, "a"), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_svc_drop_notify(svc, NULL), OFUI_ERR_INVALID_ARG);

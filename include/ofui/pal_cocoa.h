@@ -2,9 +2,14 @@
 #define OFUI_PAL_COCOA_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "ofui/pal.h"
+
+struct ofui_menu_bar;
+struct ofui_canvas;
+struct ofui_metafile;
 
 #define OFUI_COCOA_MAX_TIMERS 16u
 
@@ -37,5 +42,11 @@ void ofui_cocoa_simulate_canvas_mouse(uintptr_t ctrl_handle,
 void ofui_cocoa_simulate_timer_fire(ofui_cocoa_state_t *st, int32_t timer_id);
 void ofui_cocoa_simulate_toolbar_click(ofui_cocoa_state_t *st, uintptr_t win_handle, int32_t btn_id);
 void ofui_cocoa_simulate_r8_widget_event(uintptr_t ctrl_handle, int32_t ev_kind, double val, const char *text);
+
+size_t ofui_cocoa_build_nsmenu(const struct ofui_menu_bar *menu);
+bool ofui_cocoa_cgbitmap_probe(const struct ofui_canvas *canvas);
+bool ofui_cocoa_services_probe(const char *clip_text, char *clip_out, size_t clip_cap);
+bool ofui_cocoa_gl_probe(int32_t width, int32_t height);
+bool ofui_cocoa_pdf_probe(const struct ofui_metafile *mf);
 
 #endif /* OFUI_PAL_COCOA_H */

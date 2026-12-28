@@ -4,6 +4,9 @@
 
 #include "ofui/gl_print.h"
 #include "ofui_test.h"
+#ifdef __APPLE__
+#include "ofui/pal_cocoa.h"
+#endif
 
 typedef struct fail_alloc_state {
     int fail_after;
@@ -223,8 +226,9 @@ static void test_metafile_and_exports(void) {
     OFUI_ASSERT(cv->cmd_count >= 10u);
 
     /* SVG & PDF exports */
-    const char *svg_path = "/tmp/ofui_phase12_test.svg";
-    const char *pdf_path = "/tmp/ofui_phase12_test.pdf";
+    char svg_buf[256], pdf_buf[256];
+    const char *svg_path = ofui_test_tmp_path(svg_buf, sizeof(svg_buf), "ofui_phase12_test.svg");
+    const char *pdf_path = ofui_test_tmp_path(pdf_buf, sizeof(pdf_buf), "ofui_phase12_test.pdf");
     OFUI_ASSERT_EQ_INT(ofui_metafile_export_svg(NULL, svg_path), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_metafile_export_svg(mf, NULL), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_metafile_export_svg(mf, "/nonexistent_dir_ofui/a.svg"), OFUI_ERR_BACKEND);

@@ -4,6 +4,9 @@
 #include "ofui/chrome.h"
 #include "ofui/ctx.h"
 #include "ofui/runtime.h"
+#ifdef __APPLE__
+#include "ofui/pal_cocoa.h"
+#endif
 
 static int32_t g_menu_hits = 0;
 static int32_t on_menu_item(int32_t id) {

@@ -114,8 +114,4 @@ ofui_menu_bar_t *ofui_chrome_get_active_menu(void);
 void ofui_chrome_set_active_statusbar(ofui_statusbar_t *sb);
 ofui_statusbar_t *ofui_chrome_get_active_statusbar(void);
 
-#ifdef __APPLE__
-size_t ofui_cocoa_build_nsmenu(const ofui_menu_bar_t *menu);
-#endif
-
 #endif /* OFUI_CHROME_H */

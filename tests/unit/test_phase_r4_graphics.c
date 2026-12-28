@@ -125,7 +125,8 @@ static void test_graphics_flood_scroll_pcx_regions(void) {
             bmp->rgba[idx + 3u] = 255u;
         }
     }
-    const char *pcx_path = "/tmp/ofui_r4_test.pcx";
+    char pcx_buf[256], missing_pcx[256], bad_pcx_buf[256];
+    const char *pcx_path = ofui_test_tmp_path(pcx_buf, sizeof(pcx_buf), "ofui_r4_test.pcx");
     OFUI_ASSERT_EQ_INT(ofui_bitmap_export_pcx(NULL, pcx_path), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_bitmap_export_pcx(bmp, NULL), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_bitmap_export_pcx(bmp, "/nonexistent_r4_dir/x.pcx"), OFUI_ERR_BACKEND);
@@ -135,8 +136,11 @@ static void test_graphics_flood_scroll_pcx_regions(void) {
     OFUI_ASSERT_EQ_INT(ofui_bitmap_import_pcx(NULL, pcx_path, &loaded, &diag), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_bitmap_import_pcx(ctx, NULL, &loaded, &diag), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_bitmap_import_pcx(ctx, pcx_path, NULL, &diag), OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(ofui_bitmap_import_pcx(ctx, "/tmp/ofui_no_such_r4.pcx", &loaded, &diag),
-                       OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(
+        ofui_bitmap_import_pcx(
+            ctx, ofui_test_tmp_path(missing_pcx, sizeof(missing_pcx), "ofui_no_such_r4.pcx"),
+            &loaded, &diag),
+        OFUI_ERR_NOT_FOUND);
     OFUI_ASSERT_EQ_INT(ofui_bitmap_import_pcx(ctx, pcx_path, &loaded, &diag), OFUI_OK);
     OFUI_ASSERT_EQ_INT(loaded->width, 7);
     OFUI_ASSERT_EQ_INT(loaded->height, 5);
@@ -152,7 +156,7 @@ static void test_graphics_flood_scroll_pcx_regions(void) {
     ofui_bitmap_destroy(loaded);
     ofui_bitmap_destroy(bmp);
 
-    const char *bad_pcx = "/tmp/ofui_r4_bad.pcx";
+    const char *bad_pcx = ofui_test_tmp_path(bad_pcx_buf, sizeof(bad_pcx_buf), "ofui_r4_bad.pcx");
     FILE *fp = fopen(bad_pcx, "wb");
     uint8_t bad[128];
     memset(bad, 0, sizeof(bad));
@@ -426,8 +430,9 @@ static void test_cocoa_canvas_opengl_and_imageio(void) {
     OFUI_ASSERT_EQ_INT(pal.canvas_invalidate(&st, 0u), OFUI_ERR_INVALID_ARG);
 
     /* ImageIO PNG and GIF save & load roundtrip + error paths */
-    const char *png_p = "/tmp/ofui_r4_test.png";
-    const char *gif_p = "/tmp/ofui_r4_test.gif";
+    char png_buf[256], gif_buf[256], missing_img[256], corrupt_buf[256];
+    const char *png_p = ofui_test_tmp_path(png_buf, sizeof(png_buf), "ofui_r4_test.png");
+    const char *gif_p = ofui_test_tmp_path(gif_buf, sizeof(gif_buf), "ofui_r4_test.gif");
     ofui_canvas_t *cv = ofui_canvas_default_get();
     OFUI_ASSERT_EQ_INT(pal.image_save_file(NULL, png_p, cv->rgba, cv->width, cv->height, "png"),
                        OFUI_ERR_INVALID_ARG);
@@ -451,8 +456,11 @@ static void test_cocoa_canvas_opengl_and_imageio(void) {
     OFUI_ASSERT_EQ_INT(pal.image_load_file(&st, png_p, 0, NULL, &iw, &ih, &nf), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(pal.image_load_file(&st, png_p, 0, &rgba, NULL, &ih, &nf), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(pal.image_load_file(&st, png_p, 0, &rgba, &iw, NULL, &nf), OFUI_ERR_INVALID_ARG);
-    OFUI_ASSERT_EQ_INT(pal.image_load_file(&st, "/tmp/no_such_r4_img.png", 0, &rgba, &iw, &ih, &nf),
-                       OFUI_ERR_NOT_FOUND);
+    OFUI_ASSERT_EQ_INT(
+        pal.image_load_file(&st,
+                            ofui_test_tmp_path(missing_img, sizeof(missing_img), "no_such_r4_img.png"),
+                            0, &rgba, &iw, &ih, &nf),
+        OFUI_ERR_NOT_FOUND);
     OFUI_ASSERT_EQ_INT(pal.image_load_file(&st, png_p, 0, &rgba, &iw, &ih, &nf), OFUI_OK);
     OFUI_ASSERT_EQ_INT(iw, 16);
     OFUI_ASSERT_EQ_INT(ih, 16);
@@ -461,7 +469,7 @@ static void test_cocoa_canvas_opengl_and_imageio(void) {
     free(rgba);
 
     /* Corrupt image file -> OFUI_ERR_PARSE */
-    const char *corrupt_p = "/tmp/ofui_r4_corrupt.png";
+    const char *corrupt_p = ofui_test_tmp_path(corrupt_buf, sizeof(corrupt_buf), "ofui_r4_corrupt.png");
     FILE *fp = fopen(corrupt_p, "wb");
     fwrite("not_an_image", 1u, 12u, fp);
     fclose(fp);

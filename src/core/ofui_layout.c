@@ -84,9 +84,9 @@ static void intrinsic_control_size(const ofui_node_t *node,
         *out_h = ch;
         return;
     }
-    if (strcmp(c, "eq") == 0 && node->raw_bracket.len > 0u) {
+    if (strcmp(c, "eq") == 0 && node->item_count > 0u) {
         char lbuf[256];
-        ofui_sv_copy_to_buf(node->raw_bracket, lbuf, sizeof(lbuf));
+        ofui_sv_copy_to_buf(node->items[0].value, lbuf, sizeof(lbuf));
         int32_t ew = 80;
         int32_t eh = 32;
         (void)ofui_tex_measure(lbuf, &ew, &eh);

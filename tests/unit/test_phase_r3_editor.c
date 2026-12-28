@@ -34,7 +34,7 @@ static void test_editor_core_all_branches(void) {
     OFUI_ASSERT(def != NULL);
     OFUI_ASSERT_EQ_SIZE(def->line_count, 1u);
 
-    ofui_editor_t ed;
+    static ofui_editor_t ed;
     ofui_editor_init(&ed);
 
     /* NULL / invalid arg guards */
@@ -47,9 +47,10 @@ static void test_editor_core_all_branches(void) {
     OFUI_ASSERT_EQ_INT(ofui_editor_load_file(NULL, "x"), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_editor_load_file(&ed, NULL), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_editor_load_file(&ed, ""), OFUI_ERR_INVALID_ARG);
-    (void)remove("/tmp/ofui_does_not_exist_r3.txt");
-    OFUI_ASSERT_EQ_INT(ofui_editor_load_file(&ed, "/tmp/ofui_does_not_exist_r3.txt"),
-                       OFUI_ERR_NOT_FOUND);
+    char missing_ed[256], tmp_ed[256];
+    ofui_test_tmp_path(missing_ed, sizeof(missing_ed), "ofui_does_not_exist_r3.txt");
+    (void)remove(missing_ed);
+    OFUI_ASSERT_EQ_INT(ofui_editor_load_file(&ed, missing_ed), OFUI_ERR_NOT_FOUND);
     OFUI_ASSERT_EQ_INT(ofui_editor_save_file(NULL, "x"), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_editor_save_file(&ed, NULL), OFUI_ERR_INVALID_ARG);
     OFUI_ASSERT_EQ_INT(ofui_editor_save_file(&ed, ""), OFUI_ERR_INVALID_ARG);
@@ -57,7 +58,7 @@ static void test_editor_core_all_branches(void) {
                        OFUI_ERR_BACKEND);
 
     /* Save empty buffer, then save with stored file_path */
-    const char *tmp_path = "/tmp/ofui_r3_editor_test.txt";
+    const char *tmp_path = ofui_test_tmp_path(tmp_ed, sizeof(tmp_ed), "ofui_r3_editor_test.txt");
     OFUI_ASSERT_EQ_INT(ofui_editor_save_file(&ed, tmp_path), OFUI_OK);
 
     /* Set multiline text with \r\n, empty line, and >256 char line truncation */

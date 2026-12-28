@@ -53,11 +53,11 @@ program test_phase13_compliance
     ok = close_printer$(1)
     call ftn_assert_eq_int(1, ok, 'compliance close_printer$')
 
-    ok = open_svg$('/tmp/ofui_compliance.svg', 200, 150)
+    ok = open_svg$(ftn_tmp_path('ofui_compliance.svg'), 200, 150)
     call ftn_assert_eq_int(1, ok, 'compliance open_svg$')
     ok = close_svg$(1)
     call ftn_assert_eq_int(1, ok, 'compliance close_svg$')
-    open(newunit=u, file='/tmp/ofui_compliance.svg', status='old', iostat=ios)
+    open(newunit=u, file=ftn_tmp_path('ofui_compliance.svg'), status='old', iostat=ios)
     if (ios == 0) close(u, status='delete')
 
     call destroy_window$(hwnd)

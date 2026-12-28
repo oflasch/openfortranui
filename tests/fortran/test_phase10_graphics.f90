@@ -56,16 +56,16 @@ program test_phase10_graphics
     call get_graphical_resolution$(rw, rh)
     call ftn_assert_true(rw > 0 .and. rh > 0, 'get_graphical_resolution$ positive')
 
-    call write_graphics_to_bmp$('/tmp/ofui_ftn_p10.bmp', err)
+    call write_graphics_to_bmp$(ftn_tmp_path('ofui_ftn_p10.bmp'), err)
     call ftn_assert_eq_int(err, 0, 'write_graphics_to_bmp$ ok')
-    hbmp = import_bmp$('/tmp/ofui_ftn_p10.bmp', err)
+    hbmp = import_bmp$(ftn_tmp_path('ofui_ftn_p10.bmp'), err)
     call ftn_assert_eq_int(err, 0, 'import_bmp$ ok')
-    call export_bmp$(hbmp, '/tmp/ofui_ftn_p10.bmp', err)
+    call export_bmp$(hbmp, ftn_tmp_path('ofui_ftn_p10.bmp'), err)
     call ftn_assert_eq_int(err, 0, 'export_bmp$ ok')
-    hbmp = import_bmp('/tmp/no_such_ofui_p10.bmp', err)
+    hbmp = import_bmp(ftn_tmp_path('no_such_ofui_p10.bmp'), err)
     call ftn_assert_eq_int(err, 1, 'missing bmp returns err=1')
 
-    open(newunit=u, file='/tmp/ofui_ftn_p10.bmp', status='old', iostat=ios)
+    open(newunit=u, file=ftn_tmp_path('ofui_ftn_p10.bmp'), status='old', iostat=ios)
     if (ios == 0) close(u, status='delete')
 
     call ftn_test_summary()

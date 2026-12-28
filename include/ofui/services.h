@@ -157,8 +157,4 @@ ofui_status_t ofui_wav_write_all(const char *path,
 ofui_services_t *ofui_services_default_get(void);
 void ofui_services_default_reset(void);
 
-#ifdef __APPLE__
-bool ofui_cocoa_services_probe(const char *clip_text, char *clip_out, size_t clip_cap);
-#endif
-
 #endif /* OFUI_SERVICES_H */

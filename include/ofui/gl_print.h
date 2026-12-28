@@ -151,9 +151,4 @@ ofui_status_t ofui_metafile_export_pdf(const ofui_metafile_t *mf, const char *pa
 ofui_metafile_t *ofui_metafile_default_get(void);
 void ofui_metafile_default_reset(void);
 
-#ifdef __APPLE__
-bool ofui_cocoa_gl_probe(int32_t width, int32_t height);
-bool ofui_cocoa_pdf_probe(const ofui_metafile_t *mf);
-#endif
-
 #endif /* OFUI_GL_PRINT_H */

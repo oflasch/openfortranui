@@ -213,7 +213,8 @@ static void test_parse_errors_and_nulls(void) {
         "%bt[key=]",             /* missing value */
         "%bt[key==val]",         /* unexpected = */
         "%bt[a[b]c]",            /* unexpected token after child list */
-        "%mn[&File[unclosed]"    /* unclosed nested bracket */
+        "%mn[&File[unclosed]",   /* unclosed nested bracket */
+        "%eq[\\sqrt[3]{x}"       /* unclosed %eq balanced bracket */
     };
 
     for (size_t i = 0u; i < sizeof(bad_inputs) / sizeof(bad_inputs[0]); i++) {
@@ -229,6 +230,24 @@ static void test_parse_errors_and_nulls(void) {
     OFUI_ASSERT(ofui_sv_equals(ast.nodes[0].text, ofui_sv_from_cstr("Array[1]=2")));
     ofui_ast_free(NULL, &ast);
 
+    /* Balanced-bracket raw LaTeX in %eq[...] (nested [3], multiple '=', commas, optional quotes, empty) */
+    OFUI_ASSERT_EQ_INT(
+        ofui_parse_format(NULL,
+                          ofui_sv_from_cstr(
+                              "%eq[\\sum_{n=1}^{\\infty} \\frac{1}{n^2} = \\frac{\\pi^2}{6}, \\sqrt[3]{x}]"
+                              "%eq[\"a = b\"]%eq[\"x]%eq[]"),
+                          &ast, &diag),
+        OFUI_OK);
+    OFUI_ASSERT_EQ_SIZE(ast.node_count, 4u);
+    OFUI_ASSERT_EQ_SIZE(ast.nodes[0].item_count, 1u);
+    OFUI_ASSERT(ofui_sv_equals(
+        ast.nodes[0].items[0].value,
+        ofui_sv_from_cstr("\\sum_{n=1}^{\\infty} \\frac{1}{n^2} = \\frac{\\pi^2}{6}, \\sqrt[3]{x}")));
+    OFUI_ASSERT(ofui_sv_equals(ast.nodes[1].items[0].value, ofui_sv_from_cstr("a = b")));
+    OFUI_ASSERT(ofui_sv_equals(ast.nodes[2].items[0].value, ofui_sv_from_cstr("\"x")));
+    OFUI_ASSERT_EQ_SIZE(ast.nodes[3].item_count, 0u);
+    ofui_ast_free(NULL, &ast);
+
     /* Direct lex check */
     OFUI_ASSERT_EQ_INT(ofui_lex_format(NULL, ofui_sv_from_cstr("%bt[OK]"), &toks, &diag), OFUI_OK);
     OFUI_ASSERT(toks.count >= 4u);
@@ -241,7 +260,11 @@ static void test_oom_fault_injection(void) {
         /* Exactly 8 tokens before EOF so EOF push triggers token_list realloc */
         "%nl%nl%nl%nl%nl%nl%nl%nl",
         /* 9 directives so 9th directive push triggers token_list realloc + AST node_cap growth */
-        "%nl%nl%nl%nl%nl%nl%nl%nl%nl%nl"
+        "%nl%nl%nl%nl%nl%nl%nl%nl%nl%nl",
+        /* %eq OOM paths (LBRACKET, ATOM, RBRACKET pushes) */
+        "%nl%nl%nl%nl%nl%nl%nl%eq[a=b]",
+        "%nl%nl%nl%nl%nl%nl%eq[a=b]",
+        "%nl%nl%nl%nl%nl%eq[a=b]"
     };
     ofui_diag_t diag;
     ofui_ast_t ast;

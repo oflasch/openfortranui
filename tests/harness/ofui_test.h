@@ -2,6 +2,7 @@
 #define OFUI_TEST_H
 
 #include <math.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -87,5 +88,32 @@ static ofui_test_stats_t g_ofui_test_stats = {0, 0};
                g_ofui_test_stats.failed);                                              \
         return g_ofui_test_stats.failed == 0 ? 0 : 1;                                  \
     } while (0)
+
+static inline const char *ofui_test_tmp_dir(void) {
+    const char *d = getenv("TMPDIR");
+    if (d == NULL || d[0] == '\0') {
+        d = getenv("TEMP");
+    }
+    if (d == NULL || d[0] == '\0') {
+        d = getenv("TMP");
+    }
+    return (d != NULL && d[0] != '\0') ? d : ".";
+}
+
+static inline const char *ofui_test_tmp_path(char *buf, size_t cap, const char *name) {
+    const char *d = ofui_test_tmp_dir();
+    size_t len = strlen(d);
+    bool has_sep = (len > 0u && (d[len - 1u] == '/' || d[len - 1u] == '\\'));
+    snprintf(buf, cap, has_sep ? "%s%s" : "%s/%s", d, name);
+    return buf;
+}
+
+static inline void ofui_test_setenv(const char *key, const char *val) {
+#ifdef _WIN32
+    (void)_putenv_s(key, val);
+#else
+    (void)setenv(key, val, 1);
+#endif
+}
 
 #endif /* OFUI_TEST_H */

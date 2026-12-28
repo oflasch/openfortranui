@@ -845,9 +845,9 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             }
         }
         if (ctrl.native_kind == OFUI_CTRL_CANVAS) {
-            if (strcmp(n->code, "eq") == 0 && n->raw_bracket.len > 0u) {
+            if (strcmp(n->code, "eq") == 0 && n->item_count > 0u) {
                 char lbuf[256];
-                ofui_sv_copy_to_buf(n->raw_bracket, lbuf, sizeof(lbuf));
+                ofui_sv_copy_to_buf(n->items[0].value, lbuf, sizeof(lbuf));
                 ofui_diag_t eq_diag;
                 if (ofui_canvas_create(ctx, ctrl.rect.w * 2, ctrl.rect.h * 2, &ctrl.owned_canvas,
                                        &eq_diag) == OFUI_OK) {
