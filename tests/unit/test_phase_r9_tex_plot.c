@@ -113,6 +113,8 @@ static void test_tex_parser_and_renderer(void) {
         "\\sin(x) + \\averylongfunctionnamethatexceedsthirtytwochars(x)",
         "{nested {braces}} + {unclosed + x^\\alpha + x^ + x^{12}_1 + x_1^{12}",
         "\\left + \\ +    ",
+        "\\, \\; \\: \\! \\+",
+        "\\",
         "   ",
         "x^\\alpha",
         "\\sqrt",
@@ -286,6 +288,18 @@ static void test_plot_bound_and_variadic_winop(void) {
     al_long.items[0] = (ofui_arg_t){.kind = OFUI_ARG_CHAR, .elem_len = 30u, .data = long_val};
     OFUI_ASSERT_EQ_INT(ofui_plot_apply_variadic_winop(ofui_sv_from_cstr(long_fmt), &al_long),
                        OFUI_OK);
+
+    /* Tiny canvas plot with long title & x_axis to exercise margin & label centering clamps */
+    ofui_canvas_t *tiny_cv = NULL;
+    OFUI_ASSERT_EQ_INT(ofui_canvas_create(ctx, 32, 32, &tiny_cv, &diag), OFUI_OK);
+    ofui_plot_opts_t tiny_o = ofui_plot_opts_default();
+    strcpy(tiny_o.title, "VeryLongPlotTitleExceedingWidth");
+    strcpy(tiny_o.x_axis, "VeryLongXAxisLabelExceedingWidth");
+    double tx_d[2] = {0.0, 1.0};
+    double ty_d[2] = {0.0, 1.0};
+    ofui_plot_series_t ts = {.xs = tx_d, .ys = ty_d, .count = 2u, .color = ofui_color_rgb(0, 0, 255), .line_width = 1};
+    OFUI_ASSERT_EQ_INT(ofui_plot_xy(tiny_cv, &tiny_o, &ts, 1u), OFUI_OK);
+    ofui_canvas_destroy(tiny_cv);
 
     ofui_plot_clear_binding();
     ofui_canvas_destroy(cv);

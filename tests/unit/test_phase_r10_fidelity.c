@@ -513,18 +513,36 @@ static void test_five_fixes_coverage(void) {
     ofui_runtime_destroy(crt);
     ofui_ctx_destroy(cctx);
 
-    /* Partial Cocoa PAL with canvas_attach == NULL for %eq and %og */
+    /* Partial Cocoa PAL with canvas_attach == NULL & control_set_double == NULL for %eq, %og, %br */
     ofui_pal_t pal_no_cv = ofui_pal_cocoa_make(&st);
     pal_no_cv.canvas_attach = NULL;
+    pal_no_cv.control_set_double = NULL;
     OFUI_ASSERT_EQ_INT(ofui_ctx_create(NULL, &pal_no_cv, &cctx, &diag), OFUI_OK);
     OFUI_ASSERT_EQ_INT(ofui_runtime_create(cctx, &crt, &diag), OFUI_OK);
     OFUI_ASSERT_EQ_INT(
-        ofui_runtime_open_window(crt, ofui_sv_from_cstr("%ca[NoCv]%lw%eq[x]%nl%og"), NULL, &wid,
+        ofui_runtime_open_window(crt, ofui_sv_from_cstr("%ca[NoCv]%lw%eq[x]%nl%og%br"), NULL, &wid,
                                  &diag),
         OFUI_OK);
     ofui_runtime_destroy(crt);
     ofui_ctx_destroy(cctx);
 #endif
+
+    /* Trailing spaces in parse_i64_strict / parse_f64_strict */
+    int32_t iv_sp = 1;
+    double rv_sp = 1.0;
+    ofui_arg_list_t sp_al;
+    memset(&sp_al, 0, sizeof(sp_al));
+    sp_al.count = 2u;
+    sp_al.items[0] = (ofui_arg_t){.kind = OFUI_ARG_INT32, .data = &iv_sp};
+    sp_al.items[1] = (ofui_arg_t){.kind = OFUI_ARG_REAL64, .data = &rv_sp};
+    ofui_form_t *sp_form = NULL;
+    OFUI_ASSERT_EQ_INT(
+        ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%rd%rf"), &sp_al, &sp_form, &diag), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_text(sp_form, 1, "42  "), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(ofui_form_set_text(sp_form, 2, "3.25  "), OFUI_OK);
+    OFUI_ASSERT_EQ_INT(iv_sp, 42);
+    OFUI_ASSERT_NEAR(rv_sp, 3.25, 1e-6);
+    ofui_form_destroy(sp_form);
 
     ofui_ctx_destroy(ctx);
 }

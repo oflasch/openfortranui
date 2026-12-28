@@ -299,6 +299,8 @@ void ofui_cw_unfreeze_window_contents(int64_t hwnd) {
 
 void ofui_cw_progress_bar(float x) {
     g_cw.progress = (double)x;
+    (void)ofui_kv_set_int(ofui_kv_default_get(), ofui_sv_from_cstr("PROGRESS_VALUE"),
+                          (int64_t)(x * 100.0f));
     ofui_form_t *form = ofui_form_get_active();
     if (form != NULL && form->ctx != NULL) {
         const ofui_pal_t *pal = ofui_ctx_pal(form->ctx);

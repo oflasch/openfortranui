@@ -105,41 +105,42 @@ typedef enum tex_sym_kind {
 typedef struct tex_sym_entry {
     const char *cmd;
     tex_sym_kind_t kind;
-    const char *label;
+    const char *ascii;
+    const char *utf8;
 } tex_sym_entry_t;
 
 static const tex_sym_entry_t *lookup_tex_sym(const char *cmd, size_t len) {
     static const tex_sym_entry_t k_syms[] = {
-        {"int", TEX_SYM_INTEGRAL, "int"},
-        {"sum", TEX_SYM_SUM, "SUM"},
-        {"prod", TEX_SYM_PROD, "PI"},
-        {"pi", TEX_SYM_PI, "pi"},
-        {"infty", TEX_SYM_INFINITY, "oo"},
-        {"pm", TEX_SYM_PM, "+-"},
-        {"times", TEX_SYM_TIMES, "x"},
-        {"cdot", TEX_SYM_CDOT, "."},
-        {"le", TEX_SYM_LE, "<="},
-        {"ge", TEX_SYM_GE, ">="},
-        {"neq", TEX_SYM_NEQ, "!="},
-        {"to", TEX_SYM_ARROW, "->"},
-        {"rightarrow", TEX_SYM_ARROW, "->"},
-        {"alpha", TEX_SYM_TEXT, "a"},
-        {"beta", TEX_SYM_TEXT, "b"},
-        {"gamma", TEX_SYM_TEXT, "g"},
-        {"delta", TEX_SYM_TEXT, "d"},
-        {"Delta", TEX_SYM_TEXT, "D"},
-        {"epsilon", TEX_SYM_TEXT, "e"},
-        {"theta", TEX_SYM_TEXT, "th"},
-        {"lambda", TEX_SYM_TEXT, "L"},
-        {"mu", TEX_SYM_TEXT, "u"},
-        {"sigma", TEX_SYM_TEXT, "s"},
-        {"Sigma", TEX_SYM_SUM, "SUM"},
-        {"omega", TEX_SYM_TEXT, "w"},
-        {"Omega", TEX_SYM_TEXT, "W"},
-        {"partial", TEX_SYM_TEXT, "d"},
-        {"nabla", TEX_SYM_TEXT, "V"},
-        {"approx", TEX_SYM_TEXT, "~="},
-        {"div", TEX_SYM_TEXT, "/"}
+        {"int", TEX_SYM_INTEGRAL, "int", "int"},
+        {"sum", TEX_SYM_SUM, "SUM", "SUM"},
+        {"prod", TEX_SYM_PROD, "PI", "PI"},
+        {"pi", TEX_SYM_PI, "pi", "\xCF\x80"},
+        {"infty", TEX_SYM_INFINITY, "oo", "\xE2\x88\x9E"},
+        {"pm", TEX_SYM_PM, "+-", "\xC2\xB1"},
+        {"times", TEX_SYM_TIMES, "x", "\xC3\x97"},
+        {"cdot", TEX_SYM_CDOT, ".", "\xC2\xB7"},
+        {"le", TEX_SYM_LE, "<=", "\xE2\x89\xA4"},
+        {"ge", TEX_SYM_GE, ">=", "\xE2\x89\xA5"},
+        {"neq", TEX_SYM_NEQ, "!=", "\xE2\x89\xA0"},
+        {"to", TEX_SYM_ARROW, "->", "\xE2\x86\x92"},
+        {"rightarrow", TEX_SYM_ARROW, "->", "\xE2\x86\x92"},
+        {"alpha", TEX_SYM_TEXT, "a", "\xCE\xB1"},
+        {"beta", TEX_SYM_TEXT, "b", "\xCE\xB2"},
+        {"gamma", TEX_SYM_TEXT, "g", "\xCE\xB3"},
+        {"delta", TEX_SYM_TEXT, "d", "\xCE\xB4"},
+        {"Delta", TEX_SYM_TEXT, "D", "\xCE\x94"},
+        {"epsilon", TEX_SYM_TEXT, "e", "\xCE\xB5"},
+        {"theta", TEX_SYM_TEXT, "th", "\xCE\xB8"},
+        {"lambda", TEX_SYM_TEXT, "L", "\xCE\xBB"},
+        {"mu", TEX_SYM_TEXT, "u", "\xCE\xBC"},
+        {"sigma", TEX_SYM_TEXT, "s", "\xCF\x83"},
+        {"Sigma", TEX_SYM_SUM, "SUM", "\xCE\xA3"},
+        {"omega", TEX_SYM_TEXT, "w", "\xCF\x89"},
+        {"Omega", TEX_SYM_TEXT, "W", "\xCE\xA9"},
+        {"partial", TEX_SYM_TEXT, "d", "\xE2\x88\x82"},
+        {"nabla", TEX_SYM_TEXT, "V", "\xE2\x88\x87"},
+        {"approx", TEX_SYM_TEXT, "~=", "\xE2\x89\x88"},
+        {"div", TEX_SYM_TEXT, "/", "\xC3\xB7"}
     };
     for (size_t i = 0u; i < sizeof(k_syms) / sizeof(k_syms[0]); i++) {
         if (strlen(k_syms[i].cmd) == len && memcmp(k_syms[i].cmd, cmd, len) == 0) {
@@ -258,6 +259,15 @@ static tex_box_t tex_layout_atom(ofui_canvas_t *cv,
         size_t clen = c->pos - cstart;
         const char *cmd = c->s + cstart;
 
+        /* Handle LaTeX spacing escapes (\, \; \: \!) */
+        if (clen == 0u && c->pos < c->len &&
+            (c->s[c->pos] == ',' || c->s[c->pos] == ';' || c->s[c->pos] == ':' ||
+             c->s[c->pos] == '!')) {
+            c->pos++;
+            box.w = 3;
+            return box;
+        }
+
         if (clen == 4u && memcmp(cmd, "frac", 4u) == 0) {
             const char *ns = NULL, *ds = NULL;
             size_t nlen = 0u, dlen = 0u;
@@ -265,18 +275,18 @@ static tex_box_t tex_layout_atom(ofui_canvas_t *cv,
             read_group_span(c, &ds, &dlen);
             tex_box_t nb = tex_layout_seq(NULL, 0, 0, ns, nlen, depth + 1);
             tex_box_t db = tex_layout_seq(NULL, 0, 0, ds, dlen, depth + 1);
-            int32_t w = (nb.w > db.w ? nb.w : db.w) + 6;
+            int32_t w = (nb.w > db.w ? nb.w : db.w) + 8;
             int32_t bar_y = baseline_y - 3;
             if (cv != NULL) {
-                (void)tex_layout_seq(cv, x + (w - nb.w) / 2, bar_y - 2 - (nb.h - nb.baseline), ns,
+                (void)tex_layout_seq(cv, x + (w - nb.w) / 2, bar_y - 4 - (nb.h - nb.baseline), ns,
                                      nlen, depth + 1);
                 tex_line(cv, x + 1, bar_y, x + w - 2, bar_y);
-                (void)tex_layout_seq(cv, x + (w - db.w) / 2, bar_y + 3 + db.baseline, ds, dlen,
+                (void)tex_layout_seq(cv, x + (w - db.w) / 2, bar_y + 5 + db.baseline, ds, dlen,
                                      depth + 1);
             }
-            box.w = w + 2;
-            box.h = nb.h + db.h + 5;
-            box.baseline = nb.h + 5;
+            box.w = w + 4;
+            box.h = nb.h + db.h + 10;
+            box.baseline = nb.h + 7;
             return box;
         }
         if (clen == 4u && memcmp(cmd, "sqrt", 4u) == 0) {
@@ -341,9 +351,11 @@ static tex_box_t tex_layout_atom(ofui_canvas_t *cv,
         if (sym != NULL) {
             if (sym->kind == TEX_SYM_TEXT) {
                 if (cv != NULL) {
-                    tex_text(cv, x, baseline_y - 7, sym->label);
+                    const char *glyph =
+                        (ofui_ctx_pal(cv->ctx)->canvas_draw_text != NULL) ? sym->utf8 : sym->ascii;
+                    tex_text(cv, x, baseline_y - 7, glyph);
                 }
-                box.w = (int32_t)strlen(sym->label) * 6;
+                box.w = (int32_t)strlen(sym->ascii) * 6 + 1;
                 return box;
             }
             int32_t sh = (sym->kind == TEX_SYM_INTEGRAL || sym->kind == TEX_SYM_SUM ||
@@ -444,8 +456,8 @@ ofui_status_t ofui_tex_measure(const char *latex, int32_t *out_w, int32_t *out_h
         return OFUI_ERR_INVALID_ARG;
     }
     tex_box_t b = tex_layout_seq(NULL, 0, 0, latex, strlen(latex), 0);
-    *out_w = b.w + 8;
-    *out_h = b.h + 8;
+    *out_w = b.w + 20;
+    *out_h = b.h + 12;
     return OFUI_OK;
 }
 

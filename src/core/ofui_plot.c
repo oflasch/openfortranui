@@ -520,9 +520,10 @@ static ofui_rect_t plot_inner_rect(const ofui_canvas_t *canvas) {
     ofui_rect_t r;
     int32_t ml = canvas->width / 8;
     int32_t mt = canvas->height / 8;
+    int32_t mr = (canvas->width > ml + 36) ? 16 : ml;
     r.x = ml;
     r.y = mt;
-    r.w = canvas->width - 2 * ml;
+    r.w = canvas->width - ml - mr;
     r.h = canvas->height - 2 * mt;
     return r;
 }
@@ -732,10 +733,20 @@ static void draw_plot_frame(ofui_canvas_t *canvas, const ofui_plot_opts_t *opts,
     }
     ofui_canvas_set_pen(canvas, ofui_color_rgb(20u, 20u, 20u), 1, false);
     if (opts->title[0] != '\0') {
-        (void)ofui_canvas_draw_text(canvas, pr.x, 4, opts->title);
+        int32_t tw = (int32_t)strlen(opts->title) * 6;
+        int32_t tx = pr.x + (pr.w - tw) / 2;
+        if (tx < pr.x) {
+            tx = pr.x;
+        }
+        (void)ofui_canvas_draw_text(canvas, tx, 4, opts->title);
     }
     if (opts->x_axis[0] != '\0') {
-        (void)ofui_canvas_draw_text(canvas, pr.x + pr.w / 3, pr.y + pr.h + 12, opts->x_axis);
+        int32_t xw = (int32_t)strlen(opts->x_axis) * 6;
+        int32_t xx = pr.x + (pr.w - xw) / 2;
+        if (xx < pr.x) {
+            xx = pr.x;
+        }
+        (void)ofui_canvas_draw_text(canvas, xx, pr.y + pr.h + 12, opts->x_axis);
     }
     if (opts->y_axis[0] != '\0') {
         (void)ofui_canvas_draw_text(canvas, 2, pr.y + pr.h / 2, opts->y_axis);

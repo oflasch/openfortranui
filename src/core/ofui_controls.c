@@ -23,6 +23,9 @@ static bool parse_i64_strict(const char *s, int64_t *out) {
     }
     char *endp = NULL;
     long long v = strtoll(s, &endp, 10);
+    while (*endp == ' ') {
+        endp++;
+    }
     if (endp == s || *endp != '\0') {
         return false;
     }
@@ -36,6 +39,9 @@ static bool parse_f64_strict(const char *s, double *out) {
     }
     char *endp = NULL;
     double v = strtod(s, &endp);
+    while (*endp == ' ') {
+        endp++;
+    }
     if (endp == s || *endp != '\0') {
         return false;
     }
@@ -592,7 +598,9 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             ctrl.read_only = true;
             ofui_sv_copy_to_buf(n->text, ctrl.label, sizeof(ctrl.label));
             ofui_sv_copy_to_buf(n->text, ctrl.text_value, sizeof(ctrl.text_value));
-            prev_was_radio = false;
+            if (ofui_sv_trim(n->text).len > 0u) {
+                prev_was_radio = false;
+            }
         } else if (strcmp(n->code, "id") == 0) {
             if (n->has_bracket) {
                 char ibuf[32];
@@ -762,8 +770,8 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
                 ofui_diag_t eq_diag;
                 if (ofui_canvas_create(ctx, ctrl.rect.w * 2, ctrl.rect.h * 2, &ctrl.owned_canvas,
                                        &eq_diag) == OFUI_OK) {
-                    (void)ofui_canvas_clear(ctrl.owned_canvas, ofui_color_rgb(255u, 255u, 255u));
-                    (void)ofui_tex_render_scaled(ctrl.owned_canvas, 0, 0, lbuf,
+                    (void)ofui_canvas_clear(ctrl.owned_canvas, ofui_color_rgb(245u, 245u, 245u));
+                    (void)ofui_tex_render_scaled(ctrl.owned_canvas, 4, 2, lbuf,
                                                  ofui_color_rgb(20u, 20u, 20u), 2);
                 }
             } else if (strcmp(n->code, "pl") == 0) {
@@ -799,6 +807,12 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             }
             if (ctrl.initial_focus && pal->control_set_focus != NULL) {
                 (void)pal->control_set_focus(pal->backend_data, window_handle, ctrl.native_handle);
+            }
+            if (ctrl.native_kind == OFUI_EXT_PROGRESS && pal->control_set_double != NULL) {
+                int64_t pct =
+                    ofui_kv_get_int(ofui_kv_default_get(), ofui_sv_from_cstr("PROGRESS_VALUE"));
+                (void)pal->control_set_double(pal->backend_data, ctrl.native_handle,
+                                              (double)pct / 100.0);
             }
             if (ctrl.owned_canvas != NULL && pal->canvas_attach != NULL) {
                 (void)pal->canvas_attach(pal->backend_data, ctrl.native_handle,

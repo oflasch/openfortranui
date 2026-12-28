@@ -639,6 +639,8 @@ static ofui_status_t cocoa_ctrl_create(void *backend_data,
         } else if (kind == OFUI_EXT_PROGRESS) {
             NSProgressIndicator *pi = [[NSProgressIndicator alloc] initWithFrame:frame];
             [pi setIndeterminate:NO];
+            [pi setMinValue:0.0];
+            [pi setMaxValue:1.0];
             view = pi;
         } else if (kind == OFUI_EXT_DATETIME) {
             NSDatePicker *dp = [[NSDatePicker alloc] initWithFrame:frame];
@@ -1768,16 +1770,19 @@ static ofui_status_t cocoa_toolbar_attach(void *backend_data,
                 x += 8.0;
                 continue;
             }
-            NSButton *btn = [[NSButton alloc] initWithFrame:NSMakeRect(x, 2.0, 68.0, 22.0)];
-            [btn setBezelStyle:NSBezelStyleRegularSquare];
+            NSButton *btn = [[NSButton alloc] initWithFrame:NSMakeRect(x, 4.0, 74.0, 24.0)];
+            [btn setBezelStyle:NSBezelStyleRounded];
             [btn setTitle:[NSString stringWithUTF8String:b->label]];
             [btn setTag:(NSInteger)b->id];
             [btn setTarget:proxy];
             [btn setAction:@selector(onMenuAction:)];
             [btn setEnabled:b->enabled ? YES : NO];
             [[win contentView] addSubview:btn];
-            x += 72.0;
+            x += 78.0;
         }
+        NSBox *sep = [[NSBox alloc] initWithFrame:NSMakeRect(0.0, 31.0, [[win contentView] bounds].size.width, 1.0)];
+        [sep setBoxType:NSBoxSeparator];
+        [[win contentView] addSubview:sep];
         st->toolbar_proxies[slot] = (__bridge_retained void *)proxy;
     }
     return OFUI_OK;
@@ -1821,13 +1826,17 @@ static ofui_status_t cocoa_statusbar_attach(void *backend_data,
         NSWindow *win = (__bridge NSWindow *)st->windows[slot];
         NSRect bounds = [[win contentView] bounds];
         CGFloat pw = bounds.size.width / (CGFloat)n;
-        CGFloat sy = bounds.size.height - 20.0;
+        CGFloat sy = bounds.size.height - 22.0;
         for (size_t i = 0u; i < n; i++) {
-            NSTextField *pane = [[NSTextField alloc] initWithFrame:NSMakeRect((CGFloat)i * pw, sy, pw, 18.0)];
+            NSTextField *pane = [[NSTextField alloc] initWithFrame:NSMakeRect((CGFloat)i * pw, sy, pw, 22.0)];
             [pane setEditable:NO];
-            [pane setBezeled:YES];
-            [pane setFont:[NSFont systemFontOfSize:10.0]];
-            [pane setStringValue:@""];
+            [pane setBezeled:NO];
+            [pane setBordered:YES];
+            [pane setDrawsBackground:YES];
+            [pane setBackgroundColor:[NSColor windowBackgroundColor]];
+            [pane setTextColor:[NSColor secondaryLabelColor]];
+            [pane setFont:[NSFont systemFontOfSize:11.0]];
+            [pane setStringValue:(i == 0u ? @" Ready" : @"")];
             [[win contentView] addSubview:pane];
             st->status_panes[slot][i] = (__bridge_retained void *)pane;
         }

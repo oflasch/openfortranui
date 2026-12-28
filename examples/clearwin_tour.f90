@@ -130,7 +130,9 @@ contains
             call winop_str$('link', 'columns')
         end if
         if (show_grid) then
-            call winop$('gridlines')
+            call winop_int$('gridlines', 1)
+        else
+            call winop_int$('gridlines', 0)
         end if
         call winop_int$('symbol', 11)
         call winop_int$('width', 2)
@@ -174,9 +176,12 @@ contains
     end function on_draw_canvas
 
     integer function on_editor()
-        integer :: found, replaced
+        integer :: found, replaced, mrc
         character(len=128) :: text_out
 
+        if (.not. headless_mode) then
+            mrc = winio$('%ca[Engineering Notes (%eb)]%eb%nl%cn%bt[Close,EXIT]')
+        end if
         call insert_edit_string$(' | Verified F95 Editor')
         found = find_edit_string$('Tour')
         if (found == 1) then
@@ -227,8 +232,13 @@ contains
     end function on_export
 
     integer function on_about()
-        integer :: ver
+        integer :: ver, mb_ret
         ver = clearwin_version$()
+        if (.not. headless_mode) then
+            mb_ret = winio$('%ca[About OpenFortranUI]%cn%bfOpenFortranUI%`bf%nl' // &
+                            'Apache 2.0 clean-room ClearWin+ for Fortran 95%nl%nl' // &
+                            '%cn%bt[OK,EXIT]')
+        end if
         call set_status_text$(0_8, 2, 'ClearWin+ Compat Mode')
         if (ver > 0) on_about = 1
     end function on_about

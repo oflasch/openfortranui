@@ -105,6 +105,17 @@ static void intrinsic_control_size(const ofui_node_t *node,
         *out_h = m->char_h + 10;
         return;
     }
+    if (strcmp(c, "rb") == 0) {
+        int32_t text_w = (int32_t)node->raw_bracket.len * m->char_w + 32;
+        *out_w = text_w > 92 ? text_w : 92;
+        *out_h = m->char_h + 8;
+        return;
+    }
+    if (strcmp(c, "br") == 0) {
+        *out_w = 180;
+        *out_h = m->char_h + 4;
+        return;
+    }
     int32_t cols = node->has_width ? node->width : 10;
     *out_w = cols * m->char_w + 12;
     *out_h = m->char_h + 8;
@@ -196,13 +207,23 @@ ofui_status_t ofui_layout_solve(const ofui_alloc_t *alloc,
     int32_t box_max_x[OFUI_MAX_BOX_DEPTH];
     size_t box_depth = 0u;
 
+    bool has_toolbar = false;
+    for (size_t i = 0u; i < ast->node_count; i++) {
+        if (ast->nodes[i].kind == OFUI_NODE_DIRECTIVE &&
+            (strcmp(ast->nodes[i].code, "mb") == 0 || strcmp(ast->nodes[i].code, "tt") == 0)) {
+            has_toolbar = true;
+            break;
+        }
+    }
+    int32_t top_offset = has_toolbar ? 34 : 0;
+
     int32_t cur_x = m.pad_x;
-    int32_t cur_y = m.pad_y;
+    int32_t cur_y = m.pad_y + top_offset;
     int32_t row_h = m.char_h;
     uint32_t cur_page = 0u;
     uint32_t cur_row = 0u;
     int32_t max_w = 2 * m.pad_x;
-    int32_t max_h = 2 * m.pad_y;
+    int32_t max_h = 2 * m.pad_y + top_offset;
     int32_t explicit_w = 0;
     int32_t explicit_h = 0;
     bool has_statusbar = false;
@@ -283,7 +304,7 @@ ofui_status_t ofui_layout_solve(const ofui_alloc_t *alloc,
             cur_page++;
             cur_row = 0u;
             cur_x = m.pad_x + (int32_t)box_depth * m.box_pad;
-            cur_y = m.pad_y;
+            cur_y = m.pad_y + top_offset;
             row_h = m.char_h;
             cur_style.align = OFUI_ALIGN_LEFT;
             continue;
