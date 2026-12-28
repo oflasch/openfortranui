@@ -24,6 +24,8 @@ OpenFortranUI brings ClearWin+'s declarative `winio$` / `winop$` Fortran GUI, 2D
 
 ## Quick Example
 
+([`examples/hello_clearwin.f90`](examples/hello_clearwin.f90), built as `./build/hello_clearwin`)
+
 ```fortran
 program hello_clearwin
     use clrwin
@@ -33,17 +35,19 @@ program hello_clearwin
     character(len=32) :: name  = 'OpenFortranUI'
     integer           :: rc
 
-    rc = winio$('%ca[Hello ClearWin+]%ob[Parameters]%nl' // &
+    rc = winio$('%ca[Hello ClearWin+]%ob[Parameters]' // &
                 'Name:  %20rs%nl' // &
-                'Count: %8rd%nl' // &
+                'Count: %rd' // &
                 '%cb%nl%cn%bt[Run]  %bt[Quit,EXIT]', &
                 name, count, cw_cb_f95(on_run))
+    if (rc /= 1) error stop 1
 contains
     ! Pure Fortran 95 callback — no iso_c_binding or bind(c) required
     integer function on_run()
-        call winop$('%pl[title=Results,x_axis=Time,y_axis=Amplitude,frame,gridlines]')
-        call plot_redraw$()
-        on_run = 1
+        integer :: mrc
+        mrc = winio$('%ca[Result]Hello, %ws%nlCount: %wd%nl%cn%bt[OK,EXIT]', &
+                     name, count)
+        on_run = mrc
     end function on_run
 end program hello_clearwin
 ```
@@ -104,7 +108,8 @@ Strictly Win32-only APIs (ActiveX/COM `%ax`/`%oc`, DDE, raw Win32 `HWND`/`HDC`/`
 cmake -B build -DCMAKE_BUILD_TYPE=Debug -DOFUI_ENABLE_COVERAGE=ON
 cmake --build build --parallel
 
-# Run the live interactive macOS Cocoa GUI demo
+# Run the Quick Example or the full interactive macOS Cocoa GUI demo
+./build/hello_clearwin
 ./build/clearwin_tour
 
 # Or run in non-interactive headless smoke mode (for CI / terminals without GUI)
