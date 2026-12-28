@@ -84,6 +84,11 @@ program clearwin_tour
         cw_cb_f95(on_plot), cw_cb_f95(on_draw_canvas), &
         cw_cb_f95(on_editor), cw_cb_f95(on_export) )
 
+    if (rc /= 1) then
+        write (*, '(A,I0)') 'ERROR: winio$ failed with status=', rc
+        error stop 1
+    end if
+
     if (headless_mode) then
         ! Exercise every interactive callback deterministically in CI smoke mode
         rc = on_plot()

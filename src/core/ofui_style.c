@@ -158,7 +158,7 @@ ofui_status_t ofui_style_apply_directive(const ofui_style_t *in_style,
     }
     *out_style = *in_style;
 
-    bool neg = (node->flags & OFUI_FLAG_TILDE) != 0u;
+    bool neg = (node->flags & (OFUI_FLAG_TILDE | OFUI_FLAG_BACKTICK)) != 0u;
     const char *c = node->code;
 
     if (strcmp(c, "fn") == 0 || strcmp(c, "fb") == 0) {
@@ -200,6 +200,11 @@ ofui_status_t ofui_style_apply_directive(const ofui_style_t *in_style,
         return OFUI_OK;
     }
     if (strcmp(c, "tc") == 0) {
+        if (neg || !node->has_bracket) {
+            out_style->text_color = ofui_style_default().text_color;
+            out_style->fg = out_style->text_color;
+            return OFUI_OK;
+        }
         if (ofui_color_parse(node->raw_bracket, &out_style->text_color) != OFUI_OK) {
             ofui_diag_set(diag, OFUI_ERR_LAYOUT, node->offset, node->line, node->col,
                           "invalid text color");
@@ -209,6 +214,10 @@ ofui_status_t ofui_style_apply_directive(const ofui_style_t *in_style,
         return OFUI_OK;
     }
     if (strcmp(c, "bg") == 0 || strcmp(c, "bc") == 0) {
+        if (neg || !node->has_bracket) {
+            out_style->bg = ofui_style_default().bg;
+            return OFUI_OK;
+        }
         if (ofui_color_parse(node->raw_bracket, &out_style->bg) != OFUI_OK) {
             ofui_diag_set(diag, OFUI_ERR_LAYOUT, node->offset, node->line, node->col,
                           "invalid background color");

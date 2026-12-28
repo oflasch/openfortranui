@@ -175,6 +175,7 @@ static ofui_status_t cocoa_init(void *backend_data, ofui_diag_t *diag) {
             ? NSApplicationActivationPolicyProhibited
             : NSApplicationActivationPolicyRegular;
         [app setActivationPolicy:policy];
+        st->offscreen_mode ? (void)app : [app finishLaunching];
     }
     st->initialized = true;
     return OFUI_OK;

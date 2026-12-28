@@ -96,15 +96,15 @@ static void test_colors_and_styles(void) {
 
     /* Toggling off bold/italic/underline/sub/super via ~ flag and error cases */
     const char *fmt2 =
-        "%~bf%~it%~ul%~sd%~su%ts[]%ts[12px]%ts[bad]%ts[0]%tc[badcol]%bg[badcol]%bc[badcol]";
+        "%~bf%~it%~ul%~sd%~su%`bf%`tc%tc%`bg%bg%ts[]%ts[12px]%ts[bad]%ts[0]%tc[badcol]%bg[badcol]%bc[badcol]";
     OFUI_ASSERT_EQ_INT(ofui_parse_format(NULL, ofui_sv_from_cstr(fmt2), &ast, &diag), OFUI_OK);
-    for (size_t i = 0u; i < 5u; i++) {
+    for (size_t i = 0u; i < 10u; i++) {
         OFUI_ASSERT_EQ_INT(ofui_style_apply_directive(&st, &ast.nodes[i], &out, &diag), OFUI_OK);
         st = out;
     }
     OFUI_ASSERT(!st.font.bold && !st.font.italic && !st.font.underline);
     OFUI_ASSERT_NEAR(st.font.scale, 1.0, 1e-6);
-    for (size_t i = 5u; i < ast.node_count; i++) {
+    for (size_t i = 10u; i < ast.node_count; i++) {
         OFUI_ASSERT_EQ_INT(ofui_style_apply_directive(&st, &ast.nodes[i], &out, &diag),
                            OFUI_ERR_LAYOUT);
     }
