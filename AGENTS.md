@@ -19,8 +19,8 @@ OpenFortranUI is an **Apache 2.0** licensed, **clean-room** reimplementation of 
 
 Implementation progresses strictly in this platform order while keeping the core **100% platform-independent**:
 
-1. **Milestone 1 (Phases 0–13)**: **macOS ARM64** — GNU Fortran (`gfortran`) + native AppKit/Cocoa backend (`.m`, plain Objective-C).
-2. **Milestone 2 (Phases 14–16)**: **Windows x64** — GNU Fortran (`gfortran` / MinGW-w64) & Intel Fortran (`ifx` / `ifort`) + native Win32 C17 backend (including full native Win32-only ClearWin+ features) + final 2-OS compliance audit.
+1. **Milestone 1 (Phases 0–14)**: **macOS ARM64** — GNU Fortran (`gfortran`) + native AppKit/Cocoa backend (`.m`, plain Objective-C) + automated visual faithfulness QA.
+2. **Milestone 2 (Phases 15–17)**: **Windows x64** — GNU Fortran (`gfortran` / MinGW-w64) & Intel Fortran (`ifx` / `ifort`) + native Win32 C17 backend (including full native Win32-only ClearWin+ features) + final 2-OS compliance audit.
 
 ---
 
@@ -123,14 +123,14 @@ A phase is **NOT** complete until **all** of the following pass cleanly:
 ```text
 openfortranui/
 ├── AGENTS.md                  # This handbook
-├── PLAN.md                    # Living 17-phase master roadmap & parity matrix
+├── PLAN.md                    # Living 18-phase master roadmap & parity matrix
 ├── NOT_IMPLEMENTED.md         # Strictly Win32-only symbols deferred to Milestone 2
 ├── README.md                  # Project overview
 ├── LICENSE                    # Apache 2.0
 ├── CMakeLists.txt             # Top-level C17 + Fortran 2018 CMake build
 ├── docs/
 │   └── clearwin_parity_matrix.json # Machine-checked 721-symbol ClearWin+ Reference Index
-├── specs/                     # Approved per-phase specs (PHASE-00-SPEC.md .. PHASE-16-SPEC.md)
+├── specs/                     # Approved per-phase specs (PHASE-00-SPEC.md .. PHASE-17-SPEC.md)
 ├── include/
 │   └── ofui/                  # Public C17 headers (status, str, ctx, ast, layout, pal, graphics, ...)
 ├── src/

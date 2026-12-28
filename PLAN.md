@@ -81,7 +81,7 @@ flowchart TD
 
 ---
 
-## 3. Single-Session Phase Roadmap (Phases 0–16)
+## 3. Single-Session Phase Roadmap (Phases 0–17)
 
 Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Complete (100% Coverage Verified)
 
@@ -190,23 +190,28 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Every stub, every compliance scenario, ASan/UBSan clean run, **100.0% line & function coverage** across the entire repository.
 - **Exit Criteria**: **Milestone 1 Complete** — 100% documented ClearWin+ feature parity certified on macOS ARM64 (`gfortran`).
 
+#### `[~]` Phase 14 — Automated Visual Faithfulness QA Pipeline
+- **Goal**: Add a zero-external-dependency, 4-layer automated visual faithfulness QA pipeline (layout/geometry invariant auditor, test-only offscreen Cocoa/headless capture & frame-readback adapters, 6-scene visual snapshot runner, semantic pixel assertions, and golden SSIM regression diffing) strictly separated from the production library (`tests/visual/` and `scripts/` only; zero changes to `include/ofui/` or `src/`).
+- **Deliverables**: `tests/visual/ofui_visual_qa.{h,c}`, `tests/visual/ofui_qa_capture.h`, `tests/visual/ofui_qa_cocoa.m`, `tests/visual/ofui_qa_headless.c`, `tests/visual/ofui_visual_capture.c`, `tests/visual/test_phase14_visual_qa.c`, `tests/visual/golden/`, and `scripts/check_visual.py`.
+- **Exit Criteria**: All 6 canonical scenes pass geometry parity (`|native - solved| <= 1 px`), semantic pixel checks, and golden regression (`SSIM >= 0.98`) in CTest and ASan/UBSan with zero production library footprint.
+
 ---
 
 ### Milestone 2: 64-bit x64 Windows (`gfortran` & Intel `ifx` / `ifort`)
 
-#### `[ ]` Phase 14 — Windows x64 Toolchains (`gfortran` & `ifx`), DLL Exports & Win32 Core/Basic Controls
+#### `[ ]` Phase 15 — Windows x64 Toolchains (`gfortran` & `ifx`), DLL Exports & Win32 Core/Basic Controls
 - **Goal**: Enable Windows x64 builds for both GNU Fortran (MinGW-w64) and Intel Fortran (`ifx`/`ifort`) and implement the Win32 core window, event loop, and basic controls backend.
-- **Deliverables**: CMake Windows x64 toolchain/CI config, `OFUI_API` DLL export/import macros, `src/backends/win32/ofui_backend_win32.c` (window class registration, Unicode UTF-8 <-> UTF-16 helpers, DPI awareness, message pump, basic controls: `STATIC`, `BUTTON`, `EDIT`, checkboxes, radio buttons, tooltips, focus/enable/text sync).
+- **Deliverables**: CMake Windows x64 toolchain/CI config, `OFUI_API` DLL export/import macros, `src/backends/win32/ofui_backend_win32.c` (window class registration, Unicode UTF-8 <-> UTF-16 helpers, DPI awareness, message pump, basic controls: `STATIC`, `BUTTON`, `EDIT`, checkboxes, radio buttons, tooltips, focus/enable/text sync), and `tests/visual/ofui_qa_win32.c`.
 - **TDD & Coverage**: Full core + Fortran (`gfortran` & `ifx`) + automated Win32 backend tests reaching 100% line & function coverage on Windows x64.
 - **Exit Criteria**: Core + basic interactive ClearWin+ Fortran apps pass on Windows x64 (`gfortran` and `ifx`) at 100% coverage.
 
-#### `[ ]` Phase 15 — Win32 Advanced Controls, Menus/Dialogs, GDI 2D Graphics, WGL OpenGL & Printing
+#### `[ ]` Phase 16 — Win32 Advanced Controls, Menus/Dialogs, GDI 2D Graphics, WGL OpenGL & Printing
 - **Goal**: Complete the full cross-platform ClearWin+ feature set natively on Windows x64.
 - **Deliverables**: Win32 Common Controls (`SysTabControl32`, `SysListView32`, `SysTreeView32`, custom Grid control, `RichEdit`, `COMBOBOX`, `LISTBOX`, `msctls_trackbar32`, `msctls_updown32`, `msctls_progress32`, `SysDateTimePick32`), native Win32 menus/toolbars/status bars, Common Dialogs (`GetOpenFileNameW`, `ChooseColorW`, `ChooseFontW`, `MessageBoxW`), Win32 clipboard/timers/PlaySound/drag-drop, GDI 2D graphics & bitmap adapter, WGL OpenGL `%og`, and native Win32 `PrintDlgW`/GDI printing.
 - **TDD & Coverage**: Automated Win32 backend tests (including offscreen memory DC GDI pixel verification, WGL offscreen context, and fault-injected Win32 API wrappers) reaching 100% line & function coverage.
 - **Exit Criteria**: Full feature parity with macOS Milestone 1 running natively on Win32 at 100% coverage.
 
-#### `[ ]` Phase 16 — Native Win32-Only ClearWin+ Parity & Final 2-OS Compliance Release
+#### `[ ]` Phase 17 — Native Win32-Only ClearWin+ Parity & Final 2-OS Compliance Release
 - **Goal**: Replace macOS stubs with full native Win32 implementations for all Windows-specific ClearWin+ features, complete the 2-OS compliance audit across macOS ARM64 (`gfortran`) and Windows x64 (`gfortran` & Intel `ifx`/`ifort`), and finalize release readiness.
 - **ClearWin+ Coverage**: `%dw` raw `HWND`/`HDC` custom-draw windows & `get_window_handle$`/`send_message$`/`post_message$`, native Enhanced Metafile (`EMF`/`WMF`) recording & playback, native Windows Registry routines (`RegOpenKeyExW`/`RegQueryValueExW`/`RegSetValueExW`), HtmlHelp `.chm` integration, DDEML client/server routines, and pure-C17 COM/OLE ActiveX control hosting (`%ax`/`%oc` via standard C COM vtables, zero C++).
 - **Deliverables**: `src/backends/win32/ofui_win32_native.c`, `src/backends/win32/ofui_win32_com.c`, `src/backends/win32/ofui_win32_dde.c`, Windows x64 compliance test suite, final 2-OS compliance audit report, FTN95-to-OpenFortranUI migration guide, and release CI workflows (macOS ARM64 `gfortran`, Windows x64 `gfortran` & Intel `ifx`).
@@ -224,16 +229,16 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 | **Format Grammar** | All 132 cross-platform `%xx` codes, modifiers, widths/precisions, nested `[...]`, options | Phase 1 | `[x]` | `[ ]` |
 | **Fortran API & Legacy `@`** | `USE clrwin` / `USE clearwin`, 263 cross-platform routines (`$` + standard aliases), `cw_cb()`, `ofui-preproc` | Phase 2 | `[x]` | `[ ]` |
 | **Layout & Styling** | `%nl`, `%cn`, `%rj`, `%rp`, `%dy`, `%ap`, `%sp`, `%sz`, `%ta`, `%ob`/`%cb`, `%ff`, `%fn`/`%fb`/`%sf`/`%fd`, `%ts`, `%bf`/`%it`/`%ul`, `%sd`/`%su`, `%tc`/`%bg`/`%bc` | Phase 3 | `[x]` | `[ ]` |
-| **Windows, Events & Info** | `%ca`, `%lw`, `%ww`, `%sy`, `%fr`/`%aw`/`%ch`, `%cc`/`%\`cc`, `%sc`, 64-bit `clearwin_info$` (63 keys), `clearwin_string$` function (13 keys), `clearwin_float$`, 63 `CALLBACK_REASON`s | Phase 4, 14 | `[x]` | `[ ]` |
-| **Basic Controls** | `%st`/`%ws`/`%wc`/`%wd`/`%we`/`%wf`/`%wg`/`%wx`, `%bt`/`%bn`/`%bb`/`%tb`/`%ib`, `%id`, `%th`, `%rb`/`%\`rb`, `%rs`/`%rd`/`%rf`/`%dd`/`%df`, `%if`, `%ic`/`%si` | Phase 5, 14 | `[x]` | `[ ]` |
-| **Extended Controls** | `%eb`, `%re`, `%ls`, `%el`, `%ms`, `%hx`/`%vx`, `%sl`, `%br`, `%ld`, `%tx`/`%ty`, `%ht`, `%eq`, `%pb`/`%dp`/`%fp`/`%ep`/`%tp`/`%up` | Phase 6, 15 | `[x]` | `[ ]` |
-| **Menus, Toolbars & Status** | `%mn`, `%em`, `%pm`, `display_popup_menu$`, `add_menu_item$`/`remove_menu_item$`, `%ac`, `%mb`/`%tt`, `%sb`/`set_status_text$` | Phase 7, 15 | `[x]` | `[ ]` |
-| **Structured Containers** | `%ps`/`%sh` Property Sheets (`new_tab$`/`current_tab$`/`delete_tab$`), `%lv` List View, `%gd` Data Grid, `%tv`/`%bv` Tree View | Phase 8, 15 | `[x]` | `[ ]` |
-| **Dialogs & OS Services** | `choose_colour$`, `choose_font$`, `get_filtered_file$`, `browse_for_folder1$`, `find_file$`, Clipboard (32/64-bit), Timers, Sound/WAV, Drag-Drop, Help | Phase 9, 15 | `[x]` | `[ ]` |
-| **2D Graphics & Bitmaps** | `%gr`, `draw_line_between$`, `draw_rectangle$`, `draw_filled_rectangle$`, `draw_ellipse$`, `draw_filled_ellipse$`, `draw_polyline$`, `draw_bezier$`, `draw_characters$`, `draw_point$`/`get_point$`, `%bm`/`%gi`, BMP/GIF/PCX/Image | Phase 10, 15 | `[x]` | `[ ]` |
+| **Windows, Events & Info** | `%ca`, `%lw`, `%ww`, `%sy`, `%fr`/`%aw`/`%ch`, `%cc`/`%\`cc`, `%sc`, 64-bit `clearwin_info$` (63 keys), `clearwin_string$` function (13 keys), `clearwin_float$`, 63 `CALLBACK_REASON`s | Phase 4, 15 | `[x]` | `[ ]` |
+| **Basic Controls** | `%st`/`%ws`/`%wc`/`%wd`/`%we`/`%wf`/`%wg`/`%wx`, `%bt`/`%bn`/`%bb`/`%tb`/`%ib`, `%id`, `%th`, `%rb`/`%\`rb`, `%rs`/`%rd`/`%rf`/`%dd`/`%df`, `%if`, `%ic`/`%si` | Phase 5, 15 | `[x]` | `[ ]` |
+| **Extended Controls** | `%eb`, `%re`, `%ls`, `%el`, `%ms`, `%hx`/`%vx`, `%sl`, `%br`, `%ld`, `%tx`/`%ty`, `%ht`, `%eq`, `%pb`/`%dp`/`%fp`/`%ep`/`%tp`/`%up` | Phase 6, 16 | `[x]` | `[ ]` |
+| **Menus, Toolbars & Status** | `%mn`, `%em`, `%pm`, `display_popup_menu$`, `add_menu_item$`/`remove_menu_item$`, `%ac`, `%mb`/`%tt`, `%sb`/`set_status_text$` | Phase 7, 16 | `[x]` | `[ ]` |
+| **Structured Containers** | `%ps`/`%sh` Property Sheets (`new_tab$`/`current_tab$`/`delete_tab$`), `%lv` List View, `%gd` Data Grid, `%tv`/`%bv` Tree View | Phase 8, 16 | `[x]` | `[ ]` |
+| **Dialogs & OS Services** | `choose_colour$`, `choose_font$`, `get_filtered_file$`, `browse_for_folder1$`, `find_file$`, Clipboard (32/64-bit), Timers, Sound/WAV, Drag-Drop, Help | Phase 9, 16 | `[x]` | `[ ]` |
+| **2D Graphics & Bitmaps** | `%gr`, `draw_line_between$`, `draw_rectangle$`, `draw_filled_rectangle$`, `draw_ellipse$`, `draw_filled_ellipse$`, `draw_polyline$`, `draw_bezier$`, `draw_characters$`, `draw_point$`/`get_point$`, `%bm`/`%gi`, BMP/GIF/PCX/Image | Phase 10, 16 | `[x]` | `[ ]` |
 | **Scientific Plotting (`%pl`)** | All 50 cross-platform `%pl` / `WINOP$` options, `symbol=0..13`, `winop_int$/flt$/clr$/str$/fun$`, `change_plot_*$`, `get_plot_point$`/`get_plot_data$` | Phase 11 | `[x]` | `[ ]` |
-| **OpenGL (`%og`) & Printing** | `%og` 3D context, `open_printer$`/`open_printer1$`, `print_graphics$`, `open_metafile$`/`close_metafile$`, `open_svg$`/`open_svg1$`/`close_svg$` | Phase 12, 15, 16 | `[x]` | `[ ]` |
-| **Win32-Only APIs (97 symbols)** | `%ax`/`%oc` ActiveX/COM, DDE, raw Win32 `HWND`/`HDC`, Registry, `.chm` HtmlHelp, Win32 EMF (see [`NOT_IMPLEMENTED.md`](NOT_IMPLEMENTED.md)) | Phase 13 (stubs), Phase 16 (native) | `[x]` *(stub)* | `[ ]` *(native)* |
+| **OpenGL (`%og`) & Printing** | `%og` 3D context, `open_printer$`/`open_printer1$`, `print_graphics$`, `open_metafile$`/`close_metafile$`, `open_svg$`/`open_svg1$`/`close_svg$` | Phase 12, 16, 17 | `[x]` | `[ ]` |
+| **Win32-Only APIs (97 symbols)** | `%ax`/`%oc` ActiveX/COM, DDE, raw Win32 `HWND`/`HDC`, Registry, `.chm` HtmlHelp, Win32 EMF (see [`NOT_IMPLEMENTED.md`](NOT_IMPLEMENTED.md)) | Phase 13 (stubs), Phase 17 (native) | `[x]` *(stub)* | `[ ]` *(native)* |
 
 ---
 
