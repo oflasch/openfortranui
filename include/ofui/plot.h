@@ -162,6 +162,7 @@ ofui_status_t ofui_plot_xy(ofui_canvas_t *canvas,
                            const ofui_plot_opts_t *opts,
                            const ofui_plot_series_t *series,
                            size_t series_count);
+ofui_status_t ofui_plot_func(ofui_canvas_t *canvas, const ofui_plot_opts_t *opts);
 ofui_status_t ofui_plot_bar(ofui_canvas_t *canvas,
                             const ofui_plot_opts_t *opts,
                             const double *values,

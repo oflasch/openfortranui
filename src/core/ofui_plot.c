@@ -1,6 +1,7 @@
 #include "ofui/plot.h"
 
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -563,6 +564,25 @@ ofui_status_t ofui_plot_cursor_to_data(const ofui_canvas_t *canvas,
     return OFUI_OK;
 }
 
+static ofui_rect_t plot_inner_rect_opts(const ofui_canvas_t *canvas, const ofui_plot_opts_t *opts) {
+    ofui_rect_t r = plot_inner_rect(canvas);
+    if (opts->margin_l > 0) {
+        int32_t m = opts->margin_l;
+        if (m * 2 < canvas->width - 20 && m * 2 < canvas->height - 20) {
+            r.x = m;
+            r.y = m;
+            r.w = canvas->width - 2 * m;
+            r.h = canvas->height - 2 * m;
+        }
+    }
+    if (opts->fixed_aspect) {
+        int32_t side = r.w < r.h ? r.w : r.h;
+        r.w = side;
+        r.h = side;
+    }
+    return r;
+}
+
 static void draw_plot_frame(ofui_canvas_t *canvas, const ofui_plot_opts_t *opts, ofui_rect_t pr) {
     (void)ofui_canvas_clear(canvas, ofui_color_rgb(255u, 255u, 255u));
     if (opts->gridlines) {
@@ -578,16 +598,40 @@ static void draw_plot_frame(ofui_canvas_t *canvas, const ofui_plot_opts_t *opts,
         ofui_canvas_set_pen(canvas, ofui_color_rgb(40u, 40u, 40u), opts->frame_pen, false);
         (void)ofui_canvas_draw_rect(canvas, pr.x, pr.y, pr.w, pr.h);
     }
+    ofui_canvas_set_pen(canvas, ofui_color_rgb(40u, 40u, 40u), opts->axes_pen, false);
+    int32_t tdir = opts->external_ticks ? 1 : -1;
+    for (int32_t i = 0; i <= 4; i++) {
+        int32_t tx = pr.x + (pr.w * i) / 4;
+        int32_t ty = pr.y + (pr.h * i) / 4;
+        (void)ofui_canvas_draw_line(canvas, tx, pr.y + pr.h, tx, pr.y + pr.h + tdir * opts->tick_len);
+        (void)ofui_canvas_draw_line(canvas, pr.x, ty, pr.x - tdir * opts->tick_len, ty);
+    }
     ofui_canvas_set_pen(canvas, ofui_color_rgb(20u, 20u, 20u), 1, false);
     if (opts->title[0] != '\0') {
         (void)ofui_canvas_draw_text(canvas, pr.x, 4, opts->title);
     }
     if (opts->x_axis[0] != '\0') {
-        (void)ofui_canvas_draw_text(canvas, pr.x + pr.w / 3, pr.y + pr.h + 4, opts->x_axis);
+        (void)ofui_canvas_draw_text(canvas, pr.x + pr.w / 3, pr.y + pr.h + 12, opts->x_axis);
     }
     if (opts->y_axis[0] != '\0') {
         (void)ofui_canvas_draw_text(canvas, 2, pr.y + pr.h / 2, opts->y_axis);
     }
+}
+
+static void draw_axis_labels(ofui_canvas_t *canvas,
+                             const ofui_plot_opts_t *opts,
+                             ofui_rect_t pr,
+                             const ofui_plot_range_t *r) {
+    ofui_canvas_set_pen(canvas, ofui_color_rgb(60u, 60u, 60u), 1, false);
+    char lbl[32];
+    snprintf(lbl, sizeof(lbl), "%.*g", opts->x_sigfigs, r->xmin);
+    (void)ofui_canvas_draw_text(canvas, pr.x, pr.y + pr.h + 4, lbl);
+    snprintf(lbl, sizeof(lbl), "%.*g", opts->x_sigfigs, r->xmax);
+    (void)ofui_canvas_draw_text(canvas, pr.x + pr.w - 24, pr.y + pr.h + 4, lbl);
+    snprintf(lbl, sizeof(lbl), "%.*g", opts->y_sigfigs, r->ymin);
+    (void)ofui_canvas_draw_text(canvas, 2, pr.y + pr.h - 7, lbl);
+    snprintf(lbl, sizeof(lbl), "%.*g", opts->y_sigfigs, r->ymax);
+    (void)ofui_canvas_draw_text(canvas, 2, pr.y, lbl);
 }
 
 static void draw_symbol(ofui_canvas_t *canvas, ofui_plot_symbol_t sym, int32_t x, int32_t y) {
@@ -639,7 +683,7 @@ ofui_status_t ofui_plot_xy(ofui_canvas_t *canvas,
     }
     ofui_plot_opts_t def = ofui_plot_opts_default();
     const ofui_plot_opts_t *o = (opts != NULL) ? opts : &def;
-    ofui_rect_t pr = plot_inner_rect(canvas);
+    ofui_rect_t pr = plot_inner_rect_opts(canvas, o);
     draw_plot_frame(canvas, o, pr);
 
     ofui_plot_range_t range;
@@ -677,6 +721,14 @@ ofui_status_t ofui_plot_xy(ofui_canvas_t *canvas,
     }
     (void)ofui_plot_apply_zoom_pan(&range, o->zoom, o->pan_x, o->pan_y);
     g_last_plot_range = range;
+    draw_axis_labels(canvas, o, pr, &range);
+
+    int32_t base_x = 0;
+    int32_t base_y = 0;
+    data_to_pixel(&pr, &range, o->logx, o->logy,
+                  range.xmin > 0.0 ? range.xmin : 0.0,
+                  range.ymin > 0.0 ? range.ymin : 0.0,
+                  &base_x, &base_y);
 
     for (size_t s = 0u; s < series_count; s++) {
         ofui_canvas_set_pen(canvas, series[s].color, series[s].line_width, o->pen_style != 0);
@@ -694,7 +746,18 @@ ofui_status_t ofui_plot_xy(ofui_canvas_t *canvas,
             int32_t px = 0;
             int32_t py = 0;
             data_to_pixel(&pr, &range, o->logx, o->logy, x, y, &px, &py);
-            if (has_prev && o->link != OFUI_LINK_NONE) {
+            if (o->link == OFUI_LINK_COLUMNS) {
+                int32_t top = py < base_y ? py : base_y;
+                int32_t h = abs(base_y - py);
+                (void)ofui_canvas_fill_rect(canvas, px - 3, top, 6, h > 0 ? h : 1);
+            } else if (o->link == OFUI_LINK_BARS) {
+                int32_t left = px < base_x ? px : base_x;
+                int32_t w = abs(px - base_x);
+                (void)ofui_canvas_fill_rect(canvas, left, py - 3, w > 0 ? w : 1, 6);
+            } else if (has_prev && o->link == OFUI_LINK_CURVES) {
+                int32_t mx = (prev_x + px) / 2;
+                (void)ofui_canvas_draw_bezier(canvas, prev_x, prev_y, mx, prev_y, mx, py, px, py);
+            } else if (has_prev && o->link == OFUI_LINK_LINES) {
                 (void)ofui_canvas_draw_line(canvas, prev_x, prev_y, px, py);
             }
             draw_symbol(canvas, series[s].symbol, px, py);
@@ -714,6 +777,30 @@ ofui_status_t ofui_plot_xy(ofui_canvas_t *canvas,
     return OFUI_OK;
 }
 
+ofui_status_t ofui_plot_func(ofui_canvas_t *canvas, const ofui_plot_opts_t *opts) {
+    if (canvas == NULL || opts == NULL || opts->func == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    double xmin = opts->has_xmin ? opts->x_min : 0.0;
+    double xmax = opts->has_xmax ? opts->x_max : 1.0;
+    double xs[64];
+    double ys[64];
+    for (size_t i = 0u; i < 64u; i++) {
+        double t = (double)i / 63.0;
+        xs[i] = xmin + t * (xmax - xmin);
+        ys[i] = opts->func(xs[i]);
+    }
+    ofui_plot_series_t s;
+    memset(&s, 0, sizeof(s));
+    s.xs = xs;
+    s.ys = ys;
+    s.count = 64u;
+    s.color = opts->color;
+    s.symbol = opts->symbol;
+    s.line_width = opts->line_width;
+    return ofui_plot_xy(canvas, opts, &s, 1u);
+}
+
 ofui_status_t ofui_plot_bar(ofui_canvas_t *canvas,
                             const ofui_plot_opts_t *opts,
                             const double *values,
@@ -724,7 +811,7 @@ ofui_status_t ofui_plot_bar(ofui_canvas_t *canvas,
     }
     ofui_plot_opts_t def = ofui_plot_opts_default();
     const ofui_plot_opts_t *o = (opts != NULL) ? opts : &def;
-    ofui_rect_t pr = plot_inner_rect(canvas);
+    ofui_rect_t pr = plot_inner_rect_opts(canvas, o);
     draw_plot_frame(canvas, o, pr);
 
     double ymin = 0.0;
@@ -824,7 +911,7 @@ ofui_status_t ofui_plot_pie(ofui_canvas_t *canvas,
     }
     ofui_plot_opts_t def = ofui_plot_opts_default();
     const ofui_plot_opts_t *o = (opts != NULL) ? opts : &def;
-    ofui_rect_t pr = plot_inner_rect(canvas);
+    ofui_rect_t pr = plot_inner_rect_opts(canvas, o);
     draw_plot_frame(canvas, o, pr);
 
     double total = 0.0;
@@ -866,7 +953,7 @@ ofui_status_t ofui_plot_polar(ofui_canvas_t *canvas,
     }
     ofui_plot_opts_t def = ofui_plot_opts_default();
     const ofui_plot_opts_t *o = (opts != NULL) ? opts : &def;
-    ofui_rect_t pr = plot_inner_rect(canvas);
+    ofui_rect_t pr = plot_inner_rect_opts(canvas, o);
     draw_plot_frame(canvas, o, pr);
 
     double rmax = 0.0;
@@ -944,7 +1031,7 @@ ofui_status_t ofui_plot_contour(ofui_canvas_t *canvas,
     }
     ofui_plot_opts_t def = ofui_plot_opts_default();
     const ofui_plot_opts_t *o = (opts != NULL) ? opts : &def;
-    ofui_rect_t pr = plot_inner_rect(canvas);
+    ofui_rect_t pr = plot_inner_rect_opts(canvas, o);
     draw_plot_frame(canvas, o, pr);
 
     double auto_lvls[4];
@@ -1059,7 +1146,7 @@ ofui_status_t ofui_plot_surface3d(ofui_canvas_t *canvas,
     }
     ofui_plot_opts_t def = ofui_plot_opts_default();
     const ofui_plot_opts_t *o = (opts != NULL) ? opts : &def;
-    ofui_rect_t pr = plot_inner_rect(canvas);
+    ofui_rect_t pr = plot_inner_rect_opts(canvas, o);
     draw_plot_frame(canvas, o, pr);
 
     double zmin = z_grid[0];
@@ -1133,7 +1220,7 @@ ofui_status_t ofui_plot_scatter3d(ofui_canvas_t *canvas,
     }
     ofui_plot_opts_t def = ofui_plot_opts_default();
     const ofui_plot_opts_t *o = (opts != NULL) ? opts : &def;
-    ofui_rect_t pr = plot_inner_rect(canvas);
+    ofui_rect_t pr = plot_inner_rect_opts(canvas, o);
     draw_plot_frame(canvas, o, pr);
 
     double x0 = 0.0, xs_span = 1.0;

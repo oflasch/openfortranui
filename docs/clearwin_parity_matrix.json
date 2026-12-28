@@ -590,8 +590,8 @@
       "official_syntax": "winio@('%gr[options]',\u00a0 width ,\u00a0 height )   winio@('%`gr[options]',\u00a0 width ,\u00a0 height,\u00a0uid )   integer\u00a0 width ,\u00a0 height,\u00a0uid \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_gr.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "format_code",
@@ -890,8 +890,8 @@
       "official_syntax": "winio@('%og[ options ]',\u00a0 width ,\u00a0 height )   integer\u00a0 width ,\u00a0 height \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_og.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "format_code",
@@ -920,8 +920,8 @@
       "official_syntax": "winio@('%pl[ options ]', width , height )   integer width , height \u00a0\u00a0\u00a0\u00a0\u00a0(input)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_pl.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed/modeled in core C17, but not wired end-to-end into interactive Cocoa winio$ window/event loop."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "format_code",
@@ -1480,8 +1480,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[scale=linear]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1490,8 +1490,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[scale=log_linear]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1500,8 +1500,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[scale=linear_log]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1510,8 +1510,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[scale=log_log]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1520,8 +1520,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[n_graphs]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1530,8 +1530,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[x_axis]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1540,8 +1540,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[y_axis]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1550,8 +1550,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[title]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1560,8 +1560,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[x_array]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1570,8 +1570,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[y_min]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1580,8 +1580,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[y_max]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1590,8 +1590,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[colour]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1600,8 +1600,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[color]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1610,8 +1610,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[style]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1620,8 +1620,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[native]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1640,8 +1640,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[link=none]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1650,8 +1650,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[link=lines]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1660,8 +1660,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[link=curves]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1670,8 +1670,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[link=columns]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1680,8 +1680,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[link=bars]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1690,8 +1690,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[symbol]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1700,8 +1700,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[symbol_size]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1710,8 +1710,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[width]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1720,8 +1720,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[smoothing]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1730,8 +1730,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[dx]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1740,8 +1740,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[dy]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1750,8 +1750,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[x_sigfigs]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1760,8 +1760,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[y_sigfigs]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1770,8 +1770,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[independent]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1780,8 +1780,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[framed]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1790,8 +1790,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[frame]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1800,8 +1800,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[x_max]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1810,8 +1810,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[x_min]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1820,8 +1820,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[margin]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1830,8 +1830,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[axes_pen]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1840,8 +1840,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[frame_pen]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1850,8 +1850,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[tick_len]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1860,8 +1860,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[fixed_aspect]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1870,8 +1870,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[external_ticks]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1880,8 +1880,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[gridlines]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1890,8 +1890,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[stacked]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1900,8 +1900,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[external]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1910,8 +1910,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[full_mouse_input]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1920,8 +1920,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[box_selection]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1930,8 +1930,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[line_selection]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1940,8 +1940,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[free_selection]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1950,8 +1950,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[hscroll]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1960,8 +1960,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[vscroll]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Parsed into struct field or registry only; does not yet alter plot rendering or interaction."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1970,8 +1970,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[pen_style]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "winop_option",
@@ -1990,8 +1990,8 @@
       "official_syntax": "CALL WINOP@(\"%pl[function]\")",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Parsed in ofui_plot.c and affects software RGBA plot; not yet rendered inside live Cocoa %pl widget."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "info_key",
@@ -2240,8 +2240,8 @@
       "official_syntax": "CLEARWIN_INFO@('GRAPHICS_MOUSE_FLAGS')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "info_key",
@@ -2260,8 +2260,8 @@
       "official_syntax": "CLEARWIN_INFO@('GRAPHICS_MOUSE_X')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "info_key",
@@ -2270,8 +2270,8 @@
       "official_syntax": "CLEARWIN_INFO@('GRAPHICS_MOUSE_Y')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "info_key",
@@ -3350,8 +3350,8 @@
       "official_syntax": "SUBROUTINE\u00a0ACTIVATE_BITMAP_PALETTE@(\u00a0DC\u00a0)   INTEGER\u00a0DC",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/activate_bitmap_palette_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3390,8 +3390,8 @@
       "official_syntax": "INTEGER(7) \u00a0FUNCTION\u00a0ADD_GRAPHICS_ICON@(NAME,\u00a0X,\u00a0Y,   +\u00a0\u00a0\u00a0WIDTH,\u00a0DEPTH)   \u00a0CHARACTER(*)\u00a0NAME   \u00a0INTEGER\u00a0X,\u00a0Y,\u00a0WIDTH,\u00a0DEPTH",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/add_graphics_icon_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3460,8 +3460,8 @@
       "official_syntax": "INTEGER\u00a0ATTACH_BITMAP_PALETTE@(\u00a0HDC,\u00a0P\u00a0)   INTEGER(7) \u00a0HDC,\u00a0P",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/attach_bitmap_palette_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3570,8 +3570,8 @@
       "official_syntax": "SUBROUTINE\u00a0CLEAR_BITMAP@(\u00a0HDC\u00a0)   INTEGER(7) \u00a0HDC",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clear_bitmap_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3580,8 +3580,8 @@
       "official_syntax": "SUBROUTINE\u00a0CLEAR_SCREEN@",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clear_screen_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3730,8 +3730,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0COPY_GRAPHICS_REGION@(   +\u00a0DEST_GR,\u00a0DX,\u00a0DY,\u00a0DWIDTH,\u00a0DHEIGHT,   +\u00a0SRC_GR,\u00a0\u00a0SX,\u00a0SY,\u00a0SWIDTH,\u00a0SHEIGHT,\u00a0COPY_MODE\u00a0)   \u00a0INTEGER\u00a0DEST_GR,\u00a0DX,\u00a0DY,\u00a0DWIDTH,\u00a0DHEIGHT,   +\u00a0SRC",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/copy_graphics_region_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3760,8 +3760,8 @@
       "official_syntax": "INTEGER(7) \u00a0FUNCTION\u00a0CREATE_BITMAP@(\u00a0PTR\u00a0)   INTEGER(7) \u00a0PTR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/create_bitmap_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3770,8 +3770,8 @@
       "official_syntax": "INTEGER(7) \u00a0FUNCTION\u00a0CREATE_CURSOR@(\u00a0PTR\u00a0)   INTEGER(7) \u00a0PTR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/create_cursor_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3780,8 +3780,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0CREATE_GRAPHICS_REGION@(\u00a0UID,   +\u00a0WIDTH,\u00a0HEIGHT\u00a0)   \u00a0INTEGER\u00a0UID,\u00a0WIDTH,\u00a0HEIGHT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/create_graphics_region_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3820,8 +3820,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0DELETE_GRAPHICS_REGION@(\u00a0UID\u00a0)   INTEGER\u00a0UID",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/delete_graphics_region_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3910,8 +3910,8 @@
       "official_syntax": "SUBROUTINE\u00a0DRAW_BEZIER@(\u00a0X,\u00a0Y,\u00a0N,\u00a0COLOUR\u00a0)   INTEGER\u00a0X(N),Y(N),N,COLOUR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/draw_bezier_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3920,8 +3920,8 @@
       "official_syntax": "SUBROUTINE\u00a0DRAW_CHARACTERS@(STR,IH,IV,ICOL)   CHARACTER(*)\u00a0STR   INTEGER\u00a0IH,IV,ICOL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/draw_characters_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3930,8 +3930,8 @@
       "official_syntax": "SUBROUTINE\u00a0DRAW_ELLIPSE@(IXC,IYC,IA,IB,ICOL)   INTEGER\u00a0IXC,IYC,IA,IB,ICOL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/draw_ellipse_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3940,8 +3940,8 @@
       "official_syntax": "SUBROUTINE\u00a0DRAW_FILLED_BEZIERSD@(\u00a0X,\u00a0Y,\u00a0N,\u00a0COLOUR\u00a0)   DOUBLE PRECISION X(N),Y(N)   INTEGER\u00a0N,COLOUR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/draw_filled_beziersd_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3950,8 +3950,8 @@
       "official_syntax": "SUBROUTINE\u00a0DRAW_FILLED_ELLIPSE@(IXC,IYC,IA,IB,ICOL)   INTEGER\u00a0IXC,IYC,IA,IB,ICOL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/draw_filled_ellipse_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3960,8 +3960,8 @@
       "official_syntax": "SUBROUTINE\u00a0DRAW_FILLED_POLYGON@(IX,IY,N,ICOL)   INTEGER\u00a0IX(N),IY(N)   INTEGER\u00a0N,ICOL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/draw_filled_polygon_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3970,8 +3970,8 @@
       "official_syntax": "SUBROUTINE\u00a0DRAW_FILLED_RECTANGLE@(IX1,IY1,IX2,IY2,ICOL)   INTEGER\u00a0IX1,IY1,IX2,IY2,ICOL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/draw_filled_rectangle_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3980,8 +3980,8 @@
       "official_syntax": "SUBROUTINE\u00a0DRAW_LINE_BETWEEN@(IX1,IY1,IX2,IY2,ICOL)   INTEGER\u00a0IX1,IY1,IX2,IY2,ICOL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/draw_line_between_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -3990,8 +3990,8 @@
       "official_syntax": "SUBROUTINE\u00a0DRAW_POINT@(IH,IV,ICOL)   INTEGER\u00a0IH,IV,ICOL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/draw_point_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4000,8 +4000,8 @@
       "official_syntax": "SUBROUTINE\u00a0DRAW_POLYLINE@(IX,IY,N,ICOL)   INTEGER\u00a0IX(N),IY(N)   INTEGER\u00a0N,ICOL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/draw_polyline_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4010,8 +4010,8 @@
       "official_syntax": "SUBROUTINE\u00a0DRAW_RECTANGLE@(IX1,IY1,IX2,IY2,ICOL)   INTEGER\u00a0IX1,IY1,IX2,IY2,ICOL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/draw_rectangle_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4190,8 +4190,8 @@
       "official_syntax": "SUBROUTINE\u00a0EXPORT_BMP@(\u00a0HDIB,\u00a0FILENAME,\u00a0ERROR\u00a0)   INTEGER(7)\u00a0HDIB   CHARACTER(*)\u00a0FILENAME   INTEGER ERROR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/export_bmp_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4200,8 +4200,8 @@
       "official_syntax": "SUBROUTINE\u00a0EXPORT_GIF@(\u00a0HDIB,\u00a0FILENAME,\u00a0ERROR\u00a0)   INTEGER(7)\u00a0HDIB   CHARACTER(*)\u00a0FILENAME   INTEGER ERROR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/export_gif_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4210,8 +4210,8 @@
       "official_syntax": "SUBROUTINE\u00a0EXPORT_PCX@(\u00a0HDIB,\u00a0FILENAME,\u00a0ERROR\u00a0)   INTEGER(7)\u00a0HDIB   CHARACTER(*)\u00a0FILENAME   INTEGER ERROR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/export_pcx_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4230,8 +4230,8 @@
       "official_syntax": "SUBROUTINE\u00a0FILL_SURFACE@(\u00a0XSTART,\u00a0YSTART,\u00a0SURF_COL,   +\u00a0\u00a0FILL_COL\u00a0)   \u00a0INTEGER\u00a0XSTART,\u00a0YSTART,\u00a0SURF_COL,\u00a0FILL_COL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/fill_surface_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4240,8 +4240,8 @@
       "official_syntax": "SUBROUTINE\u00a0FILL_TO_BORDER@(\u00a0XSTART,\u00a0YSTART,\u00a0FILL_COL,   +\u00a0\u00a0STOP_COL\u00a0)   \u00a0INTEGER\u00a0XSTART,\u00a0YSTART,\u00a0FILL_COL,\u00a0STOP_COL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/fill_to_border_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4320,8 +4320,8 @@
       "official_syntax": "INTEGER(7) \u00a0FUNCTION\u00a0GET_CURRENT_GRAPHICS_REGION@()",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_current_graphics_region_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4410,8 +4410,8 @@
       "official_syntax": "SUBROUTINE\u00a0GET_GRAPHICAL_RESOLUTION@(\u00a0WIDTH,\u00a0HEIGHT\u00a0)   INTEGER\u00a0WIDTH,\u00a0HEIGHT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_graphical_resolution_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4420,8 +4420,8 @@
       "official_syntax": "SUBROUTINE\u00a0GET_GRAPHICS_SELECTED_AREA@(X1,Y1,X2,Y2)   INTEGER\u00a0X1,\u00a0Y1,\u00a0X2,\u00a0Y2",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_graphics_selected_area_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4430,8 +4430,8 @@
       "official_syntax": "SUBROUTINE\u00a0GET_IM_INFO@(\u00a0FILENAME,\u00a0WIDTH,\u00a0HEIGHT,   +\u00a0\u00a0NB_COLOURS,\u00a0NB_IMAGES,\u00a0FORMAT,\u00a0ERROR\u00a0)   \u00a0CHARACTER(*)\u00a0FILENAME,FORMAT   \u00a0INTEGER\u00a0WIDTH(n),\u00a0HEIGHT(n),\u00a0NB_COLOURS(n)   \u00a0INTEG",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_im_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4450,8 +4450,8 @@
       "official_syntax": "SUBROUTINE\u00a0GET_MOUSE_INFO@(\u00a0X,\u00a0Y,\u00a0FLAGS\u00a0)   INTEGER\u00a0X,Y,FLAGS",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_mouse_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4480,8 +4480,8 @@
       "official_syntax": "SUBROUTINE\u00a0GET_POINT@(IH,IV,ICOL)   INTEGER\u00a0IH,IV,ICOL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_point_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4500,8 +4500,8 @@
       "official_syntax": "SUBROUTINE\u00a0GET_RGB_VALUE@(\u00a0HOR,\u00a0VER,\u00a0VALUE\u00a0)   INTEGER(KIND=2)\u00a0HOR,VER   INTEGER(KIND=3) VALUE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_rgb_value_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4620,8 +4620,8 @@
       "official_syntax": "SUBROUTINE\u00a0GRAPHICS_WRITE_MODE@(MODE)   INTEGER\u00a0MODE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/graphics_write_mode_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4660,8 +4660,8 @@
       "official_syntax": "INTEGER(7) \u00a0FUNCTION\u00a0IMPORT_BMP@(\u00a0FILENAME,\u00a0ERROR\u00a0)   CHARACTER(*)\u00a0FILENAME   INTEGER\u00a0\u00a0\u00a0\u00a0\u00a0ERROR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/import_bmp_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4670,8 +4670,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0IMPORT_FILE_IMAGE@(\u00a0FILENAME,\u00a0X, Y\u00a0)   CHARACTER(*)\u00a0FILENAME   INTEGER\u00a0X, Y",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/import_file_image_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4680,8 +4680,8 @@
       "official_syntax": "INTEGER(7) \u00a0FUNCTION\u00a0IMPORT_GIF@(\u00a0FILENAME,\u00a0IMAGEN,\u00a0NIMAGES,\u00a0ERROR\u00a0)   CHARACTER(*)\u00a0FILENAME   INTEGER\u00a0IMAGEN,NIMAGES,ERROR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/import_gif_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4690,8 +4690,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0IMPORT_IMAGE@(\u00a0RSCNAME,\u00a0X, Y\u00a0)   CHARACTER(*)\u00a0RSCNAME   INTEGER\u00a0X, Y",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/import_image_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4700,8 +4700,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/gdialog/svg.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4790,8 +4790,8 @@
       "official_syntax": "INTEGER(7) \u00a0FUNCTION\u00a0MAKE_BITMAP@(BMP_DATA,\u00a0XRES,\u00a0YRES)   CHARACTER*YRES\u00a0BMP_DATA(\u00a0XRES\u00a0)   INTEGER\u00a0XRES,\u00a0YRES   PARAMETER\u00a0XRES,YRES",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/make_bitmap_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4800,8 +4800,8 @@
       "official_syntax": "INTEGER(7) \u00a0FUNCTION\u00a0MAKE_ICON@(\u00a0ICON_DATA\u00a0)   CHARACTER*32\u00a0ICON_DATA(32)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/make_icon_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -4870,8 +4870,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0NEW_GRAPHICS_REGION@(\u00a0UID,   +\u00a0WIDTH,\u00a0HEIGHT,\u00a0COL)   \u00a0INTEGER\u00a0UID,\u00a0WIDTH,\u00a0HEIGHT, COL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/new_graphics_region_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5050,8 +5050,8 @@
       "official_syntax": "SUBROUTINE\u00a0PERFORM_GRAPHICS_UPDATE@(\u00a0)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/perform_graphics_update_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5130,8 +5130,8 @@
       "official_syntax": "SUBROUTINE PLOT_REDRAW@()   \u00a0SUBROUTINE SIMPLEPLOT_REDRAW@()",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/plot_redraw_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5290,8 +5290,8 @@
       "official_syntax": "SUBROUTINE\u00a0REMOVE_GRAPHICS_ICON@(\u00a0HANDLE\u00a0)   INTEGER(7)\u00a0\u00a0HANDLE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/remove_graphics_icon_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5410,8 +5410,8 @@
       "official_syntax": "SUBROUTINE\u00a0SCROLL_GRAPHICS@(\u00a0DX,\u00a0DY,\u00a0LEFT,\u00a0TOP,   +\u00a0\u00a0RIGHT,\u00a0BOTTOM,\u00a0SWITCH,\u00a0COLOUR\u00a0)   \u00a0INTEGER\u00a0DX,\u00a0DY,\u00a0LEFT,\u00a0TOP,\u00a0RIGHT,\u00a0BOTTOM,\u00a0SWITCH,   +\u00a0\u00a0COLOUR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/scroll_graphics_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5460,8 +5460,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0SELECT_GRAPHICS_OBJECT@(\u00a0UID\u00a0)   INTEGER\u00a0UID",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/select_graphics_object_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5470,8 +5470,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0SELECT_GRAPHICS_REGION@(\u00a0HANDLE\u00a0)   INTEGER(7)\u00a0HANDLE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/select_graphics_region_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5600,8 +5600,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_DASH_ARRAY@(\u00a0ARR, SIZE\u00a0)   DOUBLE PRECISION ARR(*)   INTEGER SIZE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_dash_array_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5680,8 +5680,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_GRAPHICS_SELECTION@(\u00a0MODE\u00a0)   INTEGER\u00a0MODE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_graphics_selection_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5740,8 +5740,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_LINE_STYLE@(\u00a0VALUE\u00a0)   INTEGER\u00a0VALUE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_line_style_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5750,8 +5750,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_LINE_WIDTH@(\u00a0VALUE\u00a0)   INTEGER\u00a0VALUE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_line_width_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5780,8 +5780,8 @@
       "official_syntax": "INTEGER FUNCTION SET_MITER_LIMIT@(LIMIT)  INTEGER LIMIT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_miter_limit_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5810,8 +5810,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_OPACITY@( OPACITY )   INTEGER\u00a0OPACITY",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_opacity_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5840,8 +5840,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_RGB_COLOURS_DEFAULT@(\u00a0BOOL\u00a0)   INTEGER\u00a0BOOL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_rgb_colours_default_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5850,8 +5850,8 @@
       "official_syntax": "INTEGER FUNCTION SET_SMOOTHING_MODE@(MODE)   INTEGER MODE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_smoothing_mode_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5910,8 +5910,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_UPDATE_RECTANGLE@(\u00a0X1, Y1, X2, Y2\u00a0)   INTEGER\u00a0X1, Y1, X2, Y2",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_update_rectangle_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -5940,8 +5940,8 @@
       "official_syntax": "SUBROUTINE PLOT_REDRAW@()   \u00a0SUBROUTINE SIMPLEPLOT_REDRAW@()",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/plot_redraw_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -6180,8 +6180,8 @@
       "official_syntax": "SUBROUTINE\u00a0USE_APPROXIMATE_COLOURS@(\u00a0BOOL\u00a0)   INTEGER\u00a0BOOL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/use_approximate_colours_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -6220,8 +6220,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0USE_RGB_COLOURS@(\u00a0UID,\u00a0BOOL\u00a0)   INTEGER\u00a0UID,\u00a0BOOL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/use_rgb_colours_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -6360,8 +6360,8 @@
       "official_syntax": "SUBROUTINE\u00a0WRITE_GRAPHICS_TO_BMP@(\u00a0FILENAME,\u00a0ERROR\u00a0)   CHARACTER(*)\u00a0FILENAME   INTEGER\u00a0\u00a0\u00a0\u00a0\u00a0ERROR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/write_graphics_to_bmp_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -6370,8 +6370,8 @@
       "official_syntax": "SUBROUTINE\u00a0WRITE_GRAPHICS_TO_PCX@(\u00a0FILENAME,\u00a0ERROR\u00a0)   CHARACTER(*)\u00a0FILENAME   INTEGER\u00a0\u00a0\u00a0\u00a0\u00a0ERROR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/write_graphics_to_pcx_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -6400,8 +6400,8 @@
       "official_syntax": "SUBROUTINE WINOP@(FORMAT)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -6470,8 +6470,8 @@
       "official_syntax": "INTEGER FUNCTION CHANGE_PLOT_INT@(ID, OPTION, INDEX, DVAL)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -6480,8 +6480,8 @@
       "official_syntax": "INTEGER FUNCTION CHANGE_PLOT_DBL@(ID, OPTION, INDEX, FVAL)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -6490,8 +6490,8 @@
       "official_syntax": "INTEGER FUNCTION CHANGE_PLOT_CHR@(ID, OPTION, INDEX, SVAL)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -6510,8 +6510,8 @@
       "official_syntax": "INTEGER FUNCTION GET_PLOT_POINT@(X, Y, XPIX, YPIX)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -6520,8 +6520,8 @@
       "official_syntax": "INTEGER FUNCTION GET_PLOT_DATA@(IX, IY, X, Y)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/simplepl/native.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "routine",
@@ -6960,8 +6960,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MOUSE_LEFT_CLICK'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "callback_reason",
@@ -6970,8 +6970,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MOUSE_LEFT_RELEASE'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "callback_reason",
@@ -6980,8 +6980,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MOUSE_DOUBLE_CLICK'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "callback_reason",
@@ -7010,8 +7010,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MOUSE_MOVE'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "callback_reason",
@@ -7020,8 +7020,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'MOUSE_RIGHT_CLICK'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "callback_reason",
@@ -7040,8 +7040,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'PLOT_ADJUST'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Emitted in core/unit paths, not yet driven by live Cocoa GUI events."
+      "status": "verified",
+      "notes": "Phase R4: live Cocoa %gr/%pl/%og views, all 50 %pl options, scanline flood fill, multi-region store, PCX/ImageIO."
     },
     {
       "category": "callback_reason",

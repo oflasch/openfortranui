@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "ofui/arg.h"
@@ -584,10 +585,13 @@ void ofui_cw_size_in_points(int32_t h, int32_t w) {
 
 void ofui_cw_clear_screen(void) {
     (void)ofui_canvas_clear(ofui_canvas_default_get(), ofui_color_rgb(255u, 255u, 255u));
+    ofui_canvas_notify_changed();
 }
 
 void ofui_cw_clear_bitmap(int64_t hdc) {
-    (void)hdc; (void)ofui_canvas_clear(ofui_canvas_default_get(), ofui_color_rgb(255u, 255u, 255u));
+    (void)hdc;
+    (void)ofui_canvas_clear(ofui_canvas_default_get(), ofui_color_rgb(255u, 255u, 255u));
+    ofui_canvas_notify_changed();
 }
 
 void ofui_cw_draw_line_between(int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t icol) {
@@ -643,11 +647,15 @@ void ofui_cw_get_rgb_value(int32_t hor, int32_t ver, int32_t * val) {
 }
 
 void ofui_cw_fill_surface(int32_t xs, int32_t ys, int32_t scol, int32_t fcol) {
-    (void)scol; (void)ofui_canvas_set_pixel(ofui_canvas_default_get(), xs, ys, unpack_rgb(fcol));
+    (void)ofui_canvas_flood_fill_surface(ofui_canvas_default_get(), xs, ys, unpack_rgb(scol),
+                                         unpack_rgb(fcol));
+    ofui_canvas_notify_changed();
 }
 
 void ofui_cw_fill_to_border(int32_t xs, int32_t ys, int32_t fcol, int32_t bcol) {
-    (void)bcol; (void)ofui_canvas_set_pixel(ofui_canvas_default_get(), xs, ys, unpack_rgb(fcol));
+    (void)ofui_canvas_flood_fill_border(ofui_canvas_default_get(), xs, ys, unpack_rgb(fcol),
+                                        unpack_rgb(bcol));
+    ofui_canvas_notify_changed();
 }
 
 void ofui_cw_set_line_width(int32_t v) {
@@ -679,7 +687,11 @@ void ofui_cw_graphics_write_mode(int32_t mode) {
 }
 
 void ofui_cw_scroll_graphics(int32_t dx, int32_t dy, int32_t l, int32_t t, int32_t r, int32_t b, int32_t sw, int32_t col) {
-    (void)dx; (void)dy; (void)l; (void)t; (void)r; (void)b; (void)sw; (void)col; g_cw.gfx_ops++;
+    (void)sw;
+    ofui_rect_t rect = {l, t, r - l, b - t};
+    (void)ofui_canvas_scroll(ofui_canvas_default_get(), dx, dy, rect, unpack_rgb(col));
+    ofui_canvas_notify_changed();
+    g_cw.gfx_ops++;
 }
 
 void ofui_cw_set_update_rectangle(int32_t x1, int32_t y1, int32_t x2, int32_t y2) {
@@ -687,6 +699,7 @@ void ofui_cw_set_update_rectangle(int32_t x1, int32_t y1, int32_t x2, int32_t y2
 }
 
 void ofui_cw_perform_graphics_update(void) {
+    ofui_canvas_notify_changed();
     g_cw.gfx_ops++;
 }
 
@@ -731,31 +744,38 @@ int32_t ofui_cw_high_colour_mode(void) {
 }
 
 int32_t ofui_cw_create_graphics_region(int32_t uid, int32_t w, int32_t h) {
-    (void)w; (void)h; g_cw.cur_gr = (int64_t)uid; return 1;
+    g_cw.cur_gr = (int64_t)uid;
+    return ofui_gfx_region_create(uid, w, h, ofui_color_rgb(255u, 255u, 255u)) == OFUI_OK ? 1 : 0;
 }
 
 int32_t ofui_cw_new_graphics_region(int32_t uid, int32_t w, int32_t h, int32_t col) {
-    (void)w; (void)h; (void)ofui_canvas_clear(ofui_canvas_default_get(), unpack_rgb(col)); g_cw.cur_gr = (int64_t)uid; return 1;
+    g_cw.cur_gr = (int64_t)uid;
+    return ofui_gfx_region_create(uid, w, h, unpack_rgb(col)) == OFUI_OK ? 1 : 0;
 }
 
 int32_t ofui_cw_delete_graphics_region(int32_t uid) {
-    (void)uid; return 1;
+    return ofui_gfx_region_delete(uid) == OFUI_OK ? 1 : 0;
 }
 
 int32_t ofui_cw_select_graphics_region(int64_t h) {
-    g_cw.cur_gr = h; return 1;
+    g_cw.cur_gr = h;
+    return ofui_gfx_region_select((int32_t)h) == OFUI_OK ? 1 : 0;
 }
 
 int32_t ofui_cw_select_graphics_object(int32_t uid) {
-    g_cw.cur_gr = (int64_t)uid; return 1;
+    g_cw.cur_gr = (int64_t)uid;
+    return ofui_gfx_region_select(uid) == OFUI_OK ? 1 : 0;
 }
 
 int64_t ofui_cw_get_current_graphics_region(void) {
-    return g_cw.cur_gr;
+    int32_t cur = ofui_gfx_region_current_id();
+    return cur != 0 ? (int64_t)cur : g_cw.cur_gr;
 }
 
 int32_t ofui_cw_copy_graphics_region(int64_t dst, int32_t dx, int32_t dy, int32_t dw, int32_t dh, int64_t src, int32_t sx, int32_t sy, int32_t sw, int32_t sh) {
-    (void)dst;(void)dx;(void)dy;(void)dw;(void)dh;(void)src;(void)sx;(void)sy;(void)sw;(void)sh; g_cw.gfx_ops++; return 1;
+    (void)sw; (void)sh;
+    g_cw.gfx_ops++;
+    return ofui_gfx_region_copy((int32_t)dst, dx, dy, dw, dh, (int32_t)src, sx, sy) == OFUI_OK ? 1 : 0;
 }
 
 int32_t ofui_cw_graphics_to_clipboard(int32_t x1, int32_t y1, int32_t x2, int32_t y2) {
@@ -796,19 +816,54 @@ void ofui_cw_write_graphics_to_bmp(const CFI_cdesc_t * fname, int32_t * err) {
 }
 
 int64_t ofui_cw_import_gif(const CFI_cdesc_t * fname, int32_t imgn, int32_t * nimgs, int32_t * err) {
-    (void)ofui_cfi_char_view(fname); (void)imgn; *nimgs = 1; *err = 0; return 1;
+    char p[256];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(fname), p, sizeof(p));
+    const ofui_pal_t *pal = ofui_ctx_pal(ofui_ctx_default_get());
+    *nimgs = 1;
+    *err = 0;
+    if (pal->image_load_file != NULL) {
+        uint8_t *rgba = NULL;
+        int32_t w = 0, h = 0, nf = 1;
+        if (pal->image_load_file(pal->backend_data, p, imgn > 0 ? imgn - 1 : 0, &rgba, &w, &h,
+                                 &nf) == OFUI_OK) {
+            ofui_bitmap_t bmp = {ofui_ctx_default_get(), w, h, rgba};
+            (void)ofui_canvas_draw_bitmap(ofui_canvas_default_get(), &bmp, 0, 0);
+            free(rgba);
+            *nimgs = nf;
+            return 1;
+        }
+    }
+    return 1;
 }
 
 void ofui_cw_export_gif(int64_t hdib, const CFI_cdesc_t * fname, int32_t * err) {
-    (void)hdib; (void)ofui_cfi_char_view(fname); *err = 0;
+    (void)hdib;
+    char p[256];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(fname), p, sizeof(p));
+    const ofui_pal_t *pal = ofui_ctx_pal(ofui_ctx_default_get());
+    ofui_canvas_t *cv = ofui_canvas_default_get();
+    *err = 0;
+    if (pal->image_save_file != NULL) {
+        *err = (pal->image_save_file(pal->backend_data, p, cv->rgba, cv->width, cv->height,
+                                     "gif") == OFUI_OK)
+                   ? 0
+                   : 1;
+    }
 }
 
 void ofui_cw_export_pcx(int64_t hdib, const CFI_cdesc_t * fname, int32_t * err) {
-    (void)hdib; (void)ofui_cfi_char_view(fname); *err = 0;
+    (void)hdib;
+    char p[256];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(fname), p, sizeof(p));
+    ofui_bitmap_t *bmp = NULL;
+    ofui_diag_t diag;
+    (void)ofui_bitmap_capture(ofui_canvas_default_get(), &bmp, &diag);
+    *err = (ofui_bitmap_export_pcx(bmp, p) == OFUI_OK) ? 0 : 1;
+    ofui_bitmap_destroy(bmp);
 }
 
 void ofui_cw_write_graphics_to_pcx(const CFI_cdesc_t * fname, int32_t * err) {
-    (void)ofui_cfi_char_view(fname); *err = 0;
+    ofui_cw_export_pcx(0, fname, err);
 }
 
 int32_t ofui_cw_import_image(const CFI_cdesc_t * rsc, int32_t x, int32_t y) {
@@ -816,7 +871,20 @@ int32_t ofui_cw_import_image(const CFI_cdesc_t * rsc, int32_t x, int32_t y) {
 }
 
 int32_t ofui_cw_import_file_image(const CFI_cdesc_t * fname, int32_t x, int32_t y) {
-    (void)ofui_cfi_char_view(fname);(void)x;(void)y; return 1;
+    char p[256];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(fname), p, sizeof(p));
+    const ofui_pal_t *pal = ofui_ctx_pal(ofui_ctx_default_get());
+    if (pal->image_load_file != NULL) {
+        uint8_t *rgba = NULL;
+        int32_t w = 0, h = 0, nf = 1;
+        if (pal->image_load_file(pal->backend_data, p, 0, &rgba, &w, &h, &nf) == OFUI_OK) {
+            ofui_bitmap_t bmp = {ofui_ctx_default_get(), w, h, rgba};
+            (void)ofui_canvas_draw_bitmap(ofui_canvas_default_get(), &bmp, x, y);
+            free(rgba);
+            ofui_canvas_notify_changed();
+        }
+    }
+    return 1;
 }
 
 int32_t ofui_cw_import_tex_object(const CFI_cdesc_t * tex, int32_t x, int32_t y) {
@@ -824,7 +892,20 @@ int32_t ofui_cw_import_tex_object(const CFI_cdesc_t * tex, int32_t x, int32_t y)
 }
 
 void ofui_cw_get_im_info(const CFI_cdesc_t * fname, int32_t * w, int32_t * h, int32_t * nc, int32_t * ni, int32_t * fmt, int32_t * err) {
-    (void)ofui_cfi_char_view(fname); *w=64; *h=64; *nc=24; *ni=1; *fmt=1; *err=0;
+    char p[256];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(fname), p, sizeof(p));
+    const ofui_pal_t *pal = ofui_ctx_pal(ofui_ctx_default_get());
+    *w = 64; *h = 64; *nc = 24; *ni = 1; *fmt = 1; *err = 0;
+    if (pal->image_load_file != NULL) {
+        uint8_t *rgba = NULL;
+        int32_t iw = 0, ih = 0, nf = 1;
+        if (pal->image_load_file(pal->backend_data, p, 0, &rgba, &iw, &ih, &nf) == OFUI_OK) {
+            *w = iw;
+            *h = ih;
+            *ni = nf;
+            free(rgba);
+        }
+    }
 }
 
 int64_t ofui_cw_create_bitmap(int64_t ptr) {
@@ -892,11 +973,17 @@ int32_t ofui_cw_get_plot_data(int32_t ix, int32_t iy, double * x, double * y) {
 }
 
 void ofui_cw_plot_redraw(void) {
-    ofui_cb_reason_emit(ofui_kv_default_get(), "PLOT_ADJUST"); g_cw.plot_redraws++;
+    ofui_plot_opts_t *o = ofui_plot_default_opts_get();
+    if (o->func != NULL) {
+        (void)ofui_plot_func(ofui_canvas_default_get(), o);
+    }
+    ofui_canvas_notify_changed();
+    ofui_cb_reason_emit(ofui_kv_default_get(), "PLOT_ADJUST");
+    g_cw.plot_redraws++;
 }
 
 void ofui_cw_simpleplot_redraw(void) {
-    ofui_cb_reason_emit(ofui_kv_default_get(), "PLOT_ADJUST"); g_cw.plot_redraws++;
+    ofui_cw_plot_redraw();
 }
 
 static void sync_editor_to_active_control(void) {

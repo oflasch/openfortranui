@@ -121,8 +121,23 @@ ofui_status_t ofui_canvas_draw_text(ofui_canvas_t *canvas,
                                     int32_t x,
                                     int32_t y,
                                     const char *text);
+ofui_status_t ofui_canvas_flood_fill_surface(ofui_canvas_t *canvas,
+                                             int32_t xs,
+                                             int32_t ys,
+                                             ofui_color_t surface_col,
+                                             ofui_color_t fill_col);
+ofui_status_t ofui_canvas_flood_fill_border(ofui_canvas_t *canvas,
+                                            int32_t xs,
+                                            int32_t ys,
+                                            ofui_color_t fill_col,
+                                            ofui_color_t border_col);
+ofui_status_t ofui_canvas_scroll(ofui_canvas_t *canvas,
+                                 int32_t dx,
+                                 int32_t dy,
+                                 ofui_rect_t rect,
+                                 ofui_color_t fill_col);
 
-/* Bitmaps & 24-bit BMP codec */
+/* Bitmaps, 24-bit BMP & 24-bit PCX codecs */
 ofui_status_t ofui_bitmap_create(ofui_ctx_t *ctx,
                                  int32_t width,
                                  int32_t height,
@@ -141,10 +156,29 @@ ofui_status_t ofui_bitmap_import_bmp(ofui_ctx_t *ctx,
                                      const char *path,
                                      ofui_bitmap_t **out_bmp,
                                      ofui_diag_t *diag);
+ofui_status_t ofui_bitmap_export_pcx(const ofui_bitmap_t *bmp, const char *path);
+ofui_status_t ofui_bitmap_import_pcx(ofui_ctx_t *ctx,
+                                     const char *path,
+                                     ofui_bitmap_t **out_bmp,
+                                     ofui_diag_t *diag);
 
-/* Default active canvas for Fortran graphics calls */
+/* Multi-region graphics store & default active canvas */
 ofui_canvas_t *ofui_canvas_default_get(void);
 void ofui_canvas_default_reset(void);
+ofui_status_t ofui_gfx_region_create(int32_t uid, int32_t w, int32_t h, ofui_color_t bg);
+ofui_status_t ofui_gfx_region_delete(int32_t uid);
+ofui_status_t ofui_gfx_region_select(int32_t uid);
+int32_t ofui_gfx_region_current_id(void);
+ofui_status_t ofui_gfx_region_copy(int32_t dst_uid,
+                                   int32_t dx,
+                                   int32_t dy,
+                                   int32_t dw,
+                                   int32_t dh,
+                                   int32_t src_uid,
+                                   int32_t sx,
+                                   int32_t sy);
+void ofui_canvas_set_live_view(ofui_ctx_t *ctx, uintptr_t ctrl_handle);
+void ofui_canvas_notify_changed(void);
 
 #ifdef __APPLE__
 bool ofui_cocoa_cgbitmap_probe(const ofui_canvas_t *canvas);

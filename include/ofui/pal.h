@@ -145,6 +145,32 @@ typedef ofui_status_t (*ofui_pal_ctrl_add_item_fn)(void *backend_data,
 typedef ofui_status_t (*ofui_pal_ctrl_set_selection_fn)(void *backend_data,
                                                         uintptr_t ctrl_handle,
                                                         int32_t index_1based);
+typedef void (*ofui_mouse_event_fn)(void *user_data,
+                                    int32_t kind,
+                                    int32_t x,
+                                    int32_t y,
+                                    int32_t flags);
+typedef ofui_status_t (*ofui_pal_canvas_attach_fn)(void *backend_data,
+                                                   uintptr_t ctrl_handle,
+                                                   const uint8_t *rgba,
+                                                   int32_t width,
+                                                   int32_t height,
+                                                   ofui_mouse_event_fn on_mouse,
+                                                   void *user_data);
+typedef ofui_status_t (*ofui_pal_canvas_invalidate_fn)(void *backend_data, uintptr_t ctrl_handle);
+typedef ofui_status_t (*ofui_pal_image_load_fn)(void *backend_data,
+                                                const char *path,
+                                                int32_t frame_index,
+                                                uint8_t **out_rgba,
+                                                int32_t *out_w,
+                                                int32_t *out_h,
+                                                int32_t *out_frames);
+typedef ofui_status_t (*ofui_pal_image_save_fn)(void *backend_data,
+                                                const char *path,
+                                                const uint8_t *rgba,
+                                                int32_t width,
+                                                int32_t height,
+                                                const char *format);
 typedef void (*ofui_pal_ctrl_destroy_fn)(void *backend_data, uintptr_t ctrl_handle);
 
 struct ofui_pal {
@@ -177,6 +203,10 @@ struct ofui_pal {
     ofui_pal_ctrl_add_item_fn control_add_item;
     ofui_pal_ctrl_set_selection_fn control_set_selection;
     ofui_pal_menu_attach_fn menu_attach;
+    ofui_pal_canvas_attach_fn canvas_attach;
+    ofui_pal_canvas_invalidate_fn canvas_invalidate;
+    ofui_pal_image_load_fn image_load_file;
+    ofui_pal_image_save_fn image_save_file;
     ofui_pal_ctrl_destroy_fn control_destroy;
 };
 

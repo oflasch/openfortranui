@@ -20,7 +20,9 @@ typedef enum ofui_ctrl_kind {
     OFUI_CTRL_RADIO = 5,
     OFUI_CTRL_EDIT_STR = 6,
     OFUI_CTRL_EDIT_INT = 7,
-    OFUI_CTRL_EDIT_REAL = 8
+    OFUI_CTRL_EDIT_REAL = 8,
+    OFUI_CTRL_CANVAS = 300,
+    OFUI_CTRL_OPENGL = 301
 } ofui_ctrl_kind_t;
 
 typedef struct ofui_ctrl {

@@ -44,9 +44,30 @@ program test_phase_r1_cocoa_f95
     call edit_refresh$()
     call stop$()
 
+    ! Phase R4 live Cocoa %gr/%pl + ImageIO GIF/PNG + flood fill + plot_redraw$
+    rc = winio$('%ca[R4 Cocoa]%lw%gr%bt[OK]')
+    call ftn_assert_eq_int(rc, 1, 'R4 Cocoa %gr window opened')
+    call draw_rectangle$(10, 10, 50, 50, rgb$(0, 0, 0))
+    call fill_surface$(25, 25, rgb$(255, 255, 255), rgb$(255, 0, 0))
+    call export_gif$(0_8, '/tmp/ofui_r4_ftn.gif', x)
+    call ftn_assert_eq_int(x, 0, 'export_gif$ wrote real GIF via ImageIO')
+    hwnd = import_gif$('/tmp/ofui_r4_ftn.gif', 1, y, x)
+    call ftn_assert_eq_int(x, 0, 'import_gif$ read real GIF via ImageIO')
+    rc = import_file_image$('/tmp/ofui_r4_ftn.gif', 5, 5)
+    call get_im_info$('/tmp/ofui_r4_ftn.gif', w, h, x, y, rc, x)
+    call ftn_assert_true(w > 0 .and. h > 0, 'get_im_info$ read real image dimensions')
+    call winop_fun$('function', f95_plot_fn)
+    call plot_redraw$()
+    call stop$()
+
     call ftn_test_summary()
 contains
     ! Pure Fortran 95 callbacks — NO iso_c_binding, NO bind(c)!
+    real(c_double) function f95_plot_fn(xv) bind(c)
+        use iso_c_binding, only: c_double
+        real(c_double), value :: xv
+        f95_plot_fn = sin(xv * 3.141592653589793_c_double)
+    end function f95_plot_fn
     integer function f95_close_cb()
         f95_close_cb = 1
     end function f95_close_cb

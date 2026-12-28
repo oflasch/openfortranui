@@ -1,8 +1,10 @@
 #import <Cocoa/Cocoa.h>
+#import <ImageIO/ImageIO.h>
 #import <OpenGL/OpenGL.h>
 #import <OpenGL/gl.h>
 #import <objc/runtime.h>
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "ofui/chrome.h"
@@ -20,6 +22,76 @@
 @implementation OFUIFlippedView
 - (BOOL)isFlipped {
     return YES;
+}
+@end
+
+@interface OFUICanvasView : NSView
+@property (nonatomic, assign) const uint8_t *rgba;
+@property (nonatomic, assign) int32_t imgW;
+@property (nonatomic, assign) int32_t imgH;
+@property (nonatomic, assign) ofui_mouse_event_fn onMouse;
+@property (nonatomic, assign) void *userData;
+- (void)dispatchMouseKind:(int32_t)kind x:(int32_t)x y:(int32_t)y flags:(int32_t)flags;
+@end
+
+@implementation OFUICanvasView
+- (BOOL)isFlipped {
+    return YES;
+}
+
+- (void)drawRect:(NSRect)dirtyRect {
+    (void)dirtyRect;
+    if (self.rgba == NULL || self.imgW <= 0 || self.imgH <= 0) {
+        return;
+    }
+    CGContextRef cg = [[NSGraphicsContext currentContext] CGContext];
+    if (cg == NULL) {
+        return;
+    }
+    size_t nbytes = (size_t)self.imgW * (size_t)self.imgH * 4u;
+    CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
+    CGDataProviderRef dp = CGDataProviderCreateWithData(NULL, self.rgba, nbytes, NULL);
+    CGImageRef img = CGImageCreate((size_t)self.imgW, (size_t)self.imgH, 8u, 32u,
+                                   (size_t)self.imgW * 4u, cs,
+                                   kCGBitmapByteOrderDefault | kCGImageAlphaLast,
+                                   dp, NULL, false, kCGRenderingIntentDefault);
+    if (img != NULL) {
+        CGContextSaveGState(cg);
+        CGContextTranslateCTM(cg, 0.0, self.bounds.size.height);
+        CGContextScaleCTM(cg, 1.0, -1.0);
+        CGContextDrawImage(cg, self.bounds, img);
+        CGContextRestoreGState(cg);
+        CGImageRelease(img);
+    }
+    CGDataProviderRelease(dp);
+    CGColorSpaceRelease(cs);
+}
+
+- (void)dispatchMouseKind:(int32_t)kind x:(int32_t)x y:(int32_t)y flags:(int32_t)flags {
+    if (self.onMouse != NULL) {
+        self.onMouse(self.userData, kind, x, y, flags);
+    }
+}
+
+- (void)mouseDown:(NSEvent *)ev {
+    NSPoint p = [self convertPoint:[ev locationInWindow] fromView:nil];
+    int32_t k = ([ev clickCount] >= 2) ? 4 : 1;
+    [self dispatchMouseKind:k x:(int32_t)p.x y:(int32_t)p.y flags:1];
+}
+
+- (void)mouseUp:(NSEvent *)ev {
+    NSPoint p = [self convertPoint:[ev locationInWindow] fromView:nil];
+    [self dispatchMouseKind:2 x:(int32_t)p.x y:(int32_t)p.y flags:0];
+}
+
+- (void)rightMouseDown:(NSEvent *)ev {
+    NSPoint p = [self convertPoint:[ev locationInWindow] fromView:nil];
+    [self dispatchMouseKind:3 x:(int32_t)p.x y:(int32_t)p.y flags:2];
+}
+
+- (void)mouseDragged:(NSEvent *)ev {
+    NSPoint p = [self convertPoint:[ev locationInWindow] fromView:nil];
+    [self dispatchMouseKind:0 x:(int32_t)p.x y:(int32_t)p.y flags:1];
 }
 @end
 
@@ -549,6 +621,16 @@ static ofui_status_t cocoa_ctrl_create(void *backend_data,
             NSOutlineView *ov = [[NSOutlineView alloc] initWithFrame:frame];
             [sv setDocumentView:ov];
             view = sv;
+        } else if (kind == OFUI_CTRL_CANVAS) {
+            OFUICanvasView *cv = [[OFUICanvasView alloc] initWithFrame:frame];
+            view = cv;
+        } else if (kind == OFUI_CTRL_OPENGL) {
+            NSOpenGLPixelFormatAttribute attrs[] = {
+                NSOpenGLPFADoubleBuffer, NSOpenGLPFAColorSize, 24, NSOpenGLPFADepthSize, 16, 0
+            };
+            NSOpenGLPixelFormat *pf = [[NSOpenGLPixelFormat alloc] initWithAttributes:attrs];
+            NSOpenGLView *glv = [[NSOpenGLView alloc] initWithFrame:frame pixelFormat:pf];
+            view = glv;
         } else if (password) {
             NSSecureTextField *sf = [[NSSecureTextField alloc] initWithFrame:frame];
             [sf setStringValue:nsText];
@@ -979,6 +1061,219 @@ void ofui_cocoa_simulate_menu_click(ofui_cocoa_state_t *st, int32_t item_id) {
     }
 }
 
+static ofui_status_t cocoa_canvas_attach(void *backend_data,
+                                         uintptr_t ctrl_handle,
+                                         const uint8_t *rgba,
+                                         int32_t width,
+                                         int32_t height,
+                                         ofui_mouse_event_fn on_mouse,
+                                         void *user_data) {
+    if (backend_data == NULL || ctrl_handle == 0u || rgba == NULL || width <= 0 || height <= 0) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        if ([view isKindOfClass:[OFUICanvasView class]]) {
+            OFUICanvasView *cv = (OFUICanvasView *)view;
+            cv.rgba = rgba;
+            cv.imgW = width;
+            cv.imgH = height;
+            cv.onMouse = on_mouse;
+            cv.userData = user_data;
+            [cv setNeedsDisplay:YES];
+        }
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_canvas_invalidate(void *backend_data, uintptr_t ctrl_handle) {
+    if (backend_data == NULL || ctrl_handle == 0u) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        [view setNeedsDisplay:YES];
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_image_load_file(void *backend_data,
+                                           const char *path,
+                                           int32_t frame_index,
+                                           uint8_t **out_rgba,
+                                           int32_t *out_w,
+                                           int32_t *out_h,
+                                           int32_t *out_frames) {
+    if (backend_data == NULL || path == NULL || out_rgba == NULL || out_w == NULL ||
+        out_h == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    *out_rgba = NULL;
+    @autoreleasepool {
+        NSString *nsPath = [NSString stringWithUTF8String:path];
+        NSURL *url = [NSURL fileURLWithPath:nsPath];
+        CGImageSourceRef src = CGImageSourceCreateWithURL((__bridge CFURLRef)url, NULL);
+        if (src == NULL) {
+            return OFUI_ERR_NOT_FOUND;
+        }
+        size_t cnt = CGImageSourceGetCount(src);
+        if (out_frames != NULL) {
+            *out_frames = (int32_t)cnt;
+        }
+        size_t idx = (frame_index > 0 && (size_t)frame_index < cnt) ? (size_t)frame_index : 0u;
+        CGImageRef img = CGImageSourceCreateImageAtIndex(src, idx, NULL);
+        CFRelease(src);
+        if (img == NULL) {
+            return OFUI_ERR_PARSE;
+        }
+        size_t w = CGImageGetWidth(img);
+        size_t h = CGImageGetHeight(img);
+        uint8_t *buf = (uint8_t *)calloc(w * h, 4u);
+        CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
+        CGContextRef ctx = CGBitmapContextCreate(buf, w, h, 8u, w * 4u, cs,
+                                                 kCGBitmapByteOrderDefault | kCGImageAlphaPremultipliedLast);
+        CGContextDrawImage(ctx, CGRectMake(0, 0, (CGFloat)w, (CGFloat)h), img);
+        CGContextRelease(ctx);
+        CGColorSpaceRelease(cs);
+        CGImageRelease(img);
+        *out_rgba = buf;
+        *out_w = (int32_t)w;
+        *out_h = (int32_t)h;
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_image_save_file(void *backend_data,
+                                           const char *path,
+                                           const uint8_t *rgba,
+                                           int32_t width,
+                                           int32_t height,
+                                           const char *format) {
+    if (backend_data == NULL || path == NULL || rgba == NULL || width <= 0 || height <= 0) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        CFStringRef uti = (format != NULL && strcmp(format, "gif") == 0)
+                              ? CFSTR("com.compuserve.gif")
+                              : CFSTR("public.png");
+        NSString *nsPath = [NSString stringWithUTF8String:path];
+        NSURL *url = [NSURL fileURLWithPath:nsPath];
+        CGImageDestinationRef dst =
+            CGImageDestinationCreateWithURL((__bridge CFURLRef)url, uti, 1u, NULL);
+        if (dst == NULL) {
+            return OFUI_ERR_BACKEND;
+        }
+        CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
+        CGDataProviderRef dp =
+            CGDataProviderCreateWithData(NULL, rgba, (size_t)width * (size_t)height * 4u, NULL);
+        CGImageRef img = CGImageCreate((size_t)width, (size_t)height, 8u, 32u,
+                                       (size_t)width * 4u, cs,
+                                       kCGBitmapByteOrderDefault | kCGImageAlphaLast,
+                                       dp, NULL, false, kCGRenderingIntentDefault);
+        CGImageDestinationAddImage(dst, img, NULL);
+        bool ok = CGImageDestinationFinalize(dst);
+        CGImageRelease(img);
+        CGDataProviderRelease(dp);
+        CGColorSpaceRelease(cs);
+        CFRelease(dst);
+        return ok ? OFUI_OK : OFUI_ERR_BACKEND;
+    }
+}
+
+void ofui_cocoa_simulate_canvas_draw(uintptr_t ctrl_handle) {
+    if (ctrl_handle == 0u) {
+        return;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        if (![view isKindOfClass:[OFUICanvasView class]]) {
+            return;
+        }
+        OFUICanvasView *cv = (OFUICanvasView *)view;
+        /* Call drawRect without a graphics context first (NULL-context guard), then with CGBitmapContext */
+        [cv drawRect:cv.bounds];
+        size_t w = (size_t)(cv.bounds.size.width > 1 ? cv.bounds.size.width : 16);
+        size_t h = (size_t)(cv.bounds.size.height > 1 ? cv.bounds.size.height : 16);
+        uint8_t *tmp = (uint8_t *)calloc(w * h, 4u);
+        CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
+        CGContextRef cg = CGBitmapContextCreate(tmp, w, h, 8u, w * 4u, cs,
+                                                kCGBitmapByteOrderDefault | kCGImageAlphaPremultipliedLast);
+        NSGraphicsContext *nsg = [NSGraphicsContext graphicsContextWithCGContext:cg flipped:YES];
+        [NSGraphicsContext saveGraphicsState];
+        [NSGraphicsContext setCurrentContext:nsg];
+        [cv drawRect:cv.bounds];
+        [NSGraphicsContext restoreGraphicsState];
+        CGContextRelease(cg);
+        CGColorSpaceRelease(cs);
+        free(tmp);
+    }
+}
+
+void ofui_cocoa_simulate_canvas_mouse(uintptr_t ctrl_handle,
+                                      int32_t kind,
+                                      int32_t x,
+                                      int32_t y,
+                                      int32_t flags) {
+    if (ctrl_handle == 0u) {
+        return;
+    }
+    @autoreleasepool {
+        NSView *view = (__bridge NSView *)(void *)ctrl_handle;
+        if (![view isKindOfClass:[OFUICanvasView class]]) {
+            return;
+        }
+        OFUICanvasView *cv = (OFUICanvasView *)view;
+        NSPoint loc = NSMakePoint((CGFloat)x, (CGFloat)y);
+        if (kind == 1 || kind == 4) {
+            NSEvent *ev = [NSEvent mouseEventWithType:NSEventTypeLeftMouseDown
+                                             location:loc
+                                        modifierFlags:0
+                                            timestamp:0
+                                         windowNumber:0
+                                              context:nil
+                                          eventNumber:0
+                                           clickCount:(kind == 4 ? 2 : 1)
+                                             pressure:1.0f];
+            [cv mouseDown:ev];
+        } else if (kind == 2) {
+            NSEvent *ev = [NSEvent mouseEventWithType:NSEventTypeLeftMouseUp
+                                             location:loc
+                                        modifierFlags:0
+                                            timestamp:0
+                                         windowNumber:0
+                                              context:nil
+                                          eventNumber:0
+                                           clickCount:1
+                                             pressure:0.0f];
+            [cv mouseUp:ev];
+        } else if (kind == 3) {
+            NSEvent *ev = [NSEvent mouseEventWithType:NSEventTypeRightMouseDown
+                                             location:loc
+                                        modifierFlags:0
+                                            timestamp:0
+                                         windowNumber:0
+                                              context:nil
+                                          eventNumber:0
+                                           clickCount:1
+                                             pressure:1.0f];
+            [cv rightMouseDown:ev];
+        } else if (kind == 0) {
+            NSEvent *ev = [NSEvent mouseEventWithType:NSEventTypeLeftMouseDragged
+                                             location:loc
+                                        modifierFlags:0
+                                            timestamp:0
+                                         windowNumber:0
+                                              context:nil
+                                          eventNumber:0
+                                           clickCount:1
+                                             pressure:1.0f];
+            [cv mouseDragged:ev];
+        } else {
+            [cv dispatchMouseKind:kind x:x y:y flags:flags];
+        }
+    }
+}
+
 static void cocoa_ctrl_destroy(void *backend_data, uintptr_t ctrl_handle) {
     if (backend_data == NULL || ctrl_handle == 0u) {
         return;
@@ -1022,6 +1317,10 @@ ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state) {
     pal.control_add_item = cocoa_ctrl_add_item;
     pal.control_set_selection = cocoa_ctrl_set_selection;
     pal.menu_attach = cocoa_menu_attach;
+    pal.canvas_attach = cocoa_canvas_attach;
+    pal.canvas_invalidate = cocoa_canvas_invalidate;
+    pal.image_load_file = cocoa_image_load_file;
+    pal.image_save_file = cocoa_image_save_file;
     pal.control_destroy = cocoa_ctrl_destroy;
     return pal;
 }

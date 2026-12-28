@@ -20,5 +20,11 @@ typedef struct ofui_cocoa_state {
 
 ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state);
 void ofui_cocoa_simulate_menu_click(ofui_cocoa_state_t *st, int32_t item_id);
+void ofui_cocoa_simulate_canvas_draw(uintptr_t ctrl_handle);
+void ofui_cocoa_simulate_canvas_mouse(uintptr_t ctrl_handle,
+                                      int32_t kind,
+                                      int32_t x,
+                                      int32_t y,
+                                      int32_t flags);
 
 #endif /* OFUI_PAL_COCOA_H */

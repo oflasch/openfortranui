@@ -426,6 +426,74 @@ ofui_status_t ofui_canvas_draw_bezier(ofui_canvas_t *canvas,
     return OFUI_OK;
 }
 
+static uint8_t glyph_row_5x7(char c, int32_t row) {
+    if (c >= 'a' && c <= 'z') {
+        c = (char)(c - 'a' + 'A');
+    }
+    static const uint8_t k_digits[10][7] = {
+        {0x0Eu, 0x11u, 0x13u, 0x15u, 0x19u, 0x11u, 0x0Eu}, /* 0 */
+        {0x04u, 0x0Cu, 0x04u, 0x04u, 0x04u, 0x04u, 0x0Eu}, /* 1 */
+        {0x0Eu, 0x11u, 0x01u, 0x02u, 0x04u, 0x08u, 0x1Fu}, /* 2 */
+        {0x1Eu, 0x01u, 0x01u, 0x0Eu, 0x01u, 0x01u, 0x1Eu}, /* 3 */
+        {0x02u, 0x06u, 0x0Au, 0x12u, 0x1Fu, 0x02u, 0x02u}, /* 4 */
+        {0x1Fu, 0x10u, 0x1Eu, 0x01u, 0x01u, 0x11u, 0x0Eu}, /* 5 */
+        {0x0Eu, 0x10u, 0x1Eu, 0x11u, 0x11u, 0x11u, 0x0Eu}, /* 6 */
+        {0x1Fu, 0x01u, 0x02u, 0x04u, 0x08u, 0x08u, 0x08u}, /* 7 */
+        {0x0Eu, 0x11u, 0x11u, 0x0Eu, 0x11u, 0x11u, 0x0Eu}, /* 8 */
+        {0x0Eu, 0x11u, 0x11u, 0x0Fu, 0x01u, 0x02u, 0x0Cu}  /* 9 */
+    };
+    static const uint8_t k_alpha[26][7] = {
+        {0x0Eu, 0x11u, 0x11u, 0x1Fu, 0x11u, 0x11u, 0x11u}, /* A */
+        {0x1Eu, 0x11u, 0x11u, 0x1Eu, 0x11u, 0x11u, 0x1Eu}, /* B */
+        {0x0Eu, 0x11u, 0x10u, 0x10u, 0x10u, 0x11u, 0x0Eu}, /* C */
+        {0x1Cu, 0x12u, 0x11u, 0x11u, 0x11u, 0x12u, 0x1Cu}, /* D */
+        {0x1Fu, 0x10u, 0x10u, 0x1Eu, 0x10u, 0x10u, 0x1Fu}, /* E */
+        {0x1Fu, 0x10u, 0x10u, 0x1Eu, 0x10u, 0x10u, 0x10u}, /* F */
+        {0x0Eu, 0x11u, 0x10u, 0x17u, 0x11u, 0x11u, 0x0Eu}, /* G */
+        {0x11u, 0x11u, 0x11u, 0x1Fu, 0x11u, 0x11u, 0x11u}, /* H */
+        {0x0Eu, 0x04u, 0x04u, 0x04u, 0x04u, 0x04u, 0x0Eu}, /* I */
+        {0x07u, 0x02u, 0x02u, 0x02u, 0x12u, 0x12u, 0x0Cu}, /* J */
+        {0x11u, 0x12u, 0x14u, 0x18u, 0x14u, 0x12u, 0x11u}, /* K */
+        {0x10u, 0x10u, 0x10u, 0x10u, 0x10u, 0x10u, 0x1Fu}, /* L */
+        {0x11u, 0x1Bu, 0x15u, 0x15u, 0x11u, 0x11u, 0x11u}, /* M */
+        {0x11u, 0x19u, 0x15u, 0x13u, 0x11u, 0x11u, 0x11u}, /* N */
+        {0x0Eu, 0x11u, 0x11u, 0x11u, 0x11u, 0x11u, 0x0Eu}, /* O */
+        {0x1Eu, 0x11u, 0x11u, 0x1Eu, 0x10u, 0x10u, 0x10u}, /* P */
+        {0x0Eu, 0x11u, 0x11u, 0x11u, 0x15u, 0x12u, 0x0Du}, /* Q */
+        {0x1Eu, 0x11u, 0x11u, 0x1Eu, 0x14u, 0x12u, 0x11u}, /* R */
+        {0x0Fu, 0x10u, 0x10u, 0x0Eu, 0x01u, 0x01u, 0x1Eu}, /* S */
+        {0x1Fu, 0x04u, 0x04u, 0x04u, 0x04u, 0x04u, 0x04u}, /* T */
+        {0x11u, 0x11u, 0x11u, 0x11u, 0x11u, 0x11u, 0x0Eu}, /* U */
+        {0x11u, 0x11u, 0x11u, 0x11u, 0x11u, 0x0Au, 0x04u}, /* V */
+        {0x11u, 0x11u, 0x11u, 0x15u, 0x15u, 0x1Bu, 0x11u}, /* W */
+        {0x11u, 0x11u, 0x0Au, 0x04u, 0x0Au, 0x11u, 0x11u}, /* X */
+        {0x11u, 0x11u, 0x0Au, 0x04u, 0x04u, 0x04u, 0x04u}, /* Y */
+        {0x1Fu, 0x01u, 0x02u, 0x04u, 0x08u, 0x10u, 0x1Fu}  /* Z */
+    };
+    if (c >= '0' && c <= '9') {
+        return k_digits[c - '0'][row];
+    }
+    if (c >= 'A' && c <= 'Z') {
+        return k_alpha[c - 'A'][row];
+    }
+    if (c == '.') {
+        return row == 6 ? 0x04u : 0x00u;
+    }
+    if (c == '-') {
+        return row == 3 ? 0x0Eu : 0x00u;
+    }
+    if (c == '+') {
+        return row == 3 ? 0x0Eu : ((row >= 2 && row <= 4) ? 0x04u : 0x00u);
+    }
+    if (c == ':') {
+        return (row == 2 || row == 5) ? 0x04u : 0x00u;
+    }
+    if (c == '=') {
+        return (row == 2 || row == 4) ? 0x1Fu : 0x00u;
+    }
+    return row == 3 ? 0x04u : 0x00u;
+}
+
 ofui_status_t ofui_canvas_draw_text(ofui_canvas_t *canvas,
                                     int32_t x,
                                     int32_t y,
@@ -433,16 +501,14 @@ ofui_status_t ofui_canvas_draw_text(ofui_canvas_t *canvas,
     if (canvas == NULL || text == NULL) {
         return OFUI_ERR_INVALID_ARG;
     }
-    /* Deterministic 5x7 glyph stamp for headless & software rendering */
     int32_t cx = x;
     for (size_t i = 0u; text[i] != '\0'; i++) {
-        uint8_t ch = (uint8_t)text[i];
+        char ch = text[i];
         if (ch != ' ') {
             for (int32_t r = 0; r < 7; r++) {
+                uint8_t bits = glyph_row_5x7(ch, r);
                 for (int32_t c = 0; c < 5; c++) {
-                    bool border = (r == 0 || r == 6 || c == 0 || c == 4);
-                    bool bit = (((unsigned int)ch >> (unsigned int)(r % 5)) & 1u) != 0u;
-                    if (border || bit) {
+                    if ((bits & (uint8_t)(1u << (unsigned int)(4 - c))) != 0u) {
                         put_pixel_clipped(canvas, cx + c, y + r, canvas->pen_color);
                     }
                 }
@@ -450,6 +516,126 @@ ofui_status_t ofui_canvas_draw_text(ofui_canvas_t *canvas,
         }
         cx += 6;
     }
+    canvas->cmd_count++;
+    return OFUI_OK;
+}
+
+static bool color_rgb_eq(ofui_color_t a, ofui_color_t b) {
+    return a.r == b.r && a.g == b.g && a.b == b.b;
+}
+
+static ofui_status_t flood_fill_impl(ofui_canvas_t *canvas,
+                                     int32_t xs,
+                                     int32_t ys,
+                                     ofui_color_t ref_col,
+                                     ofui_color_t fill_col,
+                                     bool stop_on_border) {
+    if (canvas == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_color_t start_col;
+    if (ofui_canvas_get_pixel(canvas, xs, ys, &start_col) != OFUI_OK) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    if (color_rgb_eq(start_col, fill_col)) {
+        return OFUI_OK;
+    }
+    if (stop_on_border ? color_rgb_eq(start_col, ref_col) : !color_rgb_eq(start_col, ref_col)) {
+        return OFUI_OK;
+    }
+    size_t max_px = (size_t)canvas->width * (size_t)canvas->height;
+    const ofui_alloc_t *alloc = ofui_ctx_alloc(canvas->ctx);
+    int32_t *qx = (int32_t *)ofui_mem_alloc(alloc, max_px * sizeof(int32_t));
+    int32_t *qy = (int32_t *)ofui_mem_alloc(alloc, max_px * sizeof(int32_t));
+    if (qx == NULL || qy == NULL) {
+        ofui_mem_free(alloc, qx);
+        ofui_mem_free(alloc, qy);
+        return OFUI_ERR_OUT_OF_MEMORY;
+    }
+    size_t head = 0u;
+    size_t tail = 0u;
+    qx[tail] = xs;
+    qy[tail] = ys;
+    tail++;
+    put_pixel_clipped(canvas, xs, ys, fill_col);
+
+    static const int32_t k_dx[4] = {1, -1, 0, 0};
+    static const int32_t k_dy[4] = {0, 0, 1, -1};
+    while (head < tail) {
+        int32_t cx = qx[head];
+        int32_t cy = qy[head];
+        head++;
+        for (int d = 0; d < 4; d++) {
+            int32_t nx = cx + k_dx[d];
+            int32_t ny = cy + k_dy[d];
+            ofui_color_t nc;
+            if (ofui_canvas_get_pixel(canvas, nx, ny, &nc) != OFUI_OK) {
+                continue;
+            }
+            if (color_rgb_eq(nc, fill_col)) {
+                continue;
+            }
+            bool match = stop_on_border ? !color_rgb_eq(nc, ref_col) : color_rgb_eq(nc, ref_col);
+            if (match) {
+                put_pixel_clipped(canvas, nx, ny, fill_col);
+                qx[tail] = nx;
+                qy[tail] = ny;
+                tail++;
+            }
+        }
+    }
+    ofui_mem_free(alloc, qx);
+    ofui_mem_free(alloc, qy);
+    canvas->cmd_count++;
+    return OFUI_OK;
+}
+
+ofui_status_t ofui_canvas_flood_fill_surface(ofui_canvas_t *canvas,
+                                             int32_t xs,
+                                             int32_t ys,
+                                             ofui_color_t surface_col,
+                                             ofui_color_t fill_col) {
+    return flood_fill_impl(canvas, xs, ys, surface_col, fill_col, false);
+}
+
+ofui_status_t ofui_canvas_flood_fill_border(ofui_canvas_t *canvas,
+                                            int32_t xs,
+                                            int32_t ys,
+                                            ofui_color_t fill_col,
+                                            ofui_color_t border_col) {
+    return flood_fill_impl(canvas, xs, ys, border_col, fill_col, true);
+}
+
+ofui_status_t ofui_canvas_scroll(ofui_canvas_t *canvas,
+                                 int32_t dx,
+                                 int32_t dy,
+                                 ofui_rect_t rect,
+                                 ofui_color_t fill_col) {
+    if (canvas == NULL || rect.w <= 0 || rect.h <= 0) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_bitmap_t *snap = NULL;
+    ofui_diag_t diag;
+    ofui_status_t st = ofui_bitmap_capture(canvas, &snap, &diag);
+    if (st != OFUI_OK) {
+        return st;
+    }
+    for (int32_t y = rect.y; y < rect.y + rect.h; y++) {
+        for (int32_t x = rect.x; x < rect.x + rect.w; x++) {
+            int32_t sx = x - dx;
+            int32_t sy = y - dy;
+            if (sx >= rect.x && sx < rect.x + rect.w && sy >= rect.y && sy < rect.y + rect.h &&
+                sx >= 0 && sx < snap->width && sy >= 0 && sy < snap->height) {
+                size_t idx = ((size_t)sy * (size_t)snap->width + (size_t)sx) * 4u;
+                ofui_color_t c = {snap->rgba[idx], snap->rgba[idx + 1u], snap->rgba[idx + 2u],
+                                  snap->rgba[idx + 3u]};
+                put_pixel_clipped(canvas, x, y, c);
+            } else {
+                put_pixel_clipped(canvas, x, y, fill_col);
+            }
+        }
+    }
+    ofui_bitmap_destroy(snap);
     canvas->cmd_count++;
     return OFUI_OK;
 }
@@ -636,7 +822,147 @@ ofui_status_t ofui_bitmap_import_bmp(ofui_ctx_t *ctx,
     return OFUI_OK;
 }
 
+/* ---------- Pure C17 24-bit Planar RLE PCX Codec ---------- */
+
+static void pcx_write_plane(FILE *f, const uint8_t *rgba, int32_t w, int32_t y, int32_t plane) {
+    int32_t x = 0;
+    while (x < w) {
+        uint8_t val = rgba[((size_t)y * (size_t)w + (size_t)x) * 4u + (size_t)plane];
+        uint8_t run = 1u;
+        while (x + (int32_t)run < w && run < 63u &&
+               rgba[((size_t)y * (size_t)w + (size_t)(x + (int32_t)run)) * 4u + (size_t)plane] ==
+                   val) {
+            run++;
+        }
+        if (run > 1u || val >= 0xC0u) {
+            uint8_t pair[2] = {(uint8_t)(0xC0u | run), val};
+            (void)fwrite(pair, 1u, 2u, f);
+        } else {
+            (void)fwrite(&val, 1u, 1u, f);
+        }
+        x += (int32_t)run;
+    }
+    if ((w & 1) != 0) {
+        uint8_t zero = 0u;
+        (void)fwrite(&zero, 1u, 1u, f);
+    }
+}
+
+ofui_status_t ofui_bitmap_export_pcx(const ofui_bitmap_t *bmp, const char *path) {
+    if (bmp == NULL || path == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    FILE *f = fopen(path, "wb");
+    if (f == NULL) {
+        return OFUI_ERR_BACKEND;
+    }
+    uint8_t hdr[128];
+    memset(hdr, 0, sizeof(hdr));
+    hdr[0] = 0x0Au; /* ZSoft PCX */
+    hdr[1] = 5u;    /* Version 5 (24-bit) */
+    hdr[2] = 1u;    /* RLE encoding */
+    hdr[3] = 8u;    /* 8 bits per plane */
+    write_u16_le(hdr + 8, (uint16_t)(bmp->width - 1));
+    write_u16_le(hdr + 10, (uint16_t)(bmp->height - 1));
+    hdr[65] = 3u; /* 3 color planes (R, G, B) */
+    uint16_t bpl = (uint16_t)((bmp->width + 1) & ~1);
+    write_u16_le(hdr + 66, bpl);
+    write_u16_le(hdr + 68, 1u);
+    (void)fwrite(hdr, 1u, sizeof(hdr), f);
+    for (int32_t y = 0; y < bmp->height; y++) {
+        for (int32_t p = 0; p < 3; p++) {
+            pcx_write_plane(f, bmp->rgba, bmp->width, y, p);
+        }
+    }
+    fclose(f);
+    return OFUI_OK;
+}
+
+ofui_status_t ofui_bitmap_import_pcx(ofui_ctx_t *ctx,
+                                     const char *path,
+                                     ofui_bitmap_t **out_bmp,
+                                     ofui_diag_t *diag) {
+    ofui_diag_clear(diag);
+    if (ctx == NULL || path == NULL || out_bmp == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    *out_bmp = NULL;
+    FILE *f = fopen(path, "rb");
+    if (f == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    uint8_t hdr[128];
+    if (fread(hdr, 1u, sizeof(hdr), f) != sizeof(hdr) || hdr[0] != 0x0Au || hdr[3] != 8u ||
+        hdr[65] != 3u) {
+        fclose(f);
+        return OFUI_ERR_PARSE;
+    }
+    int32_t w = (int32_t)read_u16_le(hdr + 8) - (int32_t)read_u16_le(hdr + 4) + 1;
+    int32_t h = (int32_t)read_u16_le(hdr + 10) - (int32_t)read_u16_le(hdr + 6) + 1;
+    int32_t bpl = (int32_t)read_u16_le(hdr + 66);
+    ofui_status_t st = ofui_bitmap_create(ctx, w, h, out_bmp, diag);
+    if (st != OFUI_OK) {
+        fclose(f);
+        return st;
+    }
+    for (int32_t y = 0; y < h; y++) {
+        for (int32_t p = 0; p < 3; p++) {
+            int32_t x = 0;
+            while (x < bpl) {
+                int c = fgetc(f);
+                if (c == EOF) {
+                    break;
+                }
+                uint8_t b = (uint8_t)c;
+                int32_t count = 1;
+                uint8_t val = b;
+                if ((b & 0xC0u) == 0xC0u) {
+                    count = (int32_t)(b & 0x3Fu);
+                    int v = fgetc(f);
+                    val = (v == EOF) ? 0u : (uint8_t)v;
+                }
+                for (int32_t k = 0; k < count && x < bpl; k++, x++) {
+                    if (x < w) {
+                        size_t idx = ((size_t)y * (size_t)w + (size_t)x) * 4u;
+                        (*out_bmp)->rgba[idx + (size_t)p] = val;
+                        (*out_bmp)->rgba[idx + 3u] = 255u;
+                    }
+                }
+            }
+        }
+    }
+    fclose(f);
+    return OFUI_OK;
+}
+
+/* ---------- Multi-Region Graphics Store & Live View Bridge ---------- */
+
+#define OFUI_MAX_GFX_REGIONS 16u
+
+typedef struct ofui_gfx_region_slot {
+    bool in_use;
+    int32_t uid;
+    ofui_canvas_t *canvas;
+} ofui_gfx_region_slot_t;
+
+static ofui_gfx_region_slot_t g_regions[OFUI_MAX_GFX_REGIONS];
+static int32_t g_cur_region_uid = 0;
+static ofui_ctx_t *g_live_canvas_ctx = NULL;
+static uintptr_t g_live_canvas_handle = 0u;
+
+static ofui_canvas_t *find_region_canvas(int32_t uid) {
+    for (size_t i = 0u; i < OFUI_MAX_GFX_REGIONS; i++) {
+        if (g_regions[i].in_use && g_regions[i].uid == uid) {
+            return g_regions[i].canvas;
+        }
+    }
+    return NULL;
+}
+
 ofui_canvas_t *ofui_canvas_default_get(void) {
+    if (g_cur_region_uid != 0) {
+        return find_region_canvas(g_cur_region_uid);
+    }
     if (g_def_canvas == NULL) {
         ofui_diag_t diag;
         (void)ofui_canvas_create(ofui_ctx_default_get(), 320, 240, &g_def_canvas, &diag);
@@ -645,6 +971,105 @@ ofui_canvas_t *ofui_canvas_default_get(void) {
 }
 
 void ofui_canvas_default_reset(void) {
+    for (size_t i = 0u; i < OFUI_MAX_GFX_REGIONS; i++) {
+        if (g_regions[i].in_use) {
+            ofui_canvas_destroy(g_regions[i].canvas);
+            g_regions[i].in_use = false;
+            g_regions[i].canvas = NULL;
+        }
+    }
+    g_cur_region_uid = 0;
+    g_live_canvas_ctx = NULL;
+    g_live_canvas_handle = 0u;
     ofui_canvas_destroy(g_def_canvas);
     g_def_canvas = NULL;
+}
+
+ofui_status_t ofui_gfx_region_create(int32_t uid, int32_t w, int32_t h, ofui_color_t bg) {
+    if (uid <= 0 || w <= 0 || h <= 0) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    (void)ofui_gfx_region_delete(uid);
+    for (size_t i = 0u; i < OFUI_MAX_GFX_REGIONS; i++) {
+        if (!g_regions[i].in_use) {
+            ofui_diag_t diag;
+            (void)ofui_canvas_create(ofui_ctx_default_get(), w, h, &g_regions[i].canvas, &diag);
+            (void)ofui_canvas_clear(g_regions[i].canvas, bg);
+            g_regions[i].in_use = true;
+            g_regions[i].uid = uid;
+            g_cur_region_uid = uid;
+            return OFUI_OK;
+        }
+    }
+    return OFUI_ERR_STATE;
+}
+
+ofui_status_t ofui_gfx_region_delete(int32_t uid) {
+    for (size_t i = 0u; i < OFUI_MAX_GFX_REGIONS; i++) {
+        if (g_regions[i].in_use && g_regions[i].uid == uid) {
+            ofui_canvas_destroy(g_regions[i].canvas);
+            g_regions[i].in_use = false;
+            g_regions[i].canvas = NULL;
+            if (g_cur_region_uid == uid) {
+                g_cur_region_uid = 0;
+            }
+            return OFUI_OK;
+        }
+    }
+    return OFUI_ERR_NOT_FOUND;
+}
+
+ofui_status_t ofui_gfx_region_select(int32_t uid) {
+    if (uid == 0) {
+        g_cur_region_uid = 0;
+        return OFUI_OK;
+    }
+    if (find_region_canvas(uid) == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    g_cur_region_uid = uid;
+    return OFUI_OK;
+}
+
+int32_t ofui_gfx_region_current_id(void) {
+    return g_cur_region_uid;
+}
+
+ofui_status_t ofui_gfx_region_copy(int32_t dst_uid,
+                                   int32_t dx,
+                                   int32_t dy,
+                                   int32_t dw,
+                                   int32_t dh,
+                                   int32_t src_uid,
+                                   int32_t sx,
+                                   int32_t sy) {
+    ofui_canvas_t *dst = (dst_uid == 0) ? ofui_canvas_default_get() : find_region_canvas(dst_uid);
+    ofui_canvas_t *src = (src_uid == 0) ? ofui_canvas_default_get() : find_region_canvas(src_uid);
+    if (dst == NULL || src == NULL || dw <= 0 || dh <= 0) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    for (int32_t y = 0; y < dh; y++) {
+        for (int32_t x = 0; x < dw; x++) {
+            ofui_color_t c;
+            if (ofui_canvas_get_pixel(src, sx + x, sy + y, &c) == OFUI_OK) {
+                put_pixel_clipped(dst, dx + x, dy + y, c);
+            }
+        }
+    }
+    dst->cmd_count++;
+    return OFUI_OK;
+}
+
+void ofui_canvas_set_live_view(ofui_ctx_t *ctx, uintptr_t ctrl_handle) {
+    g_live_canvas_ctx = ctx;
+    g_live_canvas_handle = ctrl_handle;
+}
+
+void ofui_canvas_notify_changed(void) {
+    if (g_live_canvas_ctx != NULL && g_live_canvas_handle != 0u) {
+        const ofui_pal_t *pal = ofui_ctx_pal(g_live_canvas_ctx);
+        if (pal->canvas_invalidate != NULL) {
+            (void)pal->canvas_invalidate(pal->backend_data, g_live_canvas_handle);
+        }
+    }
 }

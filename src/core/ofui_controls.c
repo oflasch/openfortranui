@@ -7,6 +7,9 @@
 #include "ofui/ast.h"
 #include "ofui/containers.h"
 #include "ofui/controls_ext.h"
+#include "ofui/gl_print.h"
+#include "ofui/graphics.h"
+#include "ofui/plot.h"
 #include "ofui/registry.h"
 #include "ofui/runtime.h"
 
@@ -122,7 +125,8 @@ static bool classify_ctrl_code(const ofui_node_t *n,
         {"bx", OFUI_EXT_SEPARATOR}, {"ps", OFUI_CONT_TABS},
         {"sh", OFUI_CONT_TABS},     {"lv", OFUI_CONT_LISTVIEW},
         {"gd", OFUI_CONT_GRID},     {"tv", OFUI_CONT_TREEVIEW},
-        {"bv", OFUI_CONT_TREEVIEW}
+        {"bv", OFUI_CONT_TREEVIEW}, {"gr", OFUI_CTRL_CANVAS},
+        {"pl", OFUI_CTRL_CANVAS},   {"og", OFUI_CTRL_OPENGL}
     };
     for (size_t i = 0u; i < sizeof(k_ext_map) / sizeof(k_ext_map[0]); i++) {
         if (strcmp(c, k_ext_map[i].code) == 0) {
@@ -194,6 +198,61 @@ static void sync_single_ctrl_from_arg(const ofui_pal_t *pal, ofui_ctrl_t *ctrl) 
         } else if (pal->control_set_text != NULL) {
             (void)pal->control_set_text(pal->backend_data, ctrl->native_handle, ctrl->text_value);
         }
+    }
+}
+
+static void ctrl_on_canvas_mouse(void *user_data,
+                                 int32_t kind,
+                                 int32_t x,
+                                 int32_t y,
+                                 int32_t flags) {
+    ofui_form_t *form = (ofui_form_t *)user_data;
+    ofui_kv_store_t *kv = ofui_kv_default_get();
+    (void)ofui_kv_set_int(kv, ofui_sv_from_cstr("GRAPHICS_MOUSE_X"), x);
+    (void)ofui_kv_set_int(kv, ofui_sv_from_cstr("GRAPHICS_MOUSE_Y"), y);
+    (void)ofui_kv_set_int(kv, ofui_sv_from_cstr("GRAPHICS_MOUSE_FLAGS"), flags);
+    static const char *const k_reasons[6] = {
+        "MOUSE_MOVE", "MOUSE_LEFT_CLICK", "MOUSE_LEFT_RELEASE",
+        "MOUSE_RIGHT_CLICK", "MOUSE_DOUBLE_CLICK", "MOUSE_WHEEL"
+    };
+    int32_t idx = (kind >= 0 && kind < 6) ? kind : 0;
+    ofui_cb_reason_emit(kv, k_reasons[idx]);
+    for (size_t i = 0u; i < form->control_count; i++) {
+        if (form->controls[i].native_kind == OFUI_CTRL_CANVAS && form->controls[i].has_callback) {
+            int32_t ret = 1;
+            (void)ofui_arg_invoke_cb(&form->controls[i].callback, form->controls[i].id, &ret);
+            break;
+        }
+    }
+}
+
+static void render_pl_node(const ofui_node_t *n, ofui_arg_list_t *args, size_t *arg_cursor) {
+    ofui_plot_opts_t *opts = ofui_plot_default_opts_get();
+    if (n->raw_bracket.len > 0u) {
+        (void)ofui_plot_parse_options(n->raw_bracket, opts, NULL);
+    }
+    ofui_canvas_t *cv = ofui_canvas_default_get();
+    if (args != NULL && *arg_cursor < args->count &&
+        args->items[*arg_cursor].kind == OFUI_ARG_REAL64 && args->items[*arg_cursor].rank >= 1u) {
+        ofui_arg_t *a = &args->items[(*arg_cursor)++];
+        size_t npts = a->dims[0];
+        if (npts > 0u && npts <= 256u) {
+            double xs[256];
+            for (size_t k = 0u; k < npts; k++) {
+                xs[k] = (double)(k + 1u);
+            }
+            ofui_plot_series_t s;
+            memset(&s, 0, sizeof(s));
+            s.xs = xs;
+            s.ys = (const double *)a->data;
+            s.count = npts;
+            s.color = opts->color;
+            s.symbol = opts->symbol;
+            s.line_width = opts->line_width;
+            (void)ofui_plot_xy(cv, opts, &s, 1u);
+        }
+    } else if (opts->func != NULL) {
+        (void)ofui_plot_func(cv, opts);
     }
 }
 
@@ -390,6 +449,18 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             } else {
                 prev_was_radio = false;
             }
+            if (ctrl.native_kind == OFUI_CTRL_CANVAS) {
+                if (strcmp(n->code, "pl") == 0) {
+                    render_pl_node(n, args, &arg_cursor);
+                }
+                if (args != NULL && arg_cursor < args->count &&
+                    args->items[arg_cursor].kind == OFUI_ARG_CALLBACK) {
+                    ctrl.has_callback = true;
+                    ctrl.callback = args->items[arg_cursor++];
+                }
+            } else if (ctrl.native_kind == OFUI_CTRL_OPENGL) {
+                (void)ofui_gl_resize(ofui_gl_default_get(), 320, 240);
+            }
             if (takes_arg && args != NULL && arg_cursor < args->count) {
                 if (is_cb && args->items[arg_cursor].kind == OFUI_ARG_CALLBACK) {
                     ctrl.has_callback = true;
@@ -454,6 +525,12 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             if (ctrl.initial_focus && pal->control_set_focus != NULL) {
                 (void)pal->control_set_focus(pal->backend_data, window_handle, ctrl.native_handle);
             }
+            if (ctrl.native_kind == OFUI_CTRL_CANVAS && pal->canvas_attach != NULL) {
+                ofui_canvas_t *cv = ofui_canvas_default_get();
+                (void)pal->canvas_attach(pal->backend_data, ctrl.native_handle, cv->rgba,
+                                         cv->width, cv->height, ctrl_on_canvas_mouse, form);
+                ofui_canvas_set_live_view(ctx, ctrl.native_handle);
+            }
             if (pal->control_set_callbacks != NULL) {
                 ofui_ctrl_callbacks_t ccbs;
                 memset(&ccbs, 0, sizeof(ccbs));
@@ -505,12 +582,15 @@ void ofui_form_destroy(ofui_form_t *form) {
         return;
     }
     const ofui_pal_t *pal = ofui_ctx_pal(form->ctx);
-    if (pal->control_destroy != NULL) {
-        for (size_t i = 0u; i < form->control_count; i++) {
-            if (form->controls[i].native_handle != 0u) {
-                pal->control_destroy(pal->backend_data, form->controls[i].native_handle);
-            }
+    for (size_t i = 0u; i < form->control_count; i++) {
+        if (form->controls[i].native_kind == OFUI_CTRL_CANVAS) {
+            ofui_canvas_set_live_view(NULL, 0u);
         }
+        if (pal->control_destroy != NULL && form->controls[i].native_handle != 0u) {
+            pal->control_destroy(pal->backend_data, form->controls[i].native_handle);
+        }
+    }
+    if (pal->control_destroy != NULL) {
         for (size_t i = 0u; i < form->box_count; i++) {
             pal->control_destroy(pal->backend_data, form->box_handles[i]);
         }
