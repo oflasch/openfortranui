@@ -6,6 +6,8 @@
 
 #include "ofui/pal.h"
 
+#define OFUI_COCOA_MAX_TIMERS 16u
+
 typedef struct ofui_cocoa_state {
     bool initialized;
     bool offscreen_mode;
@@ -16,6 +18,9 @@ typedef struct ofui_cocoa_state {
     void *delegates[OFUI_PAL_MAX_WINDOWS];
     void *active_menu;
     void *active_menu_proxy;
+    int32_t timer_ids[OFUI_COCOA_MAX_TIMERS];
+    void *timers[OFUI_COCOA_MAX_TIMERS];
+    void *timer_proxies[OFUI_COCOA_MAX_TIMERS];
 } ofui_cocoa_state_t;
 
 ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state);
@@ -26,5 +31,6 @@ void ofui_cocoa_simulate_canvas_mouse(uintptr_t ctrl_handle,
                                       int32_t x,
                                       int32_t y,
                                       int32_t flags);
+void ofui_cocoa_simulate_timer_fire(ofui_cocoa_state_t *st, int32_t timer_id);
 
 #endif /* OFUI_PAL_COCOA_H */

@@ -3,7 +3,21 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "ofui/registry.h"
+
 static ofui_services_t *g_def_svc = NULL;
+
+static void svc_pal_timer_cb(void *user_data, int32_t timer_id) {
+    ofui_services_t *svc = (ofui_services_t *)user_data;
+    for (size_t i = 0u; i < OFUI_MAX_TIMERS; i++) {
+        if (svc->timers[i].active && svc->timers[i].id == timer_id) {
+            svc->timers[i].fire_count++;
+            ofui_cb_reason_emit(ofui_kv_default_get(), "TIMER");
+            (void)ofui_arg_invoke_cb(&svc->timers[i].cb, timer_id, NULL);
+            return;
+        }
+    }
+}
 
 ofui_status_t ofui_services_create(ofui_ctx_t *ctx, ofui_services_t **out_svc, ofui_diag_t *diag) {
     ofui_diag_clear(diag);
@@ -40,11 +54,15 @@ int32_t ofui_svc_message_box(ofui_services_t *svc,
                              const char *title,
                              const char *body,
                              ofui_msgbox_style_t style) {
-    (void)title;
-    (void)body;
-    (void)style;
     if (svc == NULL) {
         return OFUI_IDCANCEL;
+    }
+    const ofui_pal_t *pal = ofui_ctx_pal(svc->ctx);
+    int32_t ret = svc->scripted_msgbox_ret;
+    if (pal->dialog_msgbox != NULL &&
+        pal->dialog_msgbox(pal->backend_data, title != NULL ? title : "", body != NULL ? body : "",
+                           (int32_t)style, &ret) == OFUI_OK) {
+        return ret;
     }
     return svc->scripted_msgbox_ret;
 }
@@ -55,11 +73,14 @@ ofui_status_t ofui_svc_get_file_name(ofui_services_t *svc,
                                      bool save_mode,
                                      char *out_path,
                                      size_t cap) {
-    (void)title;
-    (void)filter;
-    (void)save_mode;
     if (svc == NULL || out_path == NULL || cap == 0u) {
         return OFUI_ERR_INVALID_ARG;
+    }
+    const ofui_pal_t *pal = ofui_ctx_pal(svc->ctx);
+    if (pal->dialog_file != NULL &&
+        pal->dialog_file(pal->backend_data, title, filter, save_mode, false, out_path, cap) ==
+            OFUI_OK) {
+        return OFUI_OK;
     }
     ofui_sv_copy_to_buf(ofui_sv_from_cstr(svc->scripted_file_path), out_path, cap);
     return OFUI_OK;
@@ -69,9 +90,13 @@ ofui_status_t ofui_svc_get_directory(ofui_services_t *svc,
                                      const char *title,
                                      char *out_path,
                                      size_t cap) {
-    (void)title;
     if (svc == NULL || out_path == NULL || cap == 0u) {
         return OFUI_ERR_INVALID_ARG;
+    }
+    const ofui_pal_t *pal = ofui_ctx_pal(svc->ctx);
+    if (pal->dialog_file != NULL &&
+        pal->dialog_file(pal->backend_data, title, NULL, false, true, out_path, cap) == OFUI_OK) {
+        return OFUI_OK;
     }
     ofui_sv_copy_to_buf(ofui_sv_from_cstr(svc->scripted_file_path), out_path, cap);
     return OFUI_OK;
@@ -80,9 +105,16 @@ ofui_status_t ofui_svc_get_directory(ofui_services_t *svc,
 ofui_status_t ofui_svc_get_colour(ofui_services_t *svc,
                                   ofui_color_t initial,
                                   ofui_color_t *out_color) {
-    (void)initial;
     if (svc == NULL || out_color == NULL) {
         return OFUI_ERR_INVALID_ARG;
+    }
+    const ofui_pal_t *pal = ofui_ctx_pal(svc->ctx);
+    uint8_t r = initial.r, g = initial.g, b = initial.b;
+    if (pal->dialog_colour != NULL &&
+        pal->dialog_colour(pal->backend_data, initial.r, initial.g, initial.b, &r, &g, &b) ==
+            OFUI_OK) {
+        *out_color = ofui_color_rgb(r, g, b);
+        return OFUI_OK;
     }
     *out_color = svc->scripted_color;
     return OFUI_OK;
@@ -91,9 +123,19 @@ ofui_status_t ofui_svc_get_colour(ofui_services_t *svc,
 ofui_status_t ofui_svc_get_font(ofui_services_t *svc,
                                 const ofui_font_t *initial,
                                 ofui_font_t *out_font) {
-    (void)initial;
     if (svc == NULL || out_font == NULL) {
         return OFUI_ERR_INVALID_ARG;
+    }
+    const ofui_pal_t *pal = ofui_ctx_pal(svc->ctx);
+    if (pal->dialog_font != NULL) {
+        const char *fam = (initial != NULL) ? initial->family : "Helvetica";
+        double sz = (initial != NULL) ? initial->size_pt : 12.0;
+        ofui_font_t chosen = svc->scripted_font;
+        if (pal->dialog_font(pal->backend_data, fam, sz, chosen.family, sizeof(chosen.family),
+                             &chosen.size_pt) == OFUI_OK) {
+            *out_font = chosen;
+            return OFUI_OK;
+        }
     }
     *out_font = svc->scripted_font;
     return OFUI_OK;
@@ -116,12 +158,21 @@ ofui_status_t ofui_svc_clipboard_set(ofui_services_t *svc, const char *text) {
         return OFUI_ERR_INVALID_ARG;
     }
     ofui_sv_copy_to_buf(ofui_sv_from_cstr(text), svc->clipboard, sizeof(svc->clipboard));
+    const ofui_pal_t *pal = ofui_ctx_pal(svc->ctx);
+    if (pal->clipboard_set != NULL) {
+        (void)pal->clipboard_set(pal->backend_data, text);
+    }
     return OFUI_OK;
 }
 
 ofui_status_t ofui_svc_clipboard_get(const ofui_services_t *svc, char *out_buf, size_t cap) {
     if (svc == NULL || out_buf == NULL || cap == 0u) {
         return OFUI_ERR_INVALID_ARG;
+    }
+    const ofui_pal_t *pal = ofui_ctx_pal(svc->ctx);
+    if (pal->clipboard_get != NULL &&
+        pal->clipboard_get(pal->backend_data, out_buf, cap) == OFUI_OK) {
+        return OFUI_OK;
     }
     ofui_sv_copy_to_buf(ofui_sv_from_cstr(svc->clipboard), out_buf, cap);
     return OFUI_OK;
@@ -134,12 +185,17 @@ ofui_status_t ofui_svc_timer_set(ofui_services_t *svc,
     if (svc == NULL || interval_ms == 0u) {
         return OFUI_ERR_INVALID_ARG;
     }
+    const ofui_pal_t *pal = ofui_ctx_pal(svc->ctx);
     /* Replace existing timer with same ID if present */
     for (size_t i = 0u; i < OFUI_MAX_TIMERS; i++) {
         if (svc->timers[i].active && svc->timers[i].id == timer_id) {
             svc->timers[i].interval_ms = interval_ms;
             svc->timers[i].accum_ms = 0u;
             svc->timers[i].cb = cb;
+            if (pal->timer_start != NULL) {
+                (void)pal->timer_start(pal->backend_data, timer_id, interval_ms, svc_pal_timer_cb,
+                                       svc);
+            }
             return OFUI_OK;
         }
     }
@@ -151,6 +207,10 @@ ofui_status_t ofui_svc_timer_set(ofui_services_t *svc,
             svc->timers[i].accum_ms = 0u;
             svc->timers[i].cb = cb;
             svc->timers[i].fire_count = 0u;
+            if (pal->timer_start != NULL) {
+                (void)pal->timer_start(pal->backend_data, timer_id, interval_ms, svc_pal_timer_cb,
+                                       svc);
+            }
             return OFUI_OK;
         }
     }
@@ -161,9 +221,13 @@ ofui_status_t ofui_svc_timer_kill(ofui_services_t *svc, int32_t timer_id) {
     if (svc == NULL) {
         return OFUI_ERR_INVALID_ARG;
     }
+    const ofui_pal_t *pal = ofui_ctx_pal(svc->ctx);
     for (size_t i = 0u; i < OFUI_MAX_TIMERS; i++) {
         if (svc->timers[i].active && svc->timers[i].id == timer_id) {
             svc->timers[i].active = false;
+            if (pal->timer_stop != NULL) {
+                (void)pal->timer_stop(pal->backend_data, timer_id);
+            }
             return OFUI_OK;
         }
     }
@@ -184,6 +248,7 @@ uint32_t ofui_svc_timer_tick(ofui_services_t *svc, uint32_t elapsed_ms) {
             svc->timers[i].accum_ms -= svc->timers[i].interval_ms;
             svc->timers[i].fire_count++;
             fired++;
+            ofui_cb_reason_emit(ofui_kv_default_get(), "TIMER");
             (void)ofui_arg_invoke_cb(&svc->timers[i].cb, svc->timers[i].id, NULL);
         }
     }
@@ -203,6 +268,10 @@ void ofui_svc_beep(ofui_services_t *svc) {
         return;
     }
     svc->beep_count++;
+    const ofui_pal_t *pal = ofui_ctx_pal(svc->ctx);
+    if (pal->audio_beep != NULL) {
+        pal->audio_beep(pal->backend_data);
+    }
 }
 
 ofui_status_t ofui_svc_drop_register(ofui_services_t *svc, ofui_arg_t cb) {
@@ -347,6 +416,228 @@ ofui_status_t ofui_svc_profile_parse_ini(ofui_services_t *svc, ofui_str_view_t i
         }
     }
     return OFUI_OK;
+}
+
+/* ---------- Pure C17 RIFF/WAV 16-bit PCM Codec ---------- */
+
+#define OFUI_MAX_WAV_FILES 8u
+
+struct ofui_wav_file {
+    bool in_use;
+    bool writing;
+    FILE *fp;
+    int32_t channels;
+    int32_t sample_rate;
+    uint32_t data_bytes;
+};
+
+static struct ofui_wav_file g_wavs[OFUI_MAX_WAV_FILES];
+
+static void wav_put_u16(uint8_t *p, uint16_t v) {
+    p[0] = (uint8_t)(v & 0xFFu);
+    p[1] = (uint8_t)((v >> 8) & 0xFFu);
+}
+
+static void wav_put_u32(uint8_t *p, uint32_t v) {
+    p[0] = (uint8_t)(v & 0xFFu);
+    p[1] = (uint8_t)((v >> 8) & 0xFFu);
+    p[2] = (uint8_t)((v >> 16) & 0xFFu);
+    p[3] = (uint8_t)((v >> 24) & 0xFFu);
+}
+
+static uint16_t wav_get_u16(const uint8_t *p) {
+    return (uint16_t)((uint16_t)p[0] | ((uint16_t)p[1] << 8));
+}
+
+static uint32_t wav_get_u32(const uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) |
+           ((uint32_t)p[3] << 24);
+}
+
+static void wav_write_header(FILE *fp, int32_t channels, int32_t sample_rate, uint32_t data_bytes) {
+    uint8_t hdr[44];
+    memcpy(hdr + 0, "RIFF", 4u);
+    wav_put_u32(hdr + 4, 36u + data_bytes);
+    memcpy(hdr + 8, "WAVEfmt ", 8u);
+    wav_put_u32(hdr + 16, 16u);
+    wav_put_u16(hdr + 20, 1u);
+    wav_put_u16(hdr + 22, (uint16_t)channels);
+    wav_put_u32(hdr + 24, (uint32_t)sample_rate);
+    uint32_t block_align = (uint32_t)channels * 2u;
+    wav_put_u32(hdr + 28, (uint32_t)sample_rate * block_align);
+    wav_put_u16(hdr + 32, (uint16_t)block_align);
+    wav_put_u16(hdr + 34, 16u);
+    memcpy(hdr + 36, "data", 4u);
+    wav_put_u32(hdr + 40, data_bytes);
+    (void)fwrite(hdr, 1u, sizeof(hdr), fp);
+}
+
+static int32_t wav_alloc_slot(void) {
+    for (size_t i = 0u; i < OFUI_MAX_WAV_FILES; i++) {
+        if (!g_wavs[i].in_use) {
+            return (int32_t)i + 1;
+        }
+    }
+    return 0;
+}
+
+ofui_status_t ofui_wav_open_read(const char *path,
+                                 int32_t *out_channels,
+                                 int32_t *out_samples,
+                                 int32_t *out_sample_rate,
+                                 int32_t *out_handle) {
+    if (path == NULL || out_channels == NULL || out_samples == NULL || out_sample_rate == NULL ||
+        out_handle == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    *out_handle = 0;
+    int32_t h = wav_alloc_slot();
+    if (h == 0) {
+        return OFUI_ERR_STATE;
+    }
+    FILE *fp = fopen(path, "rb");
+    if (fp == NULL) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    uint8_t hdr[44];
+    if (fread(hdr, 1u, sizeof(hdr), fp) != sizeof(hdr) || memcmp(hdr, "RIFF", 4u) != 0 ||
+        memcmp(hdr + 8, "WAVE", 4u) != 0) {
+        fclose(fp);
+        return OFUI_ERR_PARSE;
+    }
+    int32_t ch = (int32_t)wav_get_u16(hdr + 22);
+    int32_t sr = (int32_t)wav_get_u32(hdr + 24);
+    uint32_t dbytes = wav_get_u32(hdr + 40);
+    if (ch < 1 || ch > 2 || sr <= 0) {
+        fclose(fp);
+        return OFUI_ERR_PARSE;
+    }
+    struct ofui_wav_file *wf = &g_wavs[(size_t)(h - 1)];
+    wf->in_use = true;
+    wf->writing = false;
+    wf->fp = fp;
+    wf->channels = ch;
+    wf->sample_rate = sr;
+    wf->data_bytes = dbytes;
+    *out_channels = ch;
+    *out_sample_rate = sr;
+    *out_samples = (int32_t)(dbytes / ((uint32_t)ch * 2u));
+    *out_handle = h;
+    return OFUI_OK;
+}
+
+ofui_status_t ofui_wav_open_write(const char *path,
+                                  int32_t channels,
+                                  int32_t sample_rate,
+                                  int32_t *out_handle) {
+    if (path == NULL || (channels != 1 && channels != 2) || sample_rate <= 0 ||
+        out_handle == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    *out_handle = 0;
+    int32_t h = wav_alloc_slot();
+    if (h == 0) {
+        return OFUI_ERR_STATE;
+    }
+    FILE *fp = fopen(path, "wb");
+    if (fp == NULL) {
+        return OFUI_ERR_BACKEND;
+    }
+    wav_write_header(fp, channels, sample_rate, 0u);
+    struct ofui_wav_file *wf = &g_wavs[(size_t)(h - 1)];
+    wf->in_use = true;
+    wf->writing = true;
+    wf->fp = fp;
+    wf->channels = channels;
+    wf->sample_rate = sample_rate;
+    wf->data_bytes = 0u;
+    *out_handle = h;
+    return OFUI_OK;
+}
+
+ofui_status_t ofui_wav_read(int32_t handle, int16_t *left, int16_t *right, int32_t count) {
+    if (handle < 1 || (size_t)handle > OFUI_MAX_WAV_FILES || left == NULL || count < 0) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    struct ofui_wav_file *wf = &g_wavs[(size_t)(handle - 1)];
+    if (!wf->in_use || wf->writing) {
+        return OFUI_ERR_STATE;
+    }
+    for (int32_t i = 0; i < count; i++) {
+        uint8_t s[2] = {0u, 0u};
+        (void)fread(s, 1u, 2u, wf->fp);
+        int16_t lv = (int16_t)wav_get_u16(s);
+        left[i] = lv;
+        int16_t rv = lv;
+        if (wf->channels == 2) {
+            uint8_t s2[2] = {0u, 0u};
+            (void)fread(s2, 1u, 2u, wf->fp);
+            rv = (int16_t)wav_get_u16(s2);
+        }
+        if (right != NULL) {
+            right[i] = rv;
+        }
+    }
+    return OFUI_OK;
+}
+
+ofui_status_t ofui_wav_write(int32_t handle,
+                             const int16_t *left,
+                             const int16_t *right,
+                             int32_t count) {
+    if (handle < 1 || (size_t)handle > OFUI_MAX_WAV_FILES || left == NULL || count < 0) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    struct ofui_wav_file *wf = &g_wavs[(size_t)(handle - 1)];
+    if (!wf->in_use || !wf->writing) {
+        return OFUI_ERR_STATE;
+    }
+    for (int32_t i = 0; i < count; i++) {
+        uint8_t s[2];
+        wav_put_u16(s, (uint16_t)left[i]);
+        (void)fwrite(s, 1u, 2u, wf->fp);
+        wf->data_bytes += 2u;
+        if (wf->channels == 2) {
+            int16_t rv = (right != NULL) ? right[i] : left[i];
+            wav_put_u16(s, (uint16_t)rv);
+            (void)fwrite(s, 1u, 2u, wf->fp);
+            wf->data_bytes += 2u;
+        }
+    }
+    return OFUI_OK;
+}
+
+ofui_status_t ofui_wav_close(int32_t handle) {
+    if (handle < 1 || (size_t)handle > OFUI_MAX_WAV_FILES) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    struct ofui_wav_file *wf = &g_wavs[(size_t)(handle - 1)];
+    if (!wf->in_use) {
+        return OFUI_ERR_NOT_FOUND;
+    }
+    if (wf->writing) {
+        (void)fseek(wf->fp, 0, SEEK_SET);
+        wav_write_header(wf->fp, wf->channels, wf->sample_rate, wf->data_bytes);
+    }
+    fclose(wf->fp);
+    memset(wf, 0, sizeof(*wf));
+    return OFUI_OK;
+}
+
+ofui_status_t ofui_wav_write_all(const char *path,
+                                 int32_t channels,
+                                 int32_t sample_rate,
+                                 int32_t count,
+                                 const int16_t *left,
+                                 const int16_t *right) {
+    int32_t h = 0;
+    ofui_status_t st = ofui_wav_open_write(path, channels, sample_rate, &h);
+    if (st != OFUI_OK) {
+        return st;
+    }
+    st = ofui_wav_write(h, left, right, count);
+    (void)ofui_wav_close(h);
+    return st;
 }
 
 ofui_services_t *ofui_services_default_get(void) {

@@ -209,6 +209,19 @@ static void cocoa_shutdown(void *backend_data) {
             (void)p;
             st->active_menu_proxy = NULL;
         }
+        for (size_t i = 0u; i < OFUI_COCOA_MAX_TIMERS; i++) {
+            if (st->timers[i] != NULL) {
+                NSTimer *t = (__bridge_transfer NSTimer *)st->timers[i];
+                [t invalidate];
+                st->timers[i] = NULL;
+            }
+            if (st->timer_proxies[i] != NULL) {
+                id tp = (__bridge_transfer id)st->timer_proxies[i];
+                (void)tp;
+                st->timer_proxies[i] = NULL;
+            }
+            st->timer_ids[i] = 0;
+        }
     }
     st->window_count = 0u;
     st->initialized = false;
@@ -1274,6 +1287,279 @@ void ofui_cocoa_simulate_canvas_mouse(uintptr_t ctrl_handle,
     }
 }
 
+@interface OFUITimerProxy : NSObject
+@property (nonatomic, assign) int32_t timerId;
+@property (nonatomic, assign) ofui_timer_fire_fn onFire;
+@property (nonatomic, assign) void *userData;
+- (void)onTimerTick:(NSTimer *)timer;
+@end
+
+@implementation OFUITimerProxy
+- (void)onTimerTick:(NSTimer *)timer {
+    (void)timer;
+    if (self.onFire != NULL) {
+        self.onFire(self.userData, self.timerId);
+    }
+}
+@end
+
+static ofui_status_t cocoa_dialog_msgbox(void *backend_data,
+                                         const char *title,
+                                         const char *body,
+                                         int32_t style,
+                                         int32_t *out_ret) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL || title == NULL || body == NULL || out_ret == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSAlert *alert = [[NSAlert alloc] init];
+        [alert setMessageText:[NSString stringWithUTF8String:title]];
+        [alert setInformativeText:[NSString stringWithUTF8String:body]];
+        if (style == OFUI_MB_YESNO || style == OFUI_MB_YESNOCANCEL) {
+            [alert addButtonWithTitle:@"Yes"];
+            [alert addButtonWithTitle:@"No"];
+        } else {
+            [alert addButtonWithTitle:@"OK"];
+        }
+        if (style == OFUI_MB_OKCANCEL || style == OFUI_MB_YESNOCANCEL) {
+            [alert addButtonWithTitle:@"Cancel"];
+        }
+        NSModalResponse r = st->offscreen_mode ? NSAlertThirdButtonReturn : [alert runModal];
+        bool yn = (style == OFUI_MB_YESNO || style == OFUI_MB_YESNOCANCEL);
+        *out_ret = (r == NSAlertFirstButtonReturn) ? (yn ? OFUI_IDYES : OFUI_IDOK) : ((r == NSAlertSecondButtonReturn && yn) ? OFUI_IDNO : OFUI_IDCANCEL);
+    }
+    return st->offscreen_mode ? OFUI_ERR_NOT_SUPPORTED : OFUI_OK;
+}
+
+static ofui_status_t cocoa_dialog_file(void *backend_data,
+                                       const char *title,
+                                       const char *filter,
+                                       bool save_mode,
+                                       bool dir_only,
+                                       char *out_path,
+                                       size_t cap) {
+    (void)filter;
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL || out_path == NULL || cap == 0u) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    bool ok = false;
+    @autoreleasepool {
+        NSSavePanel *panel = save_mode ? [NSSavePanel savePanel] : [NSOpenPanel openPanel];
+        if (title != NULL && title[0] != '\0') {
+            [panel setTitle:[NSString stringWithUTF8String:title]];
+        }
+        if (!save_mode && dir_only) {
+            NSOpenPanel *op = (NSOpenPanel *)panel;
+            [op setCanChooseFiles:NO];
+            [op setCanChooseDirectories:YES];
+        }
+        NSModalResponse resp = st->offscreen_mode ? NSModalResponseCancel : [panel runModal];
+        ok = (resp == NSModalResponseOK);
+        NSString *p = ok ? [[panel URL] path] : nil;
+        ofui_sv_copy_to_buf(ofui_sv_from_cstr(p != nil ? [p UTF8String] : ""), out_path, cap);
+    }
+    return ok ? OFUI_OK : OFUI_ERR_NOT_SUPPORTED;
+}
+
+static ofui_status_t cocoa_dialog_colour(void *backend_data,
+                                         uint8_t r,
+                                         uint8_t g,
+                                         uint8_t b,
+                                         uint8_t *out_r,
+                                         uint8_t *out_g,
+                                         uint8_t *out_b) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL || out_r == NULL || out_g == NULL || out_b == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSColorPanel *cp = [NSColorPanel sharedColorPanel];
+        NSColor *initCol = [NSColor colorWithSRGBRed:(CGFloat)r / 255.0
+                                               green:(CGFloat)g / 255.0
+                                                blue:(CGFloat)b / 255.0
+                                               alpha:1.0];
+        [cp setColor:initCol];
+        (void)(st->offscreen_mode ? nil : (([cp orderFront:nil]), cp));
+        NSColor *chosen = [[cp color] colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
+        *out_r = (uint8_t)([chosen redComponent] * 255.0);
+        *out_g = (uint8_t)([chosen greenComponent] * 255.0);
+        *out_b = (uint8_t)([chosen blueComponent] * 255.0);
+    }
+    return st->offscreen_mode ? OFUI_ERR_NOT_SUPPORTED : OFUI_OK;
+}
+
+static ofui_status_t cocoa_dialog_font(void *backend_data,
+                                       const char *family,
+                                       double size_pt,
+                                       char *out_family,
+                                       size_t cap,
+                                       double *out_size_pt) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL || out_family == NULL || cap == 0u || out_size_pt == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSFontManager *fm = [NSFontManager sharedFontManager];
+        NSFont *f = [NSFont fontWithName:(family != NULL ? [NSString stringWithUTF8String:family] : @"Helvetica")
+                                    size:(CGFloat)(size_pt > 0.0 ? size_pt : 12.0)];
+        if (f == nil) {
+            f = [NSFont systemFontOfSize:12.0];
+        }
+        [fm setSelectedFont:f isMultiple:NO];
+        (void)(st->offscreen_mode ? nil : (([fm orderFrontFontPanel:nil]), fm));
+        NSFont *sel = [fm selectedFont];
+        ofui_sv_copy_to_buf(ofui_sv_from_cstr([[sel familyName] UTF8String]), out_family, cap);
+        *out_size_pt = (double)[sel pointSize];
+    }
+    return st->offscreen_mode ? OFUI_ERR_NOT_SUPPORTED : OFUI_OK;
+}
+
+static ofui_status_t cocoa_clipboard_set(void *backend_data, const char *text) {
+    if (backend_data == NULL || text == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSPasteboard *pb = [NSPasteboard generalPasteboard];
+        [pb clearContents];
+        [pb setString:[NSString stringWithUTF8String:text] forType:NSPasteboardTypeString];
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_clipboard_get(void *backend_data, char *out_buf, size_t cap) {
+    if (backend_data == NULL || out_buf == NULL || cap == 0u) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    bool found = false;
+    @autoreleasepool {
+        NSPasteboard *pb = [NSPasteboard generalPasteboard];
+        NSString *s = [pb stringForType:NSPasteboardTypeString];
+        found = (s != nil);
+        ofui_sv_copy_to_buf(ofui_sv_from_cstr(found ? [s UTF8String] : ""), out_buf, cap);
+    }
+    return found ? OFUI_OK : OFUI_ERR_NOT_SUPPORTED;
+}
+
+static void cocoa_audio_beep(void *backend_data) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st != NULL) {
+        (void)(st->offscreen_mode ? 0 : (NSBeep(), 1));
+    }
+}
+
+static ofui_status_t cocoa_timer_stop(void *backend_data, int32_t timer_id) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        for (size_t i = 0u; i < OFUI_COCOA_MAX_TIMERS; i++) {
+            if (st->timers[i] != NULL && st->timer_ids[i] == timer_id) {
+                NSTimer *t = (__bridge_transfer NSTimer *)st->timers[i];
+                [t invalidate];
+                st->timers[i] = NULL;
+                id tp = (__bridge_transfer id)st->timer_proxies[i];
+                (void)tp;
+                st->timer_proxies[i] = NULL;
+                st->timer_ids[i] = 0;
+                return OFUI_OK;
+            }
+        }
+    }
+    return OFUI_ERR_NOT_FOUND;
+}
+
+static ofui_status_t cocoa_timer_start(void *backend_data,
+                                       int32_t timer_id,
+                                       uint32_t interval_ms,
+                                       ofui_timer_fire_fn on_fire,
+                                       void *user_data) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL || interval_ms == 0u) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    (void)cocoa_timer_stop(st, timer_id);
+    @autoreleasepool {
+        for (size_t i = 0u; i < OFUI_COCOA_MAX_TIMERS; i++) {
+            if (st->timers[i] == NULL) {
+                OFUITimerProxy *proxy = [[OFUITimerProxy alloc] init];
+                proxy.timerId = timer_id;
+                proxy.onFire = on_fire;
+                proxy.userData = user_data;
+                NSTimer *t = [NSTimer scheduledTimerWithTimeInterval:(double)interval_ms / 1000.0
+                                                              target:proxy
+                                                            selector:@selector(onTimerTick:)
+                                                            userInfo:nil
+                                                             repeats:YES];
+                st->timer_ids[i] = timer_id;
+                st->timers[i] = (__bridge_retained void *)t;
+                st->timer_proxies[i] = (__bridge_retained void *)proxy;
+                return OFUI_OK;
+            }
+        }
+    }
+    return OFUI_ERR_STATE;
+}
+
+void ofui_cocoa_simulate_timer_fire(ofui_cocoa_state_t *st, int32_t timer_id) {
+    if (st == NULL) {
+        return;
+    }
+    @autoreleasepool {
+        for (size_t i = 0u; i < OFUI_COCOA_MAX_TIMERS; i++) {
+            if (st->timer_proxies[i] != NULL && st->timer_ids[i] == timer_id) {
+                OFUITimerProxy *proxy = (__bridge OFUITimerProxy *)st->timer_proxies[i];
+                [proxy onTimerTick:nil];
+                return;
+            }
+        }
+    }
+}
+
+static ofui_status_t cocoa_find_files(void *backend_data,
+                                      const char *dir_path,
+                                      const char *pattern,
+                                      ofui_find_file_fn on_found,
+                                      void *user_data) {
+    if (backend_data == NULL || dir_path == NULL || pattern == NULL || on_found == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSString *nsDir = [NSString stringWithUTF8String:dir_path];
+        NSString *nsPat = [NSString stringWithUTF8String:pattern];
+        NSFileManager *fm = [NSFileManager defaultManager];
+        NSArray<NSString *> *items = [fm contentsOfDirectoryAtPath:nsDir error:nil];
+        if (items == nil) {
+            return OFUI_ERR_NOT_FOUND;
+        }
+        NSPredicate *pred = [NSPredicate predicateWithFormat:@"SELF LIKE[c] %@", nsPat];
+        for (NSString *name in items) {
+            if ([pred evaluateWithObject:name]) {
+                if (!on_found(user_data, dir_path, [name UTF8String])) {
+                    break;
+                }
+            }
+        }
+    }
+    return OFUI_OK;
+}
+
+static ofui_status_t cocoa_open_url(void *backend_data, const char *url) {
+    ofui_cocoa_state_t *st = (ofui_cocoa_state_t *)backend_data;
+    if (st == NULL || url == NULL || url[0] == '\0') {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        NSURL *nsUrl = [NSURL URLWithString:[NSString stringWithUTF8String:url]];
+        if (nsUrl != nil) {
+            (void)(st->offscreen_mode ? YES : [[NSWorkspace sharedWorkspace] openURL:nsUrl]);
+        }
+    }
+    return OFUI_OK;
+}
+
 static void cocoa_ctrl_destroy(void *backend_data, uintptr_t ctrl_handle) {
     if (backend_data == NULL || ctrl_handle == 0u) {
         return;
@@ -1321,6 +1607,17 @@ ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state) {
     pal.canvas_invalidate = cocoa_canvas_invalidate;
     pal.image_load_file = cocoa_image_load_file;
     pal.image_save_file = cocoa_image_save_file;
+    pal.dialog_msgbox = cocoa_dialog_msgbox;
+    pal.dialog_file = cocoa_dialog_file;
+    pal.dialog_colour = cocoa_dialog_colour;
+    pal.dialog_font = cocoa_dialog_font;
+    pal.clipboard_set = cocoa_clipboard_set;
+    pal.clipboard_get = cocoa_clipboard_get;
+    pal.audio_beep = cocoa_audio_beep;
+    pal.timer_start = cocoa_timer_start;
+    pal.timer_stop = cocoa_timer_stop;
+    pal.find_files = cocoa_find_files;
+    pal.open_url = cocoa_open_url;
     pal.control_destroy = cocoa_ctrl_destroy;
     return pal;
 }

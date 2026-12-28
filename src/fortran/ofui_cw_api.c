@@ -41,7 +41,7 @@ typedef struct ofui_cw_api_state {
     int64_t font_id, cur_gr, next_icon;
     double flt_min, flt_max, spin_step, progress, font_rot, font_scale, timer_interval;
     char console_buf[256], tooltip[128], help_text[256], font_name[64];
-    char eb_text[512], eb_file[256], dlg_path[256], svg_path[256];
+    char eb_text[512], eb_file[256], dlg_path[256], svg_path[256], print_path[256];
 } ofui_cw_api_state_t;
 
 static ofui_cw_api_state_t g_cw = {
@@ -595,19 +595,41 @@ void ofui_cw_clear_bitmap(int64_t hdc) {
 }
 
 void ofui_cw_draw_line_between(int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t icol) {
-    ofui_canvas_set_pen(ofui_canvas_default_get(), unpack_rgb(icol), g_cw.line_width, g_cw.line_style != 0); (void)ofui_canvas_draw_line(ofui_canvas_default_get(), x1, y1, x2, y2);
+    ofui_color_t c = unpack_rgb(icol);
+    ofui_canvas_set_pen(ofui_canvas_default_get(), c, g_cw.line_width, g_cw.line_style != 0);
+    (void)ofui_canvas_draw_line(ofui_canvas_default_get(), x1, y1, x2, y2);
+    if (ofui_metafile_default_get()->recording) {
+        (void)ofui_metafile_add_line(ofui_metafile_default_get(), x1, y1, x2, y2, c);
+    }
 }
 
 void ofui_cw_draw_rectangle(int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t icol) {
-    ofui_canvas_set_pen(ofui_canvas_default_get(), unpack_rgb(icol), g_cw.line_width, g_cw.line_style != 0); (void)ofui_canvas_draw_rect(ofui_canvas_default_get(), x1, y1, x2 - x1, y2 - y1);
+    ofui_color_t c = unpack_rgb(icol);
+    ofui_canvas_set_pen(ofui_canvas_default_get(), c, g_cw.line_width, g_cw.line_style != 0);
+    (void)ofui_canvas_draw_rect(ofui_canvas_default_get(), x1, y1, x2 - x1, y2 - y1);
+    if (ofui_metafile_default_get()->recording) {
+        (void)ofui_metafile_add_rect(ofui_metafile_default_get(), x1, y1, x2 - x1, y2 - y1, c,
+                                     false);
+    }
 }
 
 void ofui_cw_draw_filled_rectangle(int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t icol) {
-    ofui_canvas_set_brush(ofui_canvas_default_get(), unpack_rgb(icol), false); (void)ofui_canvas_fill_rect(ofui_canvas_default_get(), x1, y1, x2 - x1, y2 - y1);
+    ofui_color_t c = unpack_rgb(icol);
+    ofui_canvas_set_brush(ofui_canvas_default_get(), c, false);
+    (void)ofui_canvas_fill_rect(ofui_canvas_default_get(), x1, y1, x2 - x1, y2 - y1);
+    if (ofui_metafile_default_get()->recording) {
+        (void)ofui_metafile_add_rect(ofui_metafile_default_get(), x1, y1, x2 - x1, y2 - y1, c,
+                                     true);
+    }
 }
 
 void ofui_cw_draw_ellipse(int32_t xc, int32_t yc, int32_t a, int32_t b, int32_t icol) {
-    ofui_canvas_set_pen(ofui_canvas_default_get(), unpack_rgb(icol), g_cw.line_width, g_cw.line_style != 0); (void)ofui_canvas_draw_ellipse(ofui_canvas_default_get(), xc, yc, a, b);
+    ofui_color_t c = unpack_rgb(icol);
+    ofui_canvas_set_pen(ofui_canvas_default_get(), c, g_cw.line_width, g_cw.line_style != 0);
+    (void)ofui_canvas_draw_ellipse(ofui_canvas_default_get(), xc, yc, a, b);
+    if (ofui_metafile_default_get()->recording) {
+        (void)ofui_metafile_add_ellipse(ofui_metafile_default_get(), xc, yc, a, b, c);
+    }
 }
 
 void ofui_cw_draw_filled_ellipse(int32_t xc, int32_t yc, int32_t a, int32_t b, int32_t icol) {
@@ -631,7 +653,14 @@ void ofui_cw_draw_filled_beziersd(double * x, double * y, int32_t n, int32_t ico
 }
 
 void ofui_cw_draw_characters(const CFI_cdesc_t * str, int32_t ih, int32_t iv, int32_t icol) {
-    char t[256]; ofui_sv_copy_to_buf(ofui_cfi_char_view(str), t, sizeof(t)); ofui_canvas_set_pen(ofui_canvas_default_get(), unpack_rgb(icol), 1, false); (void)ofui_canvas_draw_text(ofui_canvas_default_get(), ih, iv, t);
+    char t[256];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(str), t, sizeof(t));
+    ofui_color_t c = unpack_rgb(icol);
+    ofui_canvas_set_pen(ofui_canvas_default_get(), c, 1, false);
+    (void)ofui_canvas_draw_text(ofui_canvas_default_get(), ih, iv, t);
+    if (ofui_metafile_default_get()->recording) {
+        (void)ofui_metafile_add_text(ofui_metafile_default_get(), ih, iv, t, c);
+    }
 }
 
 void ofui_cw_draw_point(int32_t ih, int32_t iv, int32_t icol) {
@@ -1197,8 +1226,37 @@ int32_t ofui_cw_browse_for_folder1(int64_t hwnd, const CFI_cdesc_t * instr, CFI_
     (void)hwnd; (void)flags; char t[128], out[256]; ofui_sv_copy_to_buf(ofui_cfi_char_view(instr), t, sizeof(t)); (void)ofui_svc_get_directory(ofui_services_default_get(), t, out, sizeof(out)); ofui_cfi_write_char(path, ofui_sv_from_cstr(out)); return 1;
 }
 
+typedef struct cw_find_ctx {
+    ofui_cw_cb_fn cb;
+    int32_t count;
+} cw_find_ctx_t;
+
+static bool cw_on_file_found(void *user_data, const char *dir, const char *file) {
+    cw_find_ctx_t *fc = (cw_find_ctx_t *)user_data;
+    ofui_kv_store_t *kv = ofui_kv_default_get();
+    (void)ofui_kv_set_str(kv, ofui_sv_from_cstr("CHECKING_DIRECTORY"), ofui_sv_from_cstr(dir));
+    (void)ofui_kv_set_str(kv, ofui_sv_from_cstr("FILE_FOUND"), ofui_sv_from_cstr(file));
+    (void)ofui_kv_set_str(kv, ofui_sv_from_cstr("FIND_FILE_CALLBACK_REASON"),
+                          ofui_sv_from_cstr("FILE_FOUND"));
+    fc->count++;
+    return fc->cb != NULL ? (fc->cb() != 0) : true;
+}
+
 int32_t ofui_cw_find_file(const CFI_cdesc_t * dir, const CFI_cdesc_t * fname, ofui_cw_cb_fn cb) {
-    (void)ofui_kv_set_str(ofui_kv_default_get(), ofui_sv_from_cstr("CHECKING_DIRECTORY"), ofui_cfi_char_view(dir)); (void)ofui_kv_set_str(ofui_kv_default_get(), ofui_sv_from_cstr("FILE_FOUND"), ofui_cfi_char_view(fname)); (void)cb; return 0;
+    char d[256], p[128];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(dir), d, sizeof(d));
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(fname), p, sizeof(p));
+    (void)ofui_kv_set_str(ofui_kv_default_get(), ofui_sv_from_cstr("CHECKING_DIRECTORY"),
+                          ofui_sv_from_cstr(d));
+    (void)ofui_kv_set_str(ofui_kv_default_get(), ofui_sv_from_cstr("FILE_FOUND"),
+                          ofui_sv_from_cstr(p));
+    const ofui_pal_t *pal = ofui_ctx_pal(ofui_ctx_default_get());
+    if (pal->find_files != NULL) {
+        cw_find_ctx_t fc = {cb, 0};
+        (void)pal->find_files(pal->backend_data, d, p, cw_on_file_found, &fc);
+        return fc.count;
+    }
+    return 0;
 }
 
 void ofui_cw_set_open_dialog_path(const CFI_cdesc_t * path) {
@@ -1274,47 +1332,73 @@ void ofui_cw_set_sound_sample_rate(int32_t rate) {
 }
 
 int64_t ofui_cw_open_wav_file_read(const CFI_cdesc_t * f, int32_t * nc, int32_t * ns, int32_t * sr) {
-    (void)ofui_cfi_char_view(f); *nc = 2; *ns = 0; *sr = g_cw.sample_rate; return 1;
+    char p[256];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(f), p, sizeof(p));
+    int32_t h = 0;
+    *nc = 2; *ns = 0; *sr = g_cw.sample_rate;
+    return (ofui_wav_open_read(p, nc, ns, sr, &h) == OFUI_OK) ? (int64_t)h : 0;
 }
 
 int64_t ofui_cw_open_wav_file_write(const CFI_cdesc_t * f, int32_t nc, int32_t sr) {
-    (void)ofui_cfi_char_view(f); (void)nc; g_cw.sample_rate = sr; return 1;
+    char p[256];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(f), p, sizeof(p));
+    g_cw.sample_rate = sr;
+    int32_t h = 0;
+    return (ofui_wav_open_write(p, nc, sr, &h) == OFUI_OK) ? (int64_t)h : 0;
 }
 
 void ofui_cw_close_wav_file(int64_t h) {
-    (void)h; g_cw.wav_ops++;
+    (void)ofui_wav_close((int32_t)h);
+    g_cw.wav_ops++;
 }
 
 void ofui_cw_wav_file_read(int64_t h, int16_t * l, int16_t * r, int32_t n) {
-    (void)h; for (int i = 0; i < n; i++) { l[i] = 0; r[i] = 0; }
+    (void)ofui_wav_read((int32_t)h, l, r, n);
 }
 
 void ofui_cw_wav_file_write(int64_t h, int16_t * l, int16_t * r, int32_t n) {
-    (void)h; (void)l; (void)r; (void)n; g_cw.wav_ops++;
+    (void)ofui_wav_write((int32_t)h, l, r, n);
+    g_cw.wav_ops++;
 }
 
 void ofui_cw_write_wav_file(const CFI_cdesc_t * f, int32_t ch, int32_t n, int16_t * l, int16_t * r) {
-    (void)ofui_cfi_char_view(f); (void)ch; (void)n; (void)l; (void)r; g_cw.wav_ops++;
+    char p[256];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(f), p, sizeof(p));
+    (void)ofui_wav_write_all(p, ch, g_cw.sample_rate, n, l, r);
+    g_cw.wav_ops++;
 }
 
 int32_t ofui_cw_open_printer(int32_t uid) {
-    (void)uid; ofui_printer_default_reset(); (void)ofui_printer_default_get(); return 1;
+    (void)uid;
+    g_cw.print_path[0] = '\0';
+    ofui_printer_default_reset();
+    (void)ofui_printer_default_get();
+    return 1;
 }
 
 int32_t ofui_cw_open_printer1(int32_t uid) {
-    (void)uid; ofui_printer_default_reset(); (void)ofui_printer_default_get(); return 1;
+    return ofui_cw_open_printer(uid);
 }
 
 int32_t ofui_cw_open_printer_to_file(int32_t uid, const CFI_cdesc_t * fname) {
-    (void)uid; (void)ofui_cfi_char_view(fname); ofui_printer_default_reset(); (void)ofui_printer_default_get(); return 1;
+    (void)uid;
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(fname), g_cw.print_path, sizeof(g_cw.print_path));
+    ofui_printer_default_reset();
+    (void)ofui_printer_default_get();
+    return 1;
 }
 
 int32_t ofui_cw_open_printer1_to_file(int32_t uid, const CFI_cdesc_t * fname) {
-    (void)uid; (void)ofui_cfi_char_view(fname); ofui_printer_default_reset(); (void)ofui_printer_default_get(); return 1;
+    return ofui_cw_open_printer_to_file(uid, fname);
 }
 
 int32_t ofui_cw_close_printer(int32_t uid) {
-    (void)uid; return ofui_printer_close(ofui_printer_default_get()) == OFUI_OK ? 1 : 0;
+    (void)uid;
+    if (g_cw.print_path[0] != '\0') {
+        (void)ofui_metafile_export_pdf(ofui_metafile_default_get(), g_cw.print_path);
+        g_cw.print_path[0] = '\0';
+    }
+    return ofui_printer_close(ofui_printer_default_get()) == OFUI_OK ? 1 : 0;
 }
 
 int32_t ofui_cw_close_printer_only(int32_t uid) {

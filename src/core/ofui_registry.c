@@ -2,6 +2,10 @@
 
 #include <string.h>
 
+#include "ofui/editor.h"
+#include "ofui/gl_print.h"
+#include "ofui/services.h"
+
 /* All 132 cross-platform official ClearWin+ %xx format codes */
 static const ofui_fmt_spec_t k_official_formats[] = {
     {"ac", OFUI_FMT_CHROME, "Accelerator Key"},
@@ -461,7 +465,8 @@ int32_t ofui_std_cb_invoke(ofui_kv_store_t *store,
     }
     if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("EXIT")) ||
         ofui_sv_equals_ci(base, ofui_sv_from_cstr("CONFIRM_EXIT")) ||
-        ofui_sv_equals_ci(base, ofui_sv_from_cstr("STOP"))) {
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("STOP")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("FATAL"))) {
         ofui_cb_reason_emit(store, "WINDOW_CLOSE");
         return 0;
     }
@@ -485,9 +490,94 @@ int32_t ofui_std_cb_invoke(ofui_kv_store_t *store,
         *io_dbl = 1.0;
         return 1;
     }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("BEEP")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("SOUND"))) {
+        ofui_svc_beep(ofui_services_default_get());
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("COPY")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("COPY_TEXT")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("CUT"))) {
+        char buf[512];
+        ofui_editor_t *ed = ofui_editor_default_get();
+        (void)ofui_editor_get_text(ed, buf, sizeof(buf));
+        (void)ofui_svc_clipboard_set(ofui_services_default_get(), buf);
+        if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("CUT"))) {
+            ofui_editor_delete_lines(ed, ed->line_count);
+        }
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("PASTE"))) {
+        char buf[512];
+        (void)ofui_svc_clipboard_get(ofui_services_default_get(), buf, sizeof(buf));
+        ofui_editor_insert(ofui_editor_default_get(), buf);
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("EDIT_UNDO"))) {
+        ofui_editor_undo(ofui_editor_default_get());
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("SELECT_ALL"))) {
+        ofui_editor_move_tof(ofui_editor_default_get());
+        ofui_editor_mark_open(ofui_editor_default_get(), false);
+        ofui_editor_move_bof(ofui_editor_default_get());
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("EDIT_FILE")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("EDIT_FILE_OPEN")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("EDIT_FILE_SAVE")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("EDIT_FILE_SAVE_AS"))) {
+        ofui_cb_reason_emit(store, "FILE_OPEN");
+        return 1;
+    }
     if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("FILE_OPENR")) ||
         ofui_sv_equals_ci(base, ofui_sv_from_cstr("FILE_OPENW"))) {
+        char path[256];
+        (void)ofui_svc_get_file_name(ofui_services_default_get(), "File", "*.*",
+                                     ofui_sv_equals_ci(base, ofui_sv_from_cstr("FILE_OPENW")),
+                                     path, sizeof(path));
         ofui_cb_reason_emit(store, "FILE_OPEN");
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("PRINTER_OPEN")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("PRINTER_OPEN1")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("GPRINTER_OPEN")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("PRINTER_SELECT")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("PRINTER_SETUP"))) {
+        (void)ofui_printer_default_get();
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("PRINT_ABORT"))) {
+        (void)ofui_printer_close(ofui_printer_default_get());
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("HELP_CONTENTS")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("HELP_LOOKUP")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("ABOUT")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("TEXT")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("TEXT_HISTORY"))) {
+        (void)ofui_svc_win_help(ofui_services_default_get(), "ClearWin+", "Contents");
+        ofui_cb_reason_emit(store, "HYPERTEXT_CHANGE");
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("INTERNET_HYPERLINK"))) {
+        char url[256];
+        ofui_kv_get_str(store, ofui_sv_from_cstr("CURRENT_URL"), url, sizeof(url));
+        const ofui_pal_t *pal = ofui_ctx_pal(ofui_ctx_default_get());
+        if (pal->open_url != NULL && url[0] != '\0') {
+            (void)pal->open_url(pal->backend_data, url);
+        }
+        ofui_cb_reason_emit(store, "HYPERTEXT_LINK");
+        return 1;
+    }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("MINIMISE")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("MAXIMISE")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("RESTORE")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("SUPER_MAXIMISE")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("CASCADE")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("TILE_HORIZONTALLY")) ||
+        ofui_sv_equals_ci(base, ofui_sv_from_cstr("TILE_VERTICALLY"))) {
+        ofui_cb_reason_emit(store, "RESIZE");
         return 1;
     }
     if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("+"))) {

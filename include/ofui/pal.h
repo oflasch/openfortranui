@@ -171,6 +171,49 @@ typedef ofui_status_t (*ofui_pal_image_save_fn)(void *backend_data,
                                                 int32_t width,
                                                 int32_t height,
                                                 const char *format);
+typedef void (*ofui_timer_fire_fn)(void *user_data, int32_t timer_id);
+typedef bool (*ofui_find_file_fn)(void *user_data, const char *dir, const char *file);
+
+typedef ofui_status_t (*ofui_pal_dialog_msgbox_fn)(void *backend_data,
+                                                   const char *title,
+                                                   const char *body,
+                                                   int32_t style,
+                                                   int32_t *out_ret);
+typedef ofui_status_t (*ofui_pal_dialog_file_fn)(void *backend_data,
+                                                 const char *title,
+                                                 const char *filter,
+                                                 bool save_mode,
+                                                 bool dir_only,
+                                                 char *out_path,
+                                                 size_t cap);
+typedef ofui_status_t (*ofui_pal_dialog_colour_fn)(void *backend_data,
+                                                   uint8_t r,
+                                                   uint8_t g,
+                                                   uint8_t b,
+                                                   uint8_t *out_r,
+                                                   uint8_t *out_g,
+                                                   uint8_t *out_b);
+typedef ofui_status_t (*ofui_pal_dialog_font_fn)(void *backend_data,
+                                                 const char *family,
+                                                 double size_pt,
+                                                 char *out_family,
+                                                 size_t cap,
+                                                 double *out_size_pt);
+typedef ofui_status_t (*ofui_pal_clipboard_set_fn)(void *backend_data, const char *text);
+typedef ofui_status_t (*ofui_pal_clipboard_get_fn)(void *backend_data, char *out_buf, size_t cap);
+typedef void (*ofui_pal_audio_beep_fn)(void *backend_data);
+typedef ofui_status_t (*ofui_pal_timer_start_fn)(void *backend_data,
+                                                 int32_t timer_id,
+                                                 uint32_t interval_ms,
+                                                 ofui_timer_fire_fn on_fire,
+                                                 void *user_data);
+typedef ofui_status_t (*ofui_pal_timer_stop_fn)(void *backend_data, int32_t timer_id);
+typedef ofui_status_t (*ofui_pal_find_files_fn)(void *backend_data,
+                                                const char *dir_path,
+                                                const char *pattern,
+                                                ofui_find_file_fn on_found,
+                                                void *user_data);
+typedef ofui_status_t (*ofui_pal_open_url_fn)(void *backend_data, const char *url);
 typedef void (*ofui_pal_ctrl_destroy_fn)(void *backend_data, uintptr_t ctrl_handle);
 
 struct ofui_pal {
@@ -207,6 +250,17 @@ struct ofui_pal {
     ofui_pal_canvas_invalidate_fn canvas_invalidate;
     ofui_pal_image_load_fn image_load_file;
     ofui_pal_image_save_fn image_save_file;
+    ofui_pal_dialog_msgbox_fn dialog_msgbox;
+    ofui_pal_dialog_file_fn dialog_file;
+    ofui_pal_dialog_colour_fn dialog_colour;
+    ofui_pal_dialog_font_fn dialog_font;
+    ofui_pal_clipboard_set_fn clipboard_set;
+    ofui_pal_clipboard_get_fn clipboard_get;
+    ofui_pal_audio_beep_fn audio_beep;
+    ofui_pal_timer_start_fn timer_start;
+    ofui_pal_timer_stop_fn timer_stop;
+    ofui_pal_find_files_fn find_files;
+    ofui_pal_open_url_fn open_url;
     ofui_pal_ctrl_destroy_fn control_destroy;
 };
 

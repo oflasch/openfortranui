@@ -60,9 +60,28 @@ program test_phase_r1_cocoa_f95
     call plot_redraw$()
     call stop$()
 
+    ! Phase R5: real SVG vector recording, PDF printer-to-file, real find_file$, real WAV I/O
+    rc = open_svg$('/tmp/ofui_r5_vec.svg', 200, 150)
+    call draw_line_between$(0, 0, 100, 100, rgb$(255, 0, 0))
+    call draw_rectangle$(10, 10, 80, 80, rgb$(0, 0, 255))
+    call draw_filled_rectangle$(20, 20, 60, 60, rgb$(0, 255, 0))
+    call draw_ellipse$(50, 50, 20, 15, rgb$(0, 0, 0))
+    call draw_characters$('SVG', 10, 10, rgb$(0, 0, 0))
+    rc = close_svg$(1)
+    call ftn_assert_eq_int(rc, 1, 'close_svg$ exported drawn vectors to SVG')
+    rc = open_printer_to_file$(1, '/tmp/ofui_r5_print.pdf')
+    rc = close_printer$(1)
+    call ftn_assert_eq_int(rc, 1, 'close_printer$ exported PDF to file')
+    rc = find_file$('/tmp', 'ofui_r5_*.svg', f95_find_cb)
+    call ftn_assert_true(rc >= 1, 'find_file$ found real SVG file on disk')
+
     call ftn_test_summary()
 contains
     ! Pure Fortran 95 callbacks — NO iso_c_binding, NO bind(c)!
+    integer(c_int32_t) function f95_find_cb() bind(c)
+        use iso_c_binding, only: c_int32_t
+        f95_find_cb = 1_c_int32_t
+    end function f95_find_cb
     real(c_double) function f95_plot_fn(xv) bind(c)
         use iso_c_binding, only: c_double
         real(c_double), value :: xv

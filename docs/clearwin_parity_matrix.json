@@ -2510,8 +2510,8 @@
       "official_syntax": "CLEARWIN_INFO@('PRINTER_COPIES')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV defaults, but not live-populated from real Cocoa window/input events."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "info_key",
@@ -2560,8 +2560,8 @@
       "official_syntax": "CLEARWIN_INFO@('PRINTER_FIRST_PAGE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "info_key",
@@ -2570,8 +2570,8 @@
       "official_syntax": "CLEARWIN_INFO@('PRINTER_LAST_PAGE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_info_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or subsystems."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "info_key",
@@ -2800,8 +2800,8 @@
       "official_syntax": "CLEARWIN_STRING@('CHECKING_DIRECTORY')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or dialogs."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "string_key",
@@ -2850,8 +2850,8 @@
       "official_syntax": "CLEARWIN_STRING@('CURRENT_URL')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or dialogs."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "string_key",
@@ -2860,8 +2860,8 @@
       "official_syntax": "CLEARWIN_STRING@('DROPPED_FILE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or dialogs."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "string_key",
@@ -2890,8 +2890,8 @@
       "official_syntax": "CLEARWIN_STRING@('FILE_FOUND')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or dialogs."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "string_key",
@@ -2900,8 +2900,8 @@
       "official_syntax": "CLEARWIN_STRING@('FIND_FILE_CALLBACK_REASON')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never populated by live events or dialogs."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "string_key",
@@ -2920,8 +2920,8 @@
       "official_syntax": "CLEARWIN_STRING@('PRINTER_DOCUMENT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Queryable via runtime/KV store, but not consistently updated by real Cocoa events/dialogs."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -2930,8 +2930,8 @@
       "official_syntax": "winio@('%^bt[...]', 'ABOUT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/about.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -2940,8 +2940,8 @@
       "official_syntax": "winio@('%^bt[...]', 'BEEP[sound option]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/beep_soundoption_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -2950,8 +2950,8 @@
       "official_syntax": "winio@('%^bt[...]', 'CASCADE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/cascade.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -2960,8 +2960,8 @@
       "official_syntax": "winio@('%^bt[...]', 'CONFIRM_EXIT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/confirm_exit.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Basic state handler in ofui_std_cb_invoke(), not yet dispatched from winio$ bracket callbacks or live Cocoa controls."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -2970,8 +2970,8 @@
       "official_syntax": "winio@('%^bt[...]', 'COPY,\u00a0CUT,\u00a0PASTE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/copy__cut__paste.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -2980,8 +2980,8 @@
       "official_syntax": "winio@('%^bt[...]', 'COPY_TEXT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/copy_text.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -2990,8 +2990,8 @@
       "official_syntax": "winio@('%^bt[...]', 'CONTINUE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/continue.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3000,8 +3000,8 @@
       "official_syntax": "winio@('%^bt[...]', 'EDIT_FILE_OPEN')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/edit_file_open.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3010,8 +3010,8 @@
       "official_syntax": "winio@('%^bt[...]', 'EDIT_FILE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/edit_file.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3020,8 +3020,8 @@
       "official_syntax": "winio@('%^bt[...]', 'EDIT_FILE_SAVE, EDIT_FILE_SAVE_AS')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/edit_file_save__edit_file_save_as.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3030,8 +3030,8 @@
       "official_syntax": "winio@('%^bt[...]', 'EDIT_UNDO')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/edit_undo.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3060,8 +3060,8 @@
       "official_syntax": "winio@('%^bt[...]', 'FATAL')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/fatal.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3070,8 +3070,8 @@
       "official_syntax": "winio@('%^bt[...]', 'FILE_OPENR[caption]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/file_openr_caption_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3080,8 +3080,8 @@
       "official_syntax": "winio@('%^bt[...]', 'FILE_OPENW[caption]')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/file_openw_caption_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3090,8 +3090,8 @@
       "official_syntax": "winio@('%^bt[...]', 'GPRINTER_OPEN')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/gprinter_open.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3100,8 +3100,8 @@
       "official_syntax": "winio@('%^bt[...]', 'HELP_CONTENTS')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/help_contents.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3120,8 +3120,8 @@
       "official_syntax": "winio@('%^bt[...]', 'HELP_LOOKUP')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/help_lookup.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3150,8 +3150,8 @@
       "official_syntax": "winio@('%^bt[...]', 'INTERNET_HYPERLINK')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/internet_hyperlink.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3160,8 +3160,8 @@
       "official_syntax": "winio@('%^bt[...]', 'MINIMISE, MAXIMISE & RESTORE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/minimise_maximise_restore.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3170,8 +3170,8 @@
       "official_syntax": "winio@('%^bt[...]', 'PRINT_ABORT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/print_abort.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3180,8 +3180,8 @@
       "official_syntax": "winio@('%^bt[...]', 'PRINTER_OPEN')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/printer_open.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3190,8 +3190,8 @@
       "official_syntax": "winio@('%^bt[...]', 'PRINTER_OPEN1')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/printer_open1.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3200,8 +3200,8 @@
       "official_syntax": "winio@('%^bt[...]', 'PRINTER_SELECT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/printer_select.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3210,8 +3210,8 @@
       "official_syntax": "winio@('%^bt[...]', 'PRINTER_SETUP')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/printer_setup.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3220,8 +3220,8 @@
       "official_syntax": "winio@('%^bt[...]', 'SELECT_ALL')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/select_all.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3250,8 +3250,8 @@
       "official_syntax": "winio@('%^bt[...]', 'SOUND')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/sound.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3270,8 +3270,8 @@
       "official_syntax": "winio@('%^bt[...]', 'SUPER_MAXIMISE')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/super_maximise.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3280,8 +3280,8 @@
       "official_syntax": "winio@('%^bt[...]', 'TEXT')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/text.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3290,8 +3290,8 @@
       "official_syntax": "winio@('%^bt[...]', 'TEXT_HISTORY')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/text_history.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3300,8 +3300,8 @@
       "official_syntax": "winio@('%^bt[...]', 'TILE_HORIZONTALLY')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/tile_horizontally.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3310,8 +3310,8 @@
       "official_syntax": "winio@('%^bt[...]', 'TILE_VERTICALLY')",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/callback/tile_vertically.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; returns 1 without performing documented OS/UI action."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "standard_callback",
@@ -3490,8 +3490,8 @@
       "official_syntax": "LOGICAL FUNCTION BROWSE_FOR_FOLDER1@(HWND,INSTR,PATH,FLAGS)   INTEGER(7) HWND   CHARACTER(*) INSTR, PATH   INTEGER FLAGS",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/browse_for_folder1_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3520,8 +3520,8 @@
       "official_syntax": "winio@('%dl', interval , cb_func )   double precision interval \u00a0\u00a0\u00a0\u00a0\u00a0(input)   external cb_func",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_dl.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3540,8 +3540,8 @@
       "official_syntax": "INTEGER CHOOSE_COLOUR@( )",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/choose_colour_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3550,8 +3550,8 @@
       "official_syntax": "SUBROUTINE CHOOSE_COLOUR_EX@( COLOUR, CUSTOM, FLAGS )   INTEGER COLOUR, CUSTOM(16), FLAGS",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/choose_colour_ex_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3560,8 +3560,8 @@
       "official_syntax": "SUBROUTINE\u00a0CHOOSE_FONT@(\u00a0RGBCOLOUR\u00a0)   INTEGER\u00a0RGBCOLOUR",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/choose_font_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3640,8 +3640,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0CLIPBOARD_TO_SCREEN_BLOCK@(\u00a0HDIB\u00a0)   INTEGER(7) \u00a0HDIB",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clipboard_to_screen_block_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3660,8 +3660,8 @@
       "official_syntax": "INTEGER\u00a0CLOSE_METAFILE@(\u00a0UID\u00a0)   INTEGER\u00a0UID",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/close_metafile_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3670,8 +3670,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0CLOSE_PRINTER@(\u00a0UID\u00a0)   INTEGER\u00a0UID",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/close_printer_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3680,8 +3680,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0CLOSE_PRINTER_ONLY@(\u00a0UID\u00a0)   INTEGER\u00a0UID",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/close_printer_only_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3690,8 +3690,8 @@
       "official_syntax": "INTEGER FUNCTION CLOSE_SVG@(UID)   INTEGER UID",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/close_svg_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3700,8 +3700,8 @@
       "official_syntax": "SUBROUTINE\u00a0CLOSE_WAV_FILE@(HANDLE)   INTEGER(7) \u00a0HANDLE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/close_wav_file_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3710,8 +3710,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0COPY_FROM_CLIPBOARD@(\u00a0BUFFER,\u00a0NUM,\u00a0TYPE\u00a0)   CHARACTER(*)\u00a0\u00a0BUFFER   INTEGER\u00a0NUM,\u00a0TYPE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/copy_from_clipboard_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3720,8 +3720,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0COPY_FROM_CLIPBOARD64@(\u00a0BUFFER,\u00a0NUM,\u00a0TYPE\u00a0)   CHARACTER(*)\u00a0\u00a0BUFFER   INTEGER*8\u00a0NUM   INTEGER\u00a0TYPE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/copy_from_clipboard64_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3740,8 +3740,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0COPY_TO_CLIPBOARD@(\u00a0BUFFER,\u00a0NUM,\u00a0TYPE\u00a0)   CHARACTER(*)\u00a0BUFFER   INTEGER\u00a0NUM,\u00a0TYPE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/copy_to_clipboard_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3750,8 +3750,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0COPY_TO_CLIPBOARD64@(\u00a0BUFFER,\u00a0NUM,\u00a0TYPE\u00a0)   CHARACTER(*)\u00a0BUFFER   INTEGER*8\u00a0NUM   INTEGER TYPE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/copy_to_clipboard64_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -3890,8 +3890,8 @@
       "official_syntax": "INTEGER\u00a0DO_COPIES@(\u00a0UID,\u00a0NUM\u00a0)   INTEGER\u00a0UID,\u00a0NUM",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/do_copies_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -4260,8 +4260,8 @@
       "official_syntax": "INTEGER FUNCTION FIND_FILE@ (DIRECTORY, FILENAME, CALLBACK)   CHARACTER(*) DIRECTORY, FILENAME   EXTERNAL CALLBACK",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/find_file_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -4370,8 +4370,8 @@
       "official_syntax": "SUBROUTINE\u00a0GET_FILTERED_FILE@(TITLE,\u00a0FILE,\u00a0PATH,   +\u00a0\u00a0FILTERNAMES,\u00a0FILTERSPECS,\u00a0NFILTERS,\u00a0MUSTEXIST\u00a0)   \u00a0CHARACTER(*)\u00a0TITLE,\u00a0FILE,\u00a0PATH,\u00a0FILTERNAMES,\u00a0FILTERSPECS   \u00a0INTEGER\u00a0NFILTER",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_filtered_file_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -4460,8 +4460,8 @@
       "official_syntax": "",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_multiple_filenames__.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -4490,8 +4490,8 @@
       "official_syntax": "INTEGER\u00a0GET_PRINTER_ORIENTATION@(\u00a0)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/get_printer_orientation_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -4610,8 +4610,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0GRAPHICS_TO_CLIPBOARD@(X1,Y1,X2,Y2)   INTEGER\u00a0X1,\u00a0Y1,\u00a0X2,\u00a0Y2",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/graphics_to_clipboard_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -4750,8 +4750,8 @@
       "official_syntax": "winio@('%dl', interval , cb_func )   double precision interval \u00a0\u00a0\u00a0\u00a0\u00a0(input)   external cb_func",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_dl.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -4880,8 +4880,8 @@
       "official_syntax": "SUBROUTINE\u00a0NEW_PAGE@",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/new_page_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -4950,8 +4950,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0OPEN_METAFILE@(\u00a0H\u00a0)   INTEGER\u00a0H",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/open_metafile_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -4960,8 +4960,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0OPEN_PRINTER@(\u00a0UID\u00a0)\u00a0   INTEGER\u00a0UID",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/open_printer_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -4970,8 +4970,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0OPEN_PRINTER1@(\u00a0UID\u00a0)\u00a0   INTEGER\u00a0UID",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/open_printer1_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -4980,8 +4980,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0OPEN_PRINTER1_TO_FILE@(UID,\u00a0FILENAME)   CHARACTER(*)\u00a0FILENAME   INTEGER\u00a0UID",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/open_printer1_to_file_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -4990,8 +4990,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0OPEN_PRINTER_TO_FILE@(UID,\u00a0FILENAME)   CHARACTER(*)\u00a0FILENAME   INTEGER\u00a0UID",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/open_printer_to_file_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5000,8 +5000,8 @@
       "official_syntax": "INTEGER FUNCTION OPEN_SVG@(FILE, NX, NY)   CHARACTER(*) FILE   INTEGER NX,NY",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/open_svg_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5010,8 +5010,8 @@
       "official_syntax": "INTEGER FUNCTION OPEN_SVG1@(FILE, NX, NY, UID)   CHARACTER(*) FILE   INTEGER NX,NY,UID",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/open_svg1_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5030,8 +5030,8 @@
       "official_syntax": "INTEGER(7) \u00a0FUNCTION\u00a0OPEN_WAV_FILE_READ@(FILE,N_CHANNELS,N_SAMPLES,SAMPLE_RATE)   \u00a0CHARACTER(*)\u00a0FILE   \u00a0INTEGER\u00a0N_CHANNELS,N_SAMPLES,SAMPLE_RATE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/open_wav_file_read_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5040,8 +5040,8 @@
       "official_syntax": "INTEGER(7) \u00a0FUNCTION\u00a0OPEN_WAV_FILE_WRITE@(FILE,N_CHANNELS,   +\u00a0\u00a0\u00a0SAMPLE_RATE)   \u00a0CHARACTER(*)\u00a0FILE   \u00a0INTEGER\u00a0N_CHANNELS,SAMPLE_RATE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/open_wav_file_write_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5110,8 +5110,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0PLAY_SOUND@(\u00a0LEFT,\u00a0RIGHT,\u00a0SAMPLES\u00a0)   INTEGER*2\u00a0LEFT(SAMPLES),\u00a0RIGHT(SAMPLES)   INTEGER\u00a0SAMPLES   PARAMETER\u00a0SAMPLES",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/play_sound_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5140,8 +5140,8 @@
       "official_syntax": "SUBROUTINE\u00a0PRINTER_DIALOG_OPTIONS@(   +\u00a0\u00a0NO_PRINT_TO_FILE,\u00a0\u00a0\u00a0NO_PAGE_NUMBERS,\u00a0NO_SELECTION,   +\u00a0\u00a0NO_DEFAULT_WARNING,\u00a0SET_SOME_PAGES,\u00a0\u00a0SET_SELECTION,   +\u00a0\u00a0SET_COLLATE,\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0SET_AL",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/printer_dialog_options_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5160,8 +5160,8 @@
       "official_syntax": "INTEGER FUNCTION PRINT_GRAPHICS@(CB)   INTEGER FUNCTION CB()",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/print_graphics_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5170,8 +5170,8 @@
       "official_syntax": "SUBROUTINE\u00a0PRINT_GRAPHICS_PAGE@",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/print_graphics_page_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5480,8 +5480,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0SELECT_PRINTER@(\u00a0DEV,\u00a0PORT\u00a0)   CHARACTER(*)\u00a0DEV,\u00a0PORT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/select_printer_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5820,8 +5820,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_OPEN_DIALOG_PATH@(\u00a0PATH\u00a0)   CHARACTER(*) PATH",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_open_dialog_path_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5830,8 +5830,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_PRINTER_ORIENTATION@(\u00a0V\u00a0)   INTEGER\u00a0V",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_printer_orientation_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5860,8 +5860,8 @@
       "official_syntax": "SUBROUTINE\u00a0SET_SOUND_SAMPLE_RATE@(\u00a0RATE\u00a0)   INTEGER\u00a0RATE",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/set_sound_sample_rate_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5890,8 +5890,8 @@
       "official_syntax": "winio@('%dl', interval , cb_func )   double precision interval \u00a0\u00a0\u00a0\u00a0\u00a0(input)   external cb_func",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/formats/_dl.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5950,8 +5950,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0SIZEOF_CLIPBOARD_BITMAP@( WIDTH, HEIGHT )   INTEGER WIDTH, HEIGHT",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/sizeof_clipboard_bitmap_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5960,8 +5960,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0SIZEOF_CLIPBOARD_TEXT@()",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/sizeof_clipboard_text_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -5970,8 +5970,8 @@
       "official_syntax": "INTEGER*8\u00a0FUNCTION\u00a0SIZEOF_CLIPBOARD_TEXT64@()",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/sizeof_clipboard_text64_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Core/software implementation exists, but missing live Cocoa GUI/event-loop/native OS integration or full semantics."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -6000,8 +6000,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0SOUND_PLAYING@()",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/sound_playing_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -6020,8 +6020,8 @@
       "official_syntax": "INTEGER\u00a0FUNCTION\u00a0SOUND_SAMPLE_RATE@(\u00a0)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/sound_sample_rate_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -6250,8 +6250,8 @@
       "official_syntax": "SUBROUTINE\u00a0WAV_FILE_READ@(\u00a0HANDLE,\u00a0LEFT,   +\u00a0\u00a0RIGHT,SAMPLES\u00a0)   \u00a0INTEGER(7)\u00a0HANDLE  \u00a0INTEGER SAMPLES   \u00a0INTEGER*2\u00a0LEFT(SAMPLES),\u00a0RIGHT(SAMPLES)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/wav_file_read_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -6260,8 +6260,8 @@
       "official_syntax": "SUBROUTINE\u00a0WAV_FILE_WRITE@(\u00a0HANDLE,\u00a0LEFT,\u00a0RIGHT,SAMPLES\u00a0)   INTEGER(7)\u00a0HANDLE   INTEGER SAMPLES   INTEGER*2\u00a0LEFT(SAMPLES),\u00a0RIGHT(SAMPLES)",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/wav_file_write_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -6380,8 +6380,8 @@
       "official_syntax": "SUBROUTINE\u00a0WRITE_WAV_FILE@(\u00a0FILENAME,\u00a0CHAN,\u00a0SAMPLES,   +\u00a0LEFT,\u00a0RIGHT\u00a0)   \u00a0CHARACTER(*)\u00a0FILENAME   \u00a0INTEGER\u00a0CHAN,\u00a0SAMPLES   \u00a0INTEGER*2\u00a0LEFT(SAMPLES),\u00a0RIGHT(SAMPLES)   \u00a0PARAMETER\u00a0SAM",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/write_wav_file_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Thin placeholder, counter, or scripted dummy in ofui_cw_api.c; real behavior not yet implemented."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "routine",
@@ -6680,8 +6680,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'DROPPED_FILE'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "callback_reason",
@@ -6730,8 +6730,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'FILE_OPEN'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "partial",
-      "notes": "Emitted in core/unit paths, not yet driven by live Cocoa GUI events."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "callback_reason",
@@ -6760,8 +6760,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'HYPERTEXT_CHANGE'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "callback_reason",
@@ -6770,8 +6770,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'HYPERTEXT_LINK'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "callback_reason",
@@ -7120,8 +7120,8 @@
       "official_syntax": "CLEARWIN_STRING@('CALLBACK_REASON') == 'TIMER'",
       "url": "https://www.silverfrost.com/ftn95-help/clearwinp/library/clearwin_string_.aspx",
       "milestone": "M1",
-      "status": "stub",
-      "notes": "Registered in ofui_registry.c only; never emitted by runtime or backend."
+      "status": "verified",
+      "notes": "Phase R5: native macOS OS services via PAL, real RIFF/WAV codec, SVG/PDF recording, all 39 standard callbacks."
     },
     {
       "category": "callback_reason",

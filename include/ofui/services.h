@@ -132,6 +132,27 @@ ofui_status_t ofui_svc_profile_serialize_ini(const ofui_services_t *svc,
                                              size_t *out_len);
 ofui_status_t ofui_svc_profile_parse_ini(ofui_services_t *svc, ofui_str_view_t ini_text);
 
+/* Pure C17 RIFF/WAV 16-bit PCM codec */
+typedef struct ofui_wav_file ofui_wav_file_t;
+ofui_status_t ofui_wav_open_read(const char *path,
+                                 int32_t *out_channels,
+                                 int32_t *out_samples,
+                                 int32_t *out_sample_rate,
+                                 int32_t *out_handle);
+ofui_status_t ofui_wav_open_write(const char *path,
+                                  int32_t channels,
+                                  int32_t sample_rate,
+                                  int32_t *out_handle);
+ofui_status_t ofui_wav_read(int32_t handle, int16_t *left, int16_t *right, int32_t count);
+ofui_status_t ofui_wav_write(int32_t handle, const int16_t *left, const int16_t *right, int32_t count);
+ofui_status_t ofui_wav_close(int32_t handle);
+ofui_status_t ofui_wav_write_all(const char *path,
+                                 int32_t channels,
+                                 int32_t sample_rate,
+                                 int32_t count,
+                                 const int16_t *left,
+                                 const int16_t *right);
+
 /* Default singleton for Fortran API */
 ofui_services_t *ofui_services_default_get(void);
 void ofui_services_default_reset(void);

@@ -245,7 +245,7 @@ if(OFUI_BUILD_TESTS)
 
     add_executable(test_parity_core tests/unit/test_parity_core.c)
     target_include_directories(test_parity_core PRIVATE tests/harness)
-    target_link_libraries(test_parity_core PRIVATE ofui_core m)
+    target_link_libraries(test_parity_core PRIVATE ofui_pal m)
     target_compile_options(test_parity_core PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_parity_core PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_parity_core COMMAND test_parity_core)
@@ -263,6 +263,13 @@ if(OFUI_BUILD_TESTS)
     target_compile_options(test_phase_r4_graphics PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase_r4_graphics PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase_r4_graphics COMMAND test_phase_r4_graphics)
+
+    add_executable(test_phase_r5_services tests/unit/test_phase_r5_services.c)
+    target_include_directories(test_phase_r5_services PRIVATE tests/harness)
+    target_link_libraries(test_phase_r5_services PRIVATE ofui_pal m)
+    target_compile_options(test_phase_r5_services PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase_r5_services PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase_r5_services COMMAND test_phase_r5_services)
 
     if(APPLE)
         add_executable(test_phase04_cocoa tests/backend/test_phase04_cocoa.c)
@@ -377,8 +384,8 @@ if(OFUI_BUILD_TESTS)
 
     # Run deterministic headless unit/Fortran tests with OFUI_BACKEND=headless
     set_tests_properties(
-        test_phase00_core test_phase02_arg_preproc test_phase04_runtime test_phase_r3_editor
-        test_phase_r4_graphics
+        test_phase00_core test_phase02_arg_preproc test_phase04_runtime test_parity_core
+        test_phase_r3_editor test_phase_r4_graphics test_phase_r5_services
         test_phase00_fortran test_phase02_clearwin test_phase04_windows
         test_phase05_controls_ftn test_phase06_controls_ext_ftn test_phase07_chrome_ftn
         test_phase08_containers_ftn test_phase09_services_ftn test_phase10_graphics_ftn
