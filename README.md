@@ -136,6 +136,10 @@ python3 scripts/check_parity.py --strict
 cmake -B build-san -DCMAKE_BUILD_TYPE=Debug -DOFUI_ENABLE_SANITIZERS=ON
 cmake --build build-san --parallel
 ctest --test-dir build-san --output-on-failure
+
+# 4. Run the test-only Automated Visual Faithfulness QA Gate (6 scenes, geometry + semantic + SSIM)
+python3 scripts/check_visual.py --capture-bin build/ofui_visual_capture \
+    --gallery build/visual_gallery --golden tests/visual/golden --verify-diff
 ```
 
 ---

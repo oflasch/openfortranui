@@ -190,7 +190,7 @@ Status Legend: `[ ]` Not Started | `[~]` Spec Written / In Progress | `[x]` Comp
 - **TDD & Coverage**: Every stub, every compliance scenario, ASan/UBSan clean run, **100.0% line & function coverage** across the entire repository.
 - **Exit Criteria**: **Milestone 1 Complete** — 100% documented ClearWin+ feature parity certified on macOS ARM64 (`gfortran`).
 
-#### `[~]` Phase 14 — Automated Visual Faithfulness QA Pipeline
+#### `[x]` Phase 14 — Automated Visual Faithfulness QA Pipeline
 - **Goal**: Add a zero-external-dependency, 4-layer automated visual faithfulness QA pipeline (layout/geometry invariant auditor, test-only offscreen Cocoa/headless capture & frame-readback adapters, 6-scene visual snapshot runner, semantic pixel assertions, and golden SSIM regression diffing) strictly separated from the production library (`tests/visual/` and `scripts/` only; zero changes to `include/ofui/` or `src/`).
 - **Deliverables**: `tests/visual/ofui_visual_qa.{h,c}`, `tests/visual/ofui_qa_capture.h`, `tests/visual/ofui_qa_cocoa.m`, `tests/visual/ofui_qa_headless.c`, `tests/visual/ofui_visual_capture.c`, `tests/visual/test_phase14_visual_qa.c`, `tests/visual/golden/`, and `scripts/check_visual.py`.
 - **Exit Criteria**: All 6 canonical scenes pass geometry parity (`|native - solved| <= 1 px`), semantic pixel checks, and golden regression (`SSIM >= 0.98`) in CTest and ASan/UBSan with zero production library footprint.

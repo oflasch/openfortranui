@@ -446,6 +446,52 @@ if(OFUI_BUILD_TESTS)
         endif()
     endforeach()
 
+    # Phase 14: Test-only Visual Faithfulness QA Scaffolding (zero production library footprint)
+    set(OFUI_VISUAL_QA_SOURCES
+        tests/visual/ofui_visual_qa.c
+        tests/visual/ofui_qa_headless.c
+    )
+    if(APPLE)
+        list(APPEND OFUI_VISUAL_QA_SOURCES tests/visual/ofui_qa_cocoa.m)
+    endif()
+    add_library(ofui_visual_qa STATIC ${OFUI_VISUAL_QA_SOURCES})
+    target_include_directories(ofui_visual_qa PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/visual
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_link_libraries(ofui_visual_qa PUBLIC ofui_pal ofui_core)
+    set_source_files_properties(
+        tests/visual/ofui_visual_qa.c tests/visual/ofui_qa_headless.c
+        PROPERTIES COMPILE_OPTIONS "${OFUI_C_WARNINGS};${OFUI_SAN_FLAGS}"
+    )
+    if(APPLE)
+        set_source_files_properties(
+            tests/visual/ofui_qa_cocoa.m
+            PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror;-Wno-deprecated-declarations;-fobjc-arc"
+        )
+    endif()
+
+    add_executable(test_phase14_visual_qa tests/visual/test_phase14_visual_qa.c)
+    target_link_libraries(test_phase14_visual_qa PRIVATE ofui_visual_qa)
+    target_include_directories(test_phase14_visual_qa PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests/harness)
+    target_compile_options(test_phase14_visual_qa PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase14_visual_qa PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase14_visual_qa COMMAND test_phase14_visual_qa)
+
+    add_executable(ofui_visual_capture tests/visual/ofui_visual_capture.c)
+    target_link_libraries(ofui_visual_capture PRIVATE ofui_visual_qa)
+    target_compile_options(ofui_visual_capture PRIVATE ${OFUI_C_WARNINGS} -Wno-deprecated-declarations ${OFUI_SAN_FLAGS})
+    target_link_options(ofui_visual_capture PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(
+        NAME test_phase14_visual_regression
+        COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_visual.py
+            --capture-bin $<TARGET_FILE:ofui_visual_capture>
+            --gallery ${CMAKE_CURRENT_BINARY_DIR}/visual_gallery
+            --golden ${CMAKE_CURRENT_SOURCE_DIR}/tests/visual/golden
+            --diff-dir ${CMAKE_CURRENT_BINARY_DIR}/visual_diffs
+            --verify-diff
+    )
+
     # Run deterministic headless unit/Fortran tests with OFUI_BACKEND=headless
     set_tests_properties(
         test_phase00_core test_phase02_arg_preproc test_phase04_runtime test_parity_core
