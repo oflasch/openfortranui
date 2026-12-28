@@ -622,7 +622,10 @@ static ofui_status_t cocoa_ctrl_create(void *backend_data,
         } else if (kind == OFUI_EXT_MULTILINE || kind == OFUI_EXT_RICH_EDIT ||
                    kind == OFUI_EXT_LISTBOX) {
             NSScrollView *sv = [[NSScrollView alloc] initWithFrame:frame];
+            [sv setHasVerticalScroller:YES];
+            [sv setBorderType:NSBezelBorder];
             NSTextView *tv = [[NSTextView alloc] initWithFrame:frame];
+            [tv setAllowsUndo:YES];
             [sv setDocumentView:tv];
             view = sv;
         } else if (kind == OFUI_EXT_COMBOBOX) {

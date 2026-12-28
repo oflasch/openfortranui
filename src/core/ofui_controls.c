@@ -520,9 +520,8 @@ static void form_on_text_change(void *user_data, int32_t ctrl_id, const char *te
     if (c == NULL) {
         return;
     }
-    if (c->native_kind == OFUI_EXT_MULTILINE) {
-        ofui_editor_set_text(ofui_editor_default_get(), text);
-        ofui_editor_default_get()->modified = true;
+    if (c->native_kind == OFUI_EXT_MULTILINE || c->native_kind == OFUI_EXT_RICH_EDIT) {
+        ofui_editor_apply_user_text(ofui_editor_default_get(), text);
     }
     (void)apply_text_to_ctrl(form, c, text, true, false);
 }

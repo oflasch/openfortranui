@@ -672,8 +672,8 @@ static void test_five_fixes_coverage(void) {
         ofui_form_t *lform = NULL;
         OFUI_ASSERT_EQ_INT(
             ofui_form_build(hctx, hwin,
-                            ofui_sv_from_cstr("%il[24,200]%rd%fl[0.25,5.0]%.2rf%rs"), &lal, &lform,
-                            &diag),
+                            ofui_sv_from_cstr("%il[24,200]%rd%fl[0.25,5.0]%.2rf%rs%re"), &lal,
+                            &lform, &diag),
             OFUI_OK);
         OFUI_ASSERT(g_spy_ctrl_cbs.on_text_change != NULL);
         OFUI_ASSERT(g_spy_ctrl_cbs.on_focus != NULL);
@@ -703,7 +703,8 @@ static void test_five_fixes_coverage(void) {
         OFUI_ASSERT_EQ_STR(lform->controls[1].text_value, "3.50");
         OFUI_ASSERT_EQ_INT(g_spy_set_text_calls, 2);
 
-        /* Direct callback invocation with unknown control ID for NULL-guard branch */
+        /* Direct callback invocation on rich edit (%re) + unknown control ID */
+        g_spy_ctrl_cbs.on_text_change(g_spy_ctrl_cbs.user_data, lform->controls[3].id, "rich edit");
         g_spy_ctrl_cbs.on_text_change(g_spy_ctrl_cbs.user_data, 9999, "1");
         g_spy_ctrl_cbs.on_focus(g_spy_ctrl_cbs.user_data, 9999, false);
 

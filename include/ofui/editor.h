@@ -10,6 +10,7 @@
 
 #define OFUI_EDITOR_MAX_LINES 512u
 #define OFUI_EDITOR_LINE_CAP  256u
+#define OFUI_EDITOR_MAX_UNDO  32u
 
 typedef struct ofui_editor {
     char lines[OFUI_EDITOR_MAX_LINES][OFUI_EDITOR_LINE_CAP];
@@ -22,7 +23,8 @@ typedef struct ofui_editor {
     bool mark_block;
     size_t mark_line;
     char file_path[256];
-    char undo_snapshot[OFUI_EDITOR_LINE_CAP * 4u];
+    char undo_stack[OFUI_EDITOR_MAX_UNDO][OFUI_EDITOR_LINE_CAP * 4u];
+    size_t undo_count;
     bool has_undo;
 } ofui_editor_t;
 
@@ -33,6 +35,7 @@ void ofui_editor_default_reset(void);
 ofui_status_t ofui_editor_load_file(ofui_editor_t *ed, const char *path);
 ofui_status_t ofui_editor_save_file(ofui_editor_t *ed, const char *path);
 void ofui_editor_set_text(ofui_editor_t *ed, const char *text);
+void ofui_editor_apply_user_text(ofui_editor_t *ed, const char *text);
 size_t ofui_editor_get_text(const ofui_editor_t *ed, char *out_buf, size_t cap);
 
 void ofui_editor_insert(ofui_editor_t *ed, const char *text);

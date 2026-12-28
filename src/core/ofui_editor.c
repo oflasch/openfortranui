@@ -7,7 +7,15 @@ static ofui_editor_t g_default_editor;
 static bool g_default_editor_init = false;
 
 static void save_undo(ofui_editor_t *ed) {
-    (void)ofui_editor_get_text(ed, ed->undo_snapshot, sizeof(ed->undo_snapshot));
+    if (ed->undo_count >= OFUI_EDITOR_MAX_UNDO) {
+        for (size_t i = 1u; i < OFUI_EDITOR_MAX_UNDO; i++) {
+            memcpy(ed->undo_stack[i - 1u], ed->undo_stack[i], sizeof(ed->undo_stack[0]));
+        }
+        ed->undo_count = OFUI_EDITOR_MAX_UNDO - 1u;
+    }
+    (void)ofui_editor_get_text(ed, ed->undo_stack[ed->undo_count],
+                               sizeof(ed->undo_stack[0]));
+    ed->undo_count++;
     ed->has_undo = true;
 }
 
@@ -60,6 +68,20 @@ void ofui_editor_set_text(ofui_editor_t *ed, const char *text) {
     ed->cur_line = 0u;
     ed->cur_col = 0u;
     ed->top_line = 0u;
+}
+
+void ofui_editor_apply_user_text(ofui_editor_t *ed, const char *text) {
+    if (ed == NULL || text == NULL) {
+        return;
+    }
+    char cur[OFUI_EDITOR_LINE_CAP * 4u];
+    (void)ofui_editor_get_text(ed, cur, sizeof(cur));
+    if (strcmp(cur, text) == 0) {
+        return;
+    }
+    save_undo(ed);
+    ofui_editor_set_text(ed, text);
+    ed->modified = true;
 }
 
 size_t ofui_editor_get_text(const ofui_editor_t *ed, char *out_buf, size_t cap) {
@@ -299,12 +321,13 @@ void ofui_editor_mark_close(ofui_editor_t *ed) {
 }
 
 void ofui_editor_undo(ofui_editor_t *ed) {
-    if (ed == NULL || !ed->has_undo) {
+    if (ed == NULL || ed->undo_count == 0u) {
         return;
     }
+    ed->undo_count--;
+    ed->has_undo = (ed->undo_count > 0u);
     char snap[OFUI_EDITOR_LINE_CAP * 4u];
-    memcpy(snap, ed->undo_snapshot, sizeof(snap));
-    ed->has_undo = false;
+    memcpy(snap, ed->undo_stack[ed->undo_count], sizeof(snap));
     ofui_editor_set_text(ed, snap);
     ed->modified = true;
 }

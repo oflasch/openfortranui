@@ -112,11 +112,32 @@ static void test_editor_core_all_branches(void) {
     ofui_editor_insert(&ed, huge);
     OFUI_ASSERT_EQ_SIZE(strlen(ed.lines[0]), OFUI_EDITOR_LINE_CAP - 1u);
 
-    /* Undo restores previous snapshot, second undo is no-op */
+    /* Multi-level undo walks back through all 3 edits, then becomes a safe no-op */
     ofui_editor_undo(NULL);
     ofui_editor_undo(&ed);
     OFUI_ASSERT_EQ_STR(ed.lines[0], "hello big world!");
-    ofui_editor_undo(&ed); /* has_undo == false */
+    ofui_editor_undo(&ed);
+    OFUI_ASSERT_EQ_STR(ed.lines[0], "hello world!");
+    ofui_editor_undo(&ed);
+    OFUI_ASSERT_EQ_STR(ed.lines[0], "hello world");
+    OFUI_ASSERT(!ed.has_undo);
+    ofui_editor_undo(&ed); /* undo_count == 0 no-op */
+
+    /* Interactive typing via apply_user_text records undo history including stack rollover */
+    ofui_editor_apply_user_text(NULL, "x");
+    ofui_editor_apply_user_text(&ed, NULL);
+    ofui_editor_set_text(&ed, "v0");
+    ofui_editor_apply_user_text(&ed, "v0"); /* identical text -> no-op */
+    OFUI_ASSERT(!ed.has_undo);
+    for (int step = 1; step <= (int)OFUI_EDITOR_MAX_UNDO + 3; step++) {
+        char step_buf[16];
+        snprintf(step_buf, sizeof(step_buf), "v%d", step);
+        ofui_editor_apply_user_text(&ed, step_buf);
+    }
+    OFUI_ASSERT_EQ_SIZE(ed.undo_count, OFUI_EDITOR_MAX_UNDO);
+    ofui_editor_undo(&ed);
+    OFUI_ASSERT_EQ_STR(ed.lines[0], "v34");
+    ofui_editor_set_text(&ed, "hello big world!\nsecond line\nthird line");
 
     /* Find and Find-Replace */
     OFUI_ASSERT(!ofui_editor_find(NULL, "a"));
