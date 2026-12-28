@@ -52,9 +52,9 @@ program clearwin_tour
 
     ! Open the main ClearWin+ window (modal on macOS Cocoa; immediate on headless)
     rc = winio$( &
-        '%ca[OpenFortranUI - ClearWin+ Fortran 95 Tour]%sz[760,560]%ww[resizable]' // &
-        '%mn[&File[&Plot Wave,&Export SVG & WAV,-,E&xit],&Demo[&2D Canvas,&Edit Notes,&About]]' // &
-        '%mb[Plot,Canvas,Editor,Export]%sb' // &
+        '%ca[OpenFortranUI - ClearWin+ Fortran 95 Tour]%sz[600,660]%ww[resizable]' // &
+        '%mn[&File[&Plot Wave,&Export SVG & WAV,-,E&xit],&Tools[&2D Canvas,&Edit Notes,&Reset Defaults,&About]]' // &
+        '%mb[Plot,Canvas,Notes,Export]%sb' // &
         '%cn%bf%tc[blue]OpenFortranUI ClearWin+ Interactive Tour%`bf%`tc%nl%nl' // &
         '%ob[Damped Oscillator Parameters]' // &
         'Title:     %24rs%nl' // &
@@ -65,24 +65,22 @@ program clearwin_tour
         '%cb%nl' // &
         '%ob[Live Scientific Plot (%pl) & LaTeX Equation (%eq)]' // &
         '%eq[\int_0^\infty e^{-\gamma t}\cos(\omega t)\,dt = \frac{\gamma}{\gamma^2+\omega^2}]%nl' // &
-        '%pl[480,220,title=Damped Oscillator,x_axis=Sample,y_axis=Amplitude,frame,gridlines]' // &
+        '%pl[520,230,title=Damped Oscillator,x_axis=Sample,y_axis=Amplitude,frame,gridlines]' // &
         '%cb%nl' // &
-        '%bt[Plot Wave]  %bt[2D Canvas]  %bt[Edit Notes]  %bt[Export Artifacts]  ' // &
-        '%bt[About,ABOUT]  %bt[Quit,EXIT]', &
-        ! Menu callbacks (6 leaf items in %mn)
+        '%cn%bt[Reset Defaults]  %bt[About,ABOUT]  %bt[Quit,EXIT]', &
+        ! Menu callbacks (7 leaf items in %mn)
         cw_cb_f95(on_plot), cw_cb_f95(on_export), cw_cb_f95(on_exit), &
-        cw_cb_f95(on_draw_canvas), cw_cb_f95(on_editor), cw_cb_f95(on_about), &
-        ! Toolbar callbacks (4 buttons in %mb)
+        cw_cb_f95(on_draw_canvas), cw_cb_f95(on_editor), cw_cb_f95(on_reset), cw_cb_f95(on_about), &
+        ! Top toolbar callbacks (4 buttons in %mb)
         cw_cb_f95(on_plot), cw_cb_f95(on_draw_canvas), &
         cw_cb_f95(on_editor), cw_cb_f95(on_export), &
         ! Bound parameter controls
         plot_title, freq, damping, n_samples, show_grid, &
         link_mode, link_mode, link_mode, &
-        ! Bound %pl data array
-        y_wave(1:n_samples), &
-        ! Action button callbacks
-        cw_cb_f95(on_plot), cw_cb_f95(on_draw_canvas), &
-        cw_cb_f95(on_editor), cw_cb_f95(on_export) )
+        ! Bound %pl data array + live sample count variable
+        y_wave, n_samples, &
+        ! Bottom footer button callback (About & Quit use standard callbacks)
+        cw_cb_f95(on_reset) )
 
     if (rc /= 1) then
         write (*, '(A,I0)') 'ERROR: winio$ failed with status=', rc
@@ -150,19 +148,34 @@ contains
         on_plot = 1
     end function on_plot
 
+    integer function on_reset()
+        plot_title = 'Damped Oscillator'
+        freq = 2.0d0
+        damping = 0.35d0
+        n_samples = 80
+        show_grid = .true.
+        link_mode = 2
+        call window_update$(plot_title)
+        call compute_waveform()
+        call configure_plot_options()
+        call plot_redraw$()
+        call set_status_text$(0_8, 0, 'Parameters reset to defaults')
+        on_reset = 1
+    end function on_reset
+
     integer function on_draw_canvas()
         integer :: err, w, h
 
-        call clear_screen$()
-        call draw_rectangle$(16, 16, 304, 224, rgb$(30, 60, 120))
-        call draw_filled_rectangle$(36, 36, 150, 130, rgb$(230, 240, 255))
-        call draw_ellipse$(220, 120, 50, 40, rgb$(180, 40, 40))
-        call fill_surface$(220, 120, rgb$(255, 255, 255), rgb$(255, 210, 210))
-        call draw_line_between$(36, 170, 284, 170, rgb$(20, 120, 60))
-        call draw_characters$('OPENFORTRANUI 2D', 48, 188, rgb$(20, 20, 20))
-        err = import_tex_object$('\frac{-b \pm \sqrt{b^2-4ac}}{2a}', 48, 52)
-        call perform_graphics_update$()
         call get_graphical_resolution$(w, h)
+        call clear_screen$()
+        call draw_rectangle$(12, 12, w - 12, h - 12, rgb$(30, 60, 120))
+        call draw_filled_rectangle$(28, 28, w / 2, h - 56, rgb$(230, 240, 255))
+        call draw_ellipse$((3 * w) / 4, h / 2 - 10, 56, 42, rgb$(180, 40, 40))
+        call fill_surface$((3 * w) / 4, h / 2 - 10, rgb$(255, 255, 255), rgb$(255, 210, 210))
+        call draw_line_between$(28, h - 42, w - 28, h - 42, rgb$(20, 120, 60))
+        call draw_characters$('OPENFORTRANUI 2D CANVAS', 40, h - 32, rgb$(20, 20, 20))
+        err = import_tex_object$('\frac{-b \pm \sqrt{b^2-4ac}}{2a}', 40, 44)
+        call perform_graphics_update$()
 
         ! Export snapshot to BMP and PCX in /tmp (clean up in headless mode)
         call write_graphics_to_bmp$('/tmp/ofui_tour_canvas.bmp', err)

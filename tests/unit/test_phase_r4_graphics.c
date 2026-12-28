@@ -375,7 +375,7 @@ static void test_cocoa_canvas_opengl_and_imageio(void) {
 
     int32_t wid = 0;
     OFUI_ASSERT_EQ_INT(
-        ofui_runtime_open_window(rt, ofui_sv_from_cstr("%ca[R4 Cocoa]%lw%bt[OK]%pl[title='Wave',link=curves]%og"),
+        ofui_runtime_open_window(rt, ofui_sv_from_cstr("%ca[R4 Cocoa]%lw%bt[OK]%^pl[title='Wave',link=curves]%og"),
                                  &args, &wid, &diag),
         OFUI_OK);
 

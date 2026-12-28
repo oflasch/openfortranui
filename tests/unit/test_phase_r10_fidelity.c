@@ -10,6 +10,7 @@
 #include "ofui/gl_print.h"
 #include "ofui/graphics.h"
 #include "ofui/layout.h"
+#include "ofui/plot.h"
 #include "ofui/registry.h"
 #include "ofui/runtime.h"
 #include "ofui/tex.h"
@@ -415,7 +416,7 @@ static void test_five_fixes_coverage(void) {
                        OFUI_OK);
     ofui_toolbar_destroy(tb_nc);
 
-    /* %pl with callback + %gr with callback + %og */
+    /* %^pl with callback + %gr[full_mouse_input] with callback + plain %pl followed by %bt callback */
     double yv[3] = {1.0, 2.0, 3.0};
     ofui_arg_list_t cb_al;
     memset(&cb_al, 0, sizeof(cb_al));
@@ -423,8 +424,56 @@ static void test_five_fixes_coverage(void) {
     cb_al.items[0] = (ofui_arg_t){.kind = OFUI_ARG_REAL64, .rank = 1u, .dims = {3u}, .data = yv};
     cb_al.items[1] = (ofui_arg_t){.kind = OFUI_ARG_CALLBACK, .cb = {OFUI_CB_NOARG, dummy_f5_cb, NULL, 0}};
     OFUI_ASSERT_EQ_INT(
-        ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%pl%og"), &cb_al, &form, &diag), OFUI_OK);
+        ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%^pl%og"), &cb_al, &form, &diag), OFUI_OK);
+    OFUI_ASSERT(form->controls[0].has_callback);
     ofui_form_destroy(form);
+
+    /* Plain %pl MUST NOT steal following %bt's callback! */
+    OFUI_ASSERT_EQ_INT(
+        ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%pl%bt[AfterPlot]"), &cb_al, &form, &diag),
+        OFUI_OK);
+    OFUI_ASSERT(!form->controls[0].has_callback);
+    OFUI_ASSERT(form->controls[1].has_callback);
+    ofui_form_destroy(form);
+
+    /* %gr[full_mouse_input] consumes callback; %^gr without callback arg skips safely */
+    ofui_arg_list_t gr_al;
+    memset(&gr_al, 0, sizeof(gr_al));
+    gr_al.count = 1u;
+    gr_al.items[0] = (ofui_arg_t){.kind = OFUI_ARG_CALLBACK, .cb = {OFUI_CB_NOARG, dummy_f5_cb, NULL, 0}};
+    OFUI_ASSERT_EQ_INT(
+        ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%gr[full_mouse_input]%^gr"), &gr_al, &form,
+                        &diag),
+        OFUI_OK);
+    OFUI_ASSERT(form->controls[0].has_callback);
+    OFUI_ASSERT(!form->controls[1].has_callback);
+    ofui_form_destroy(form);
+
+    /* %^gr with non-callback arg and with NULL args */
+    OFUI_ASSERT_EQ_INT(
+        ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%^gr"), &short_al, &form, &diag), OFUI_OK);
+    OFUI_ASSERT(!form->controls[0].has_callback);
+    ofui_form_destroy(form);
+    OFUI_ASSERT_EQ_INT(
+        ofui_form_build(ctx, 0u, ofui_sv_from_cstr("%^gr"), NULL, &form, &diag), OFUI_OK);
+    OFUI_ASSERT(!form->controls[0].has_callback);
+    ofui_form_destroy(form);
+
+    /* Live n_arg redraw: changing integer variable updates plotted sample count! */
+    int32_t live_n = 2;
+    ofui_arg_t n_a = {.kind = OFUI_ARG_INT32, .rank = 0u, .data = &live_n};
+    ofui_arg_t y_a = {.kind = OFUI_ARG_REAL64, .rank = 1u, .dims = {3u}, .data = yv};
+    ofui_plot_bind_arrays(NULL, &y_a, 3u);
+    ofui_plot_bind_count_arg(&n_a);
+    OFUI_ASSERT_EQ_INT(ofui_plot_redraw_bound(ofui_canvas_default_get()), OFUI_OK);
+    live_n = 0; /* non-positive live_n falls back safely */
+    OFUI_ASSERT_EQ_INT(ofui_plot_redraw_bound(ofui_canvas_default_get()), OFUI_OK);
+    char bad_n_s[4] = "no";
+    ofui_arg_t bad_n = {.kind = OFUI_ARG_CHAR, .elem_len = 2u, .data = bad_n_s};
+    ofui_plot_bind_count_arg(&bad_n);
+    OFUI_ASSERT_EQ_INT(ofui_plot_redraw_bound(ofui_canvas_default_get()), OFUI_OK);
+    ofui_plot_bind_count_arg(NULL);
+    ofui_plot_clear_binding();
 
     /* Fix #3: Multi-row %ob[Title] preserves max width across all rows & title clearance */
     const char *box_fmt =

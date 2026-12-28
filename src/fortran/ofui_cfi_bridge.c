@@ -222,10 +222,15 @@ void ofui_cfi_window_update(const CFI_cdesc_t *target) {
         g_update_hook(has_arg ? &decoded : NULL);
         return;
     }
+    ofui_runtime_t *rt = ofui_runtime_default_get();
     int64_t wid = 0;
-    if (has_arg && ofui_arg_read_int(&decoded, &wid) == OFUI_OK) {
-        ofui_runtime_t *rt = ofui_runtime_default_get();
-        (void)ofui_runtime_window_update(rt, (int32_t)wid);
+    if (has_arg && ofui_arg_read_int(&decoded, &wid) == OFUI_OK &&
+        ofui_runtime_window_update(rt, (int32_t)wid) == OFUI_OK) {
+        return;
+    }
+    int64_t active_id = ofui_runtime_info_query(rt, ofui_sv_from_cstr("WINDOW_ID"));
+    if (active_id > 0) {
+        (void)ofui_runtime_window_update(rt, (int32_t)active_id);
     }
 }
 

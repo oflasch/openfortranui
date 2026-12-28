@@ -4,7 +4,9 @@
 
 #include "ofui/alloc.h"
 #include "ofui/arg.h"
+#include "ofui/ctx.h"
 #include "ofui/preproc.h"
+#include "ofui/runtime.h"
 
 static int32_t sample_cb_noarg(void) {
     return 42;
@@ -359,6 +361,56 @@ static void test_dispatch_hooks(void) {
         ofui_cfi_write_char(NULL, ofui_sv_from_cstr("NOOP"));
     }
     ofui_cfi_set_runtime_hooks(NULL, NULL, NULL);
+
+    /* Test window_update$ with explicit window ID, bound variable, and omitted arg */
+    {
+        ofui_diag_t diag;
+        ofui_ctx_t *uctx = NULL;
+        ofui_runtime_t *urt = NULL;
+        OFUI_ASSERT_EQ_INT(ofui_ctx_create(NULL, NULL, &uctx, &diag), OFUI_OK);
+        OFUI_ASSERT_EQ_INT(ofui_runtime_create(uctx, &urt, &diag), OFUI_OK);
+        ofui_runtime_bind_default(urt);
+        int32_t wid = 0;
+        OFUI_ASSERT_EQ_INT(
+            ofui_runtime_open_window(urt, ofui_sv_from_cstr("%ca[Upd]%lw%bt[OK]"), NULL, &wid,
+                                     &diag),
+            OFUI_OK);
+
+        /* 1. Explicit valid window ID */
+        CFI_CDESC_T(0) id_desc;
+        memset(&id_desc, 0, sizeof(id_desc));
+        id_desc.base_addr = &wid;
+        id_desc.elem_len = sizeof(wid);
+        id_desc.type = CFI_type_int32_t;
+        id_desc.rank = 0;
+        ofui_cfi_window_update(&id_desc);
+        OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(urt, ofui_sv_from_cstr("UPDATE_COUNT")), 1);
+
+        /* 2. Bound integer variable (e.g. n_samples=80, not a window ID) -> falls back to active */
+        int32_t n_samples = 80;
+        id_desc.base_addr = &n_samples;
+        ofui_cfi_window_update(&id_desc);
+        OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(urt, ofui_sv_from_cstr("UPDATE_COUNT")), 2);
+
+        /* 3. Bound character variable (e.g. plot_title) -> falls back to active window */
+        char title_buf[16] = "Wave";
+        CFI_CDESC_T(0) str_desc;
+        memset(&str_desc, 0, sizeof(str_desc));
+        str_desc.base_addr = title_buf;
+        str_desc.elem_len = sizeof(title_buf);
+        str_desc.type = CFI_type_char;
+        str_desc.rank = 0;
+        ofui_cfi_window_update(&str_desc);
+        OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(urt, ofui_sv_from_cstr("UPDATE_COUNT")), 3);
+
+        /* 4. Omitted arg -> falls back to active window */
+        ofui_cfi_window_update(NULL);
+        OFUI_ASSERT_EQ_INT((int)ofui_runtime_info_query(urt, ofui_sv_from_cstr("UPDATE_COUNT")), 4);
+
+        ofui_runtime_default_reset();
+        ofui_runtime_destroy(urt);
+        ofui_ctx_destroy(uctx);
+    }
     OFUI_ASSERT_EQ_INT((int)ofui_cfi_clearwin_info(NULL), 0);
 }
 

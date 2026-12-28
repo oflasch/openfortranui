@@ -211,6 +211,7 @@ ofui_plot_range_t *ofui_plot_last_range_get(void);
 
 /* Live bound Fortran array plotting & variadic winop$ expansion */
 void ofui_plot_bind_arrays(const ofui_arg_t *x_arg, const ofui_arg_t *y_arg, size_t n_override);
+void ofui_plot_bind_count_arg(const ofui_arg_t *n_arg);
 void ofui_plot_clear_binding(void);
 ofui_status_t ofui_plot_redraw_bound(ofui_canvas_t *canvas);
 ofui_status_t ofui_plot_apply_variadic_winop(ofui_str_view_t fmt, const ofui_arg_list_t *args);

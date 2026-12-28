@@ -552,9 +552,14 @@ int32_t ofui_std_cb_invoke(ofui_kv_store_t *store,
         (void)ofui_printer_close(ofui_printer_default_get());
         return 1;
     }
+    if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("ABOUT"))) {
+        (void)ofui_svc_message_box(ofui_services_default_get(), "About OpenFortranUI",
+                                   "OpenFortranUI - Clean-Room ClearWin+ for Modern Fortran", 0);
+        ofui_cb_reason_emit(store, "BUTTON_PRESS");
+        return 1;
+    }
     if (ofui_sv_equals_ci(base, ofui_sv_from_cstr("HELP_CONTENTS")) ||
         ofui_sv_equals_ci(base, ofui_sv_from_cstr("HELP_LOOKUP")) ||
-        ofui_sv_equals_ci(base, ofui_sv_from_cstr("ABOUT")) ||
         ofui_sv_equals_ci(base, ofui_sv_from_cstr("TEXT")) ||
         ofui_sv_equals_ci(base, ofui_sv_from_cstr("TEXT_HISTORY"))) {
         (void)ofui_svc_win_help(ofui_services_default_get(), "ClearWin+", "Contents");

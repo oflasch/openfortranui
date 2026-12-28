@@ -304,6 +304,10 @@ static bool is_real_array_arg(const ofui_arg_t *a) {
     return (a->kind == OFUI_ARG_REAL32 || a->kind == OFUI_ARG_REAL64) && a->rank >= 1u;
 }
 
+static bool canvas_wants_callback(const ofui_node_t *n) {
+    return (n->flags & OFUI_FLAG_CARET) != 0u || ofui_node_has_flag_option(n, "full_mouse_input");
+}
+
 static size_t count_menu_leaves(const ofui_bracket_item_t *items, size_t count) {
     size_t n = 0u;
     for (size_t i = 0u; i < count; i++) {
@@ -377,7 +381,8 @@ void ofui_ast_assign_args(ofui_ast_t *ast, const ofui_arg_list_t *args) {
                         }
                     }
                 }
-                if (cursor < max_args && args->items[cursor].kind == OFUI_ARG_CALLBACK) {
+                if (canvas_wants_callback(n) && cursor < max_args &&
+                    args->items[cursor].kind == OFUI_ARG_CALLBACK) {
                     cursor++;
                 }
             } else if (takes_arg && cursor < max_args) {
@@ -407,14 +412,17 @@ static void render_pl_node(const ofui_node_t *n, ofui_arg_list_t *args, size_t *
             y_arg = &args->items[(*arg_cursor)++];
         }
         size_t n_override = 0u;
+        const ofui_arg_t *n_arg = NULL;
         if (*arg_cursor < args->count && args->items[*arg_cursor].rank == 0u) {
             int64_t nv = 0;
             if (ofui_arg_read_int(&args->items[*arg_cursor], &nv) == OFUI_OK && nv > 0) {
+                n_arg = &args->items[*arg_cursor];
                 n_override = (size_t)nv;
                 (*arg_cursor)++;
             }
         }
         ofui_plot_bind_arrays(x_arg, y_arg, n_override);
+        ofui_plot_bind_count_arg(n_arg);
         (void)ofui_plot_redraw_bound(cv);
     } else if (opts->func != NULL) {
         ofui_plot_clear_binding();
@@ -780,7 +788,7 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             } else if (strcmp(n->code, "gr") == 0) {
                 (void)ofui_canvas_resize(ofui_canvas_default_get(), ctrl.rect.w, ctrl.rect.h);
             }
-            if (args != NULL && arg_cursor < args->count &&
+            if (canvas_wants_callback(n) && args != NULL && arg_cursor < args->count &&
                 args->items[arg_cursor].kind == OFUI_ARG_CALLBACK) {
                 ctrl.has_callback = true;
                 ctrl.callback = args->items[arg_cursor++];

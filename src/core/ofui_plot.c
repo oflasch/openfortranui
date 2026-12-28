@@ -99,8 +99,10 @@ ofui_plot_range_t *ofui_plot_last_range_get(void) {
 typedef struct ofui_plot_binding {
     bool has_y;
     bool has_x;
+    bool has_n_arg;
     ofui_arg_t x_arg;
     ofui_arg_t y_arg;
+    ofui_arg_t n_arg;
     size_t n_override;
 } ofui_plot_binding_t;
 
@@ -117,6 +119,13 @@ void ofui_plot_bind_arrays(const ofui_arg_t *x_arg, const ofui_arg_t *y_arg, siz
         g_plot_binding.x_arg = *x_arg;
     }
     g_plot_binding.n_override = n_override;
+}
+
+void ofui_plot_bind_count_arg(const ofui_arg_t *n_arg) {
+    if (n_arg != NULL) {
+        g_plot_binding.has_n_arg = true;
+        g_plot_binding.n_arg = *n_arg;
+    }
 }
 
 void ofui_plot_clear_binding(void) {
@@ -139,8 +148,15 @@ ofui_status_t ofui_plot_redraw_bound(ofui_canvas_t *canvas) {
         (g_plot_binding.y_arg.kind == OFUI_ARG_REAL32 ||
          g_plot_binding.y_arg.kind == OFUI_ARG_REAL64)) {
         size_t npts = g_plot_binding.y_arg.dims[0];
-        if (g_plot_binding.n_override > 0u && g_plot_binding.n_override < npts) {
-            npts = g_plot_binding.n_override;
+        size_t limit_n = g_plot_binding.n_override;
+        if (g_plot_binding.has_n_arg) {
+            int64_t live_n = 0;
+            if (ofui_arg_read_int(&g_plot_binding.n_arg, &live_n) == OFUI_OK && live_n > 0) {
+                limit_n = (size_t)live_n;
+            }
+        }
+        if (limit_n > 0u && limit_n < npts) {
+            npts = limit_n;
         }
         if (npts > 512u) {
             npts = 512u;
@@ -521,10 +537,11 @@ static ofui_rect_t plot_inner_rect(const ofui_canvas_t *canvas) {
     int32_t ml = canvas->width / 8;
     int32_t mt = canvas->height / 8;
     int32_t mr = (canvas->width > ml + 36) ? 16 : ml;
+    int32_t mb = (canvas->height > mt + 50) ? 34 : mt;
     r.x = ml;
     r.y = mt;
     r.w = canvas->width - ml - mr;
-    r.h = canvas->height - 2 * mt;
+    r.h = canvas->height - mt - mb;
     return r;
 }
 
