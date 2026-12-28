@@ -668,16 +668,9 @@ static ofui_status_t cocoa_ctrl_create(void *backend_data,
             NSOutlineView *ov = [[NSOutlineView alloc] initWithFrame:frame];
             [sv setDocumentView:ov];
             view = sv;
-        } else if (kind == OFUI_CTRL_CANVAS) {
+        } else if (kind == OFUI_CTRL_CANVAS || kind == OFUI_CTRL_OPENGL) {
             OFUICanvasView *cv = [[OFUICanvasView alloc] initWithFrame:frame];
             view = cv;
-        } else if (kind == OFUI_CTRL_OPENGL) {
-            NSOpenGLPixelFormatAttribute attrs[] = {
-                NSOpenGLPFADoubleBuffer, NSOpenGLPFAColorSize, 24, NSOpenGLPFADepthSize, 16, 0
-            };
-            NSOpenGLPixelFormat *pf = [[NSOpenGLPixelFormat alloc] initWithAttributes:attrs];
-            NSOpenGLView *glv = [[NSOpenGLView alloc] initWithFrame:frame pixelFormat:pf];
-            view = glv;
         } else if (password) {
             NSSecureTextField *sf = [[NSSecureTextField alloc] initWithFrame:frame];
             [sf setStringValue:nsText];
@@ -2166,6 +2159,17 @@ static ofui_status_t cocoa_gl_render_offscreen(void *backend_data,
     }
     glFinish();
     glReadPixels(0, 0, (GLsizei)width, (GLsizei)height, GL_RGBA, GL_UNSIGNED_BYTE, out_rgba);
+    /* Flip OpenGL bottom-to-top rows into top-to-bottom RGBA */
+    size_t row_bytes = (size_t)width * 4u;
+    for (int32_t y = 0; y < height / 2; y++) {
+        uint8_t *top = out_rgba + (size_t)y * row_bytes;
+        uint8_t *bot = out_rgba + (size_t)(height - 1 - y) * row_bytes;
+        for (size_t x = 0u; x < row_bytes; x++) {
+            uint8_t tmp = top[x];
+            top[x] = bot[x];
+            bot[x] = tmp;
+        }
+    }
 
     glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0u);
     glDeleteRenderbuffersEXT(1, &depth_rb);
