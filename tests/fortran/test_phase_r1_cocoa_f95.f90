@@ -8,6 +8,8 @@ program test_phase_r1_cocoa_f95
     integer :: rc, x, y, w, h
     integer(kind=8) :: hwnd
     character(len=:), allocatable :: bname
+    real(kind=4) :: rx(4), ry(4)
+    character(len=1200) :: big_chunk
 
     ! Verify Cocoa is the active backend under OFUI_BACKEND=cocoa_offscreen
     rc = winio$('%ca[R1 Cocoa Window]%sz[360,220]%sp[40,50]%ww[resizable]%cc%`cc%mv%bt[OK]', &
@@ -77,6 +79,28 @@ program test_phase_r1_cocoa_f95
     call ftn_assert_eq_int(rc, 1, 'close_printer$ exported PDF to file')
     rc = find_file$('/tmp', 'ofui_r5_*.svg', f95_find_cb)
     call ftn_assert_true(rc >= 1, 'find_file$ found real SVG file on disk')
+
+    ! Phase R9: multi-call winio$ trailing-& accumulation, variadic winop$, REAL(4) %pl, %eq LaTeX
+    rx = (/ 0.0, 1.0, 2.0, 3.0 /)
+    ry = (/ 0.0, 1.0, 4.0, 9.0 /)
+    call winop$('title=%s,width=%d', 'Fermat', 2)
+    rc = winio$('&')
+    call ftn_assert_eq_int(rc, 1, 'empty continuation & returns 1')
+    rc = winio$('%ca[R9 Multi]%lw%pl[x_array]&', rx)
+    call ftn_assert_eq_int(rc, 1, 'first winio$ continuation returns 1')
+    rc = winio$('%nl%eq[\frac{-b \pm \sqrt{b^2-4ac}}{2a}]', ry, 4)
+    call ftn_assert_eq_int(rc, 1, 'final winio$ dispatches accumulated form')
+    call plot_redraw$()
+    rc = import_tex_object$('\int_0^\infty e^{-x}\,dx', 10, 10)
+    call ftn_assert_eq_int(rc, 1, 'import_tex_object$ rendered LaTeX math')
+    call stop$()
+
+    ! Exercise accumulation buffer clamp (>2048 chars across two continuations)
+    big_chunk = repeat(' ', 1199) // '&'
+    rc = winio$(big_chunk)
+    rc = winio$(big_chunk)
+    rc = winio$('%ca[Clamped]%lw')
+    call stop$()
 
     call ftn_test_summary()
 contains

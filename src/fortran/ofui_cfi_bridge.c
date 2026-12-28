@@ -12,6 +12,9 @@
 static int32_t g_last_arg_count = 0;
 static char g_last_format[512] = "";
 static int32_t g_last_update_count = 0;
+static char g_accum_fmt[2048] = "";
+static size_t g_accum_fmt_len = 0u;
+static ofui_arg_list_t g_accum_args;
 
 typedef int64_t (*ofui_info_hook_fn)(ofui_str_view_t key);
 typedef void (*ofui_string_hook_fn)(ofui_str_view_t key, char *out_buf, size_t cap);
@@ -159,6 +162,32 @@ int32_t ofui_cfi_winio(const CFI_cdesc_t *fmt, OFUI_CFI_64_PARAMS) {
     ofui_str_view_t fsv = ofui_cfi_char_view(fmt);
     ofui_arg_list_t list;
     collect_args(raw, &list);
+
+    /* Classic ClearWin+ multi-call WINIO@ accumulation when format ends with '&' */
+    bool cont = (fsv.len > 0u && fsv.data[fsv.len - 1u] == '&');
+    if (cont || g_accum_fmt_len > 0u) {
+        size_t chunk_len = cont ? (fsv.len - 1u) : fsv.len;
+        size_t avail = sizeof(g_accum_fmt) - 1u - g_accum_fmt_len;
+        if (chunk_len > avail) {
+            chunk_len = avail;
+        }
+        if (chunk_len > 0u) {
+            memcpy(g_accum_fmt + g_accum_fmt_len, fsv.data, chunk_len);
+            g_accum_fmt_len += chunk_len;
+        }
+        g_accum_fmt[g_accum_fmt_len] = '\0';
+        for (size_t i = 0u; i < list.count && g_accum_args.count < OFUI_MAX_ARGS; i++) {
+            g_accum_args.items[g_accum_args.count++] = list.items[i];
+        }
+        if (cont) {
+            return 1;
+        }
+        fsv = ofui_sv_from_parts(g_accum_fmt, g_accum_fmt_len);
+        list = g_accum_args;
+        g_accum_fmt_len = 0u;
+        g_accum_args.count = 0u;
+    }
+
     g_last_arg_count = (int32_t)list.count;
     ofui_sv_copy_to_buf(fsv, g_last_format, sizeof(g_last_format));
     if (ofui_has_winio_dispatch_hook()) {
@@ -179,11 +208,9 @@ void ofui_cfi_winop(const CFI_cdesc_t *fmt, OFUI_CFI_64_PARAMS) {
         a49, a50, a51, a52, a53, a54, a55, a56, a57, a58, a59, a60, a61, a62, a63, a64
     };
     ofui_str_view_t fsv = ofui_cfi_char_view(fmt);
-    if (fsv.len >= 3u && fsv.data[0] == '%' && fsv.data[1] == 'p' && fsv.data[2] == 'l') {
-        (void)ofui_plot_parse_options(fsv, ofui_plot_default_opts_get(), NULL);
-    }
     ofui_arg_list_t list;
     collect_args(raw, &list);
+    (void)ofui_plot_apply_variadic_winop(fsv, &list);
     ofui_dispatch_winop(fsv, &list);
 }
 

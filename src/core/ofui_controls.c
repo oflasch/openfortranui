@@ -13,6 +13,7 @@
 #include "ofui/plot.h"
 #include "ofui/registry.h"
 #include "ofui/runtime.h"
+#include "ofui/tex.h"
 
 static ofui_form_t *g_active_form = NULL;
 
@@ -131,7 +132,7 @@ static bool classify_ctrl_code(const ofui_node_t *n,
         {"cw", OFUI_EXT_MULTILINE}, {"bm", OFUI_CTRL_CANVAS},
         {"gi", OFUI_CTRL_CANVAS},   {"wp", OFUI_CTRL_CANVAS},
         {"ld", OFUI_CTRL_STATIC},   {"pd", OFUI_CTRL_STATIC},
-        {"eq", OFUI_CTRL_STATIC},   {"ht", OFUI_EXT_RICH_EDIT},
+        {"eq", OFUI_CTRL_CANVAS},   {"ht", OFUI_EXT_RICH_EDIT},
         {"tx", OFUI_EXT_MULTILINE}, {"ty", OFUI_EXT_MULTILINE},
         {"pb", OFUI_CONT_GRID},     {"dp", OFUI_CTRL_EDIT_INT},
         {"fp", OFUI_CTRL_EDIT_REAL},{"ep", OFUI_EXT_COMBOBOX},
@@ -241,6 +242,9 @@ static void sync_single_ctrl_from_arg(const ofui_pal_t *pal, ofui_ctrl_t *ctrl) 
     }
 }
 
+static int32_t g_drag_x0 = 0;
+static int32_t g_drag_y0 = 0;
+
 static void ctrl_on_canvas_mouse(void *user_data,
                                  int32_t kind,
                                  int32_t x,
@@ -251,6 +255,13 @@ static void ctrl_on_canvas_mouse(void *user_data,
     (void)ofui_kv_set_int(kv, ofui_sv_from_cstr("GRAPHICS_MOUSE_X"), x);
     (void)ofui_kv_set_int(kv, ofui_sv_from_cstr("GRAPHICS_MOUSE_Y"), y);
     (void)ofui_kv_set_int(kv, ofui_sv_from_cstr("GRAPHICS_MOUSE_FLAGS"), flags);
+    if (kind == 1) {
+        g_drag_x0 = x;
+        g_drag_y0 = y;
+        ofui_canvas_set_selection(x, y, x, y);
+    } else if (kind == 0 || kind == 2) {
+        ofui_canvas_set_selection(g_drag_x0, g_drag_y0, x, y);
+    }
     static const char *const k_reasons[6] = {
         "MOUSE_MOVE", "MOUSE_LEFT_CLICK", "MOUSE_LEFT_RELEASE",
         "MOUSE_RIGHT_CLICK", "MOUSE_DOUBLE_CLICK", "MOUSE_WHEEL"
@@ -266,32 +277,36 @@ static void ctrl_on_canvas_mouse(void *user_data,
     }
 }
 
+static bool is_real_array_arg(const ofui_arg_t *a) {
+    return (a->kind == OFUI_ARG_REAL32 || a->kind == OFUI_ARG_REAL64) && a->rank >= 1u;
+}
+
 static void render_pl_node(const ofui_node_t *n, ofui_arg_list_t *args, size_t *arg_cursor) {
     ofui_plot_opts_t *opts = ofui_plot_default_opts_get();
     if (n->raw_bracket.len > 0u) {
         (void)ofui_plot_parse_options(n->raw_bracket, opts, NULL);
     }
     ofui_canvas_t *cv = ofui_canvas_default_get();
-    if (args != NULL && *arg_cursor < args->count &&
-        args->items[*arg_cursor].kind == OFUI_ARG_REAL64 && args->items[*arg_cursor].rank >= 1u) {
-        ofui_arg_t *a = &args->items[(*arg_cursor)++];
-        size_t npts = a->dims[0];
-        if (npts > 0u && npts <= 256u) {
-            double xs[256];
-            for (size_t k = 0u; k < npts; k++) {
-                xs[k] = (double)(k + 1u);
-            }
-            ofui_plot_series_t s;
-            memset(&s, 0, sizeof(s));
-            s.xs = xs;
-            s.ys = (const double *)a->data;
-            s.count = npts;
-            s.color = opts->color;
-            s.symbol = opts->symbol;
-            s.line_width = opts->line_width;
-            (void)ofui_plot_xy(cv, opts, &s, 1u);
+    if (args != NULL && *arg_cursor < args->count && is_real_array_arg(&args->items[*arg_cursor])) {
+        const ofui_arg_t *x_arg = NULL;
+        const ofui_arg_t *y_arg = &args->items[(*arg_cursor)++];
+        if (opts->x_array && *arg_cursor < args->count &&
+            is_real_array_arg(&args->items[*arg_cursor])) {
+            x_arg = y_arg;
+            y_arg = &args->items[(*arg_cursor)++];
         }
+        size_t n_override = 0u;
+        if (*arg_cursor < args->count && args->items[*arg_cursor].rank == 0u) {
+            int64_t nv = 0;
+            if (ofui_arg_read_int(&args->items[*arg_cursor], &nv) == OFUI_OK && nv > 0) {
+                n_override = (size_t)nv;
+                (*arg_cursor)++;
+            }
+        }
+        ofui_plot_bind_arrays(x_arg, y_arg, n_override);
+        (void)ofui_plot_redraw_bound(cv);
     } else if (opts->func != NULL) {
+        ofui_plot_clear_binding();
         (void)ofui_plot_func(cv, opts);
     }
 }
@@ -540,6 +555,11 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
             if (ctrl.native_kind == OFUI_CTRL_CANVAS) {
                 if (strcmp(n->code, "pl") == 0) {
                     render_pl_node(n, args, &arg_cursor);
+                } else if (strcmp(n->code, "eq") == 0 && n->raw_bracket.len > 0u) {
+                    char lbuf[256];
+                    ofui_sv_copy_to_buf(n->raw_bracket, lbuf, sizeof(lbuf));
+                    (void)ofui_tex_render(ofui_canvas_default_get(), 4, 4, lbuf,
+                                          ofui_color_rgb(20u, 20u, 20u));
                 }
                 if (args != NULL && arg_cursor < args->count &&
                     args->items[arg_cursor].kind == OFUI_ARG_CALLBACK) {
@@ -594,6 +614,9 @@ ofui_status_t ofui_form_build(ofui_ctx_t *ctx,
                 ctrl.style = layout.items[li].style;
                 break;
             }
+        }
+        if (strcmp(n->code, "gr") == 0) {
+            (void)ofui_canvas_resize(ofui_canvas_default_get(), ctrl.rect.w, ctrl.rect.h);
         }
 
         if (pal->control_create != NULL && window_handle != 0u) {

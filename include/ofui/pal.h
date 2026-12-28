@@ -244,6 +244,16 @@ typedef ofui_status_t (*ofui_pal_table_set_data_fn)(void *backend_data,
 typedef ofui_status_t (*ofui_pal_tree_set_data_fn)(void *backend_data,
                                                    uintptr_t ctrl_handle,
                                                    const void *tree_ptr);
+typedef ofui_status_t (*ofui_pal_canvas_draw_text_fn)(void *backend_data,
+                                                      uint8_t *rgba,
+                                                      int32_t width,
+                                                      int32_t height,
+                                                      int32_t x,
+                                                      int32_t y,
+                                                      const char *text,
+                                                      uint8_t r,
+                                                      uint8_t g,
+                                                      uint8_t b);
 typedef void (*ofui_pal_ctrl_destroy_fn)(void *backend_data, uintptr_t ctrl_handle);
 
 struct ofui_pal {
@@ -297,6 +307,7 @@ struct ofui_pal {
     ofui_pal_menu_popup_fn menu_popup;
     ofui_pal_table_set_data_fn table_set_data;
     ofui_pal_tree_set_data_fn tree_set_data;
+    ofui_pal_canvas_draw_text_fn canvas_draw_text;
     ofui_pal_ctrl_destroy_fn control_destroy;
 };
 

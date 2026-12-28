@@ -19,6 +19,7 @@
 #include "ofui/registry.h"
 #include "ofui/runtime.h"
 #include "ofui/services.h"
+#include "ofui/tex.h"
 
 ofui_str_view_t ofui_cfi_char_view(const CFI_cdesc_t *d);
 void ofui_cfi_write_char(CFI_cdesc_t *d, ofui_str_view_t sv);
@@ -814,7 +815,7 @@ void ofui_cw_set_graphics_selection(int32_t mode) {
 }
 
 void ofui_cw_get_graphics_selected_area(int32_t * x1, int32_t * y1, int32_t * x2, int32_t * y2) {
-    *x1 = 0; *y1 = 0; *x2 = 10; *y2 = 10;
+    ofui_canvas_get_selection(x1, y1, x2, y2);
 }
 
 void ofui_cw_get_graphical_resolution(int32_t * w, int32_t * h) {
@@ -994,7 +995,11 @@ int32_t ofui_cw_import_file_image(const CFI_cdesc_t * fname, int32_t x, int32_t 
 }
 
 int32_t ofui_cw_import_tex_object(const CFI_cdesc_t * tex, int32_t x, int32_t y) {
-    (void)ofui_cfi_char_view(tex);(void)x;(void)y; return 1;
+    char lbuf[256];
+    ofui_sv_copy_to_buf(ofui_cfi_char_view(tex), lbuf, sizeof(lbuf));
+    (void)ofui_tex_render(ofui_canvas_default_get(), x, y, lbuf, ofui_color_rgb(20u, 20u, 20u));
+    ofui_canvas_notify_changed();
+    return 1;
 }
 
 void ofui_cw_get_im_info(const CFI_cdesc_t * fname, int32_t * w, int32_t * h, int32_t * nc, int32_t * ni, int32_t * fmt, int32_t * err) {
@@ -1079,10 +1084,7 @@ int32_t ofui_cw_get_plot_data(int32_t ix, int32_t iy, double * x, double * y) {
 }
 
 void ofui_cw_plot_redraw(void) {
-    ofui_plot_opts_t *o = ofui_plot_default_opts_get();
-    if (o->func != NULL) {
-        (void)ofui_plot_func(ofui_canvas_default_get(), o);
-    }
+    (void)ofui_plot_redraw_bound(ofui_canvas_default_get());
     ofui_canvas_notify_changed();
     ofui_cb_reason_emit(ofui_kv_default_get(), "PLOT_ADJUST");
     g_cw.plot_redraws++;

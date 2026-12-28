@@ -2063,6 +2063,48 @@ void ofui_cocoa_simulate_r8_widget_event(uintptr_t ctrl_handle,
     }
 }
 
+static ofui_status_t cocoa_canvas_draw_text(void *backend_data,
+                                            uint8_t *rgba,
+                                            int32_t width,
+                                            int32_t height,
+                                            int32_t x,
+                                            int32_t y,
+                                            const char *text,
+                                            uint8_t r,
+                                            uint8_t g,
+                                            uint8_t b) {
+    if (backend_data == NULL || rgba == NULL || text == NULL || width <= 0 || height <= 0) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    @autoreleasepool {
+        CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
+        CGContextRef cg = CGBitmapContextCreate(rgba, (size_t)width, (size_t)height, 8u,
+                                                (size_t)width * 4u, cs,
+                                                kCGBitmapByteOrderDefault | kCGImageAlphaPremultipliedLast);
+        if (cg != NULL) {
+            NSGraphicsContext *nsg = [NSGraphicsContext graphicsContextWithCGContext:cg flipped:YES];
+            [NSGraphicsContext saveGraphicsState];
+            [NSGraphicsContext setCurrentContext:nsg];
+            CGContextTranslateCTM(cg, 0.0, (CGFloat)height);
+            CGContextScaleCTM(cg, 1.0, -1.0);
+            NSColor *col = [NSColor colorWithSRGBRed:(CGFloat)r / 255.0
+                                               green:(CGFloat)g / 255.0
+                                                blue:(CGFloat)b / 255.0
+                                               alpha:1.0];
+            NSDictionary *attrs = @{
+                NSFontAttributeName : [NSFont systemFontOfSize:11.0],
+                NSForegroundColorAttributeName : col
+            };
+            NSString *ns = [NSString stringWithUTF8String:text];
+            [ns drawAtPoint:NSMakePoint((CGFloat)x, (CGFloat)y) withAttributes:attrs];
+            [NSGraphicsContext restoreGraphicsState];
+            CGContextRelease(cg);
+        }
+        CGColorSpaceRelease(cs);
+    }
+    return OFUI_OK;
+}
+
 static void cocoa_ctrl_destroy(void *backend_data, uintptr_t ctrl_handle) {
     if (backend_data == NULL || ctrl_handle == 0u) {
         return;
@@ -2128,6 +2170,7 @@ ofui_pal_t ofui_pal_cocoa_make(ofui_cocoa_state_t *state) {
     pal.menu_popup = cocoa_menu_popup;
     pal.table_set_data = cocoa_table_set_data;
     pal.tree_set_data = cocoa_tree_set_data;
+    pal.canvas_draw_text = cocoa_canvas_draw_text;
     pal.control_destroy = cocoa_ctrl_destroy;
     return pal;
 }

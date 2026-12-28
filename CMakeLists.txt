@@ -71,6 +71,7 @@ add_library(ofui_core STATIC
     src/core/ofui_registry.c
     src/core/ofui_editor.c
     src/core/ofui_console.c
+    src/core/ofui_tex.c
 )
 target_include_directories(ofui_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(ofui_core PRIVATE ${OFUI_C_WARNINGS} ${OFUI_COV_C_FLAGS} ${OFUI_SAN_FLAGS})
@@ -170,10 +171,11 @@ if(OFUI_BUILD_TESTS)
 
     add_executable(test_phase03_layout tests/unit/test_phase03_layout.c)
     target_include_directories(test_phase03_layout PRIVATE tests/harness)
-    target_link_libraries(test_phase03_layout PRIVATE ofui_core m)
+    target_link_libraries(test_phase03_layout PRIVATE ofui_pal m)
     target_compile_options(test_phase03_layout PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase03_layout PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase03_layout COMMAND test_phase03_layout)
+    set_tests_properties(test_phase03_layout PROPERTIES ENVIRONMENT "OFUI_BACKEND=headless")
 
     add_executable(test_phase04_runtime tests/unit/test_phase04_runtime.c)
     target_include_directories(test_phase04_runtime PRIVATE tests/harness)
@@ -286,6 +288,13 @@ if(OFUI_BUILD_TESTS)
     target_compile_options(test_phase_r8_cocoa_widgets PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
     target_link_options(test_phase_r8_cocoa_widgets PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
     add_test(NAME test_phase_r8_cocoa_widgets COMMAND test_phase_r8_cocoa_widgets)
+
+    add_executable(test_phase_r9_tex_plot tests/unit/test_phase_r9_tex_plot.c)
+    target_include_directories(test_phase_r9_tex_plot PRIVATE tests/harness)
+    target_link_libraries(test_phase_r9_tex_plot PRIVATE ofui_cfi_bridge m)
+    target_compile_options(test_phase_r9_tex_plot PRIVATE ${OFUI_C_WARNINGS} ${OFUI_SAN_FLAGS})
+    target_link_options(test_phase_r9_tex_plot PRIVATE ${OFUI_COV_LINK_FLAGS} ${OFUI_SAN_FLAGS})
+    add_test(NAME test_phase_r9_tex_plot COMMAND test_phase_r9_tex_plot)
 
     if(APPLE)
         add_executable(test_phase04_cocoa tests/backend/test_phase04_cocoa.c)

@@ -481,7 +481,8 @@ static void test_cocoa_canvas_opengl_and_imageio(void) {
     ofui_plot_default_opts_get()->func = NULL;
     ofui_arg_list_t big_args;
     memset(&big_args, 0, sizeof(big_args));
-    big_args.items[0] = (ofui_arg_t){OFUI_ARG_REAL64, 1u, {300u, 0u}, 8u, ydata, {OFUI_CB_NOARG, NULL, NULL, 0}};
+    static double big_y[300];
+    big_args.items[0] = (ofui_arg_t){OFUI_ARG_REAL64, 1u, {300u, 0u}, 8u, big_y, {OFUI_CB_NOARG, NULL, NULL, 0}};
     big_args.items[1] = (ofui_arg_t){OFUI_ARG_REAL64, 1u, {0u, 0u}, 8u, ydata, {OFUI_CB_NOARG, NULL, NULL, 0}};
     big_args.count = 2u;
     int32_t wid3 = 0;

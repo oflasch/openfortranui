@@ -96,6 +96,130 @@ ofui_plot_range_t *ofui_plot_last_range_get(void) {
     return &g_last_plot_range;
 }
 
+typedef struct ofui_plot_binding {
+    bool has_y;
+    bool has_x;
+    ofui_arg_t x_arg;
+    ofui_arg_t y_arg;
+    size_t n_override;
+} ofui_plot_binding_t;
+
+static ofui_plot_binding_t g_plot_binding;
+
+void ofui_plot_bind_arrays(const ofui_arg_t *x_arg, const ofui_arg_t *y_arg, size_t n_override) {
+    memset(&g_plot_binding, 0, sizeof(g_plot_binding));
+    if (y_arg != NULL) {
+        g_plot_binding.has_y = true;
+        g_plot_binding.y_arg = *y_arg;
+    }
+    if (x_arg != NULL) {
+        g_plot_binding.has_x = true;
+        g_plot_binding.x_arg = *x_arg;
+    }
+    g_plot_binding.n_override = n_override;
+}
+
+void ofui_plot_clear_binding(void) {
+    memset(&g_plot_binding, 0, sizeof(g_plot_binding));
+}
+
+static double read_array_elem(const ofui_arg_t *a, size_t idx) {
+    if (a->kind == OFUI_ARG_REAL32) {
+        return (double)((const float *)a->data)[idx];
+    }
+    return ((const double *)a->data)[idx];
+}
+
+ofui_status_t ofui_plot_redraw_bound(ofui_canvas_t *canvas) {
+    if (canvas == NULL) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    ofui_plot_opts_t *o = ofui_plot_default_opts_get();
+    if (g_plot_binding.has_y && g_plot_binding.y_arg.data != NULL &&
+        (g_plot_binding.y_arg.kind == OFUI_ARG_REAL32 ||
+         g_plot_binding.y_arg.kind == OFUI_ARG_REAL64)) {
+        size_t npts = g_plot_binding.y_arg.dims[0];
+        if (g_plot_binding.n_override > 0u && g_plot_binding.n_override < npts) {
+            npts = g_plot_binding.n_override;
+        }
+        if (npts > 512u) {
+            npts = 512u;
+        }
+        size_t nser = (g_plot_binding.y_arg.rank >= 2u && g_plot_binding.y_arg.dims[1] > 0u)
+                          ? g_plot_binding.y_arg.dims[1]
+                          : 1u;
+        if (nser > 6u) {
+            nser = 6u;
+        }
+        if (npts > 0u) {
+            double xs[512];
+            double ys[6][512];
+            ofui_plot_series_t series[6];
+            for (size_t i = 0u; i < npts; i++) {
+                xs[i] = (g_plot_binding.has_x && g_plot_binding.x_arg.data != NULL)
+                            ? read_array_elem(&g_plot_binding.x_arg, i)
+                            : (double)(i + 1u);
+            }
+            for (size_t s = 0u; s < nser; s++) {
+                size_t col_off = s * g_plot_binding.y_arg.dims[0];
+                for (size_t i = 0u; i < npts; i++) {
+                    ys[s][i] = read_array_elem(&g_plot_binding.y_arg, col_off + i);
+                }
+                memset(&series[s], 0, sizeof(series[s]));
+                series[s].xs = xs;
+                series[s].ys = ys[s];
+                series[s].count = npts;
+                series[s].color = (s == 0u) ? o->color : g_plot_palette[s % 6u];
+                series[s].symbol = o->symbol;
+                series[s].line_width = o->line_width;
+            }
+            return ofui_plot_xy(canvas, o, series, nser);
+        }
+    }
+    if (o->func != NULL) {
+        return ofui_plot_func(canvas, o);
+    }
+    return OFUI_OK;
+}
+
+ofui_status_t ofui_plot_apply_variadic_winop(ofui_str_view_t fmt, const ofui_arg_list_t *args) {
+    if (fmt.data == NULL || fmt.len == 0u) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    char expanded[512];
+    size_t out_pos = 0u;
+    size_t arg_idx = 0u;
+    for (size_t i = 0u; i < fmt.len && out_pos + 1u < sizeof(expanded); i++) {
+        if (fmt.data[i] == '%' && i + 1u < fmt.len && args != NULL && arg_idx < args->count) {
+            char nxt = fmt.data[i + 1u];
+            if (nxt == 'd' || nxt == 'f' || nxt == 's') {
+                char vbuf[128];
+                vbuf[0] = '\0';
+                if (nxt == 'd') {
+                    int64_t iv = 0;
+                    (void)ofui_arg_read_int(&args->items[arg_idx], &iv);
+                    snprintf(vbuf, sizeof(vbuf), "%lld", (long long)iv);
+                } else if (nxt == 'f') {
+                    double rv = 0.0;
+                    (void)ofui_arg_read_real(&args->items[arg_idx], &rv);
+                    snprintf(vbuf, sizeof(vbuf), "%g", rv);
+                } else {
+                    (void)ofui_arg_read_str(&args->items[arg_idx], vbuf, sizeof(vbuf), true, NULL);
+                }
+                arg_idx++;
+                i++;
+                for (size_t k = 0u; vbuf[k] != '\0' && out_pos + 1u < sizeof(expanded); k++) {
+                    expanded[out_pos++] = vbuf[k];
+                }
+                continue;
+            }
+        }
+        expanded[out_pos++] = fmt.data[i];
+    }
+    expanded[out_pos] = '\0';
+    return ofui_plot_parse_options(ofui_sv_from_cstr(expanded), ofui_plot_default_opts_get(), NULL);
+}
+
 static ofui_str_view_t trim_quotes(ofui_str_view_t v) {
     v = ofui_sv_trim(v);
     if (v.len >= 2u &&

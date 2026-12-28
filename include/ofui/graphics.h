@@ -179,6 +179,9 @@ ofui_status_t ofui_gfx_region_copy(int32_t dst_uid,
                                    int32_t sy);
 void ofui_canvas_set_live_view(ofui_ctx_t *ctx, uintptr_t ctrl_handle);
 void ofui_canvas_notify_changed(void);
+ofui_status_t ofui_canvas_resize(ofui_canvas_t *canvas, int32_t width, int32_t height);
+void ofui_canvas_set_selection(int32_t x1, int32_t y1, int32_t x2, int32_t y2);
+void ofui_canvas_get_selection(int32_t *x1, int32_t *y1, int32_t *x2, int32_t *y2);
 
 #ifdef __APPLE__
 bool ofui_cocoa_cgbitmap_probe(const ofui_canvas_t *canvas);

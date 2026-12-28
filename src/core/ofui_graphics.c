@@ -501,6 +501,14 @@ ofui_status_t ofui_canvas_draw_text(ofui_canvas_t *canvas,
     if (canvas == NULL || text == NULL) {
         return OFUI_ERR_INVALID_ARG;
     }
+    const ofui_pal_t *pal = ofui_ctx_pal(canvas->ctx);
+    if (pal->canvas_draw_text != NULL &&
+        pal->canvas_draw_text(pal->backend_data, canvas->rgba, canvas->width, canvas->height, x, y,
+                              text, canvas->pen_color.r, canvas->pen_color.g,
+                              canvas->pen_color.b) == OFUI_OK) {
+        canvas->cmd_count++;
+        return OFUI_OK;
+    }
     int32_t cx = x;
     for (size_t i = 0u; text[i] != '\0'; i++) {
         char ch = text[i];
@@ -1071,5 +1079,54 @@ void ofui_canvas_notify_changed(void) {
         if (pal->canvas_invalidate != NULL) {
             (void)pal->canvas_invalidate(pal->backend_data, g_live_canvas_handle);
         }
+    }
+}
+
+ofui_status_t ofui_canvas_resize(ofui_canvas_t *canvas, int32_t width, int32_t height) {
+    if (canvas == NULL || width <= 0 || height <= 0) {
+        return OFUI_ERR_INVALID_ARG;
+    }
+    if (canvas->width == width && canvas->height == height) {
+        return OFUI_OK;
+    }
+    const ofui_alloc_t *alloc = ofui_ctx_alloc(canvas->ctx);
+    size_t nbytes = (size_t)width * (size_t)height * 4u;
+    uint8_t *buf = (uint8_t *)ofui_mem_alloc(alloc, nbytes);
+    if (buf == NULL) {
+        return OFUI_ERR_OUT_OF_MEMORY;
+    }
+    ofui_mem_free(alloc, canvas->rgba);
+    canvas->rgba = buf;
+    canvas->width = width;
+    canvas->height = height;
+    canvas->clip = (ofui_rect_t){0, 0, width, height};
+    (void)ofui_canvas_clear(canvas, ofui_color_rgb(255u, 255u, 255u));
+    return OFUI_OK;
+}
+
+static int32_t g_sel_x1 = 0;
+static int32_t g_sel_y1 = 0;
+static int32_t g_sel_x2 = 10;
+static int32_t g_sel_y2 = 10;
+
+void ofui_canvas_set_selection(int32_t x1, int32_t y1, int32_t x2, int32_t y2) {
+    g_sel_x1 = x1;
+    g_sel_y1 = y1;
+    g_sel_x2 = x2;
+    g_sel_y2 = y2;
+}
+
+void ofui_canvas_get_selection(int32_t *x1, int32_t *y1, int32_t *x2, int32_t *y2) {
+    if (x1 != NULL) {
+        *x1 = g_sel_x1;
+    }
+    if (y1 != NULL) {
+        *y1 = g_sel_y1;
+    }
+    if (x2 != NULL) {
+        *x2 = g_sel_x2;
+    }
+    if (y2 != NULL) {
+        *y2 = g_sel_y2;
     }
 }

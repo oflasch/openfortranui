@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ofui/tex.h"
+
 #define OFUI_MAX_BOX_DEPTH 16u
 
 static bool parse_i32_sv(ofui_str_view_t sv, int32_t *out_val) {
@@ -67,8 +69,29 @@ static void intrinsic_control_size(const ofui_node_t *node,
     static const char *const k_panel[] = {"eb", "ls", "lv", "tv", "gd"};
     const char *c = node->code;
     if (code_in_table(c, k_canvas, sizeof(k_canvas) / sizeof(k_canvas[0]))) {
-        *out_w = 320;
-        *out_h = 240;
+        int32_t cw = 320;
+        int32_t ch = 240;
+        if (node->item_count >= 2u) {
+            int32_t pw = 0;
+            int32_t ph = 0;
+            if (parse_i32_sv(node->items[0].value, &pw) &&
+                parse_i32_sv(node->items[1].value, &ph) && pw > 0 && ph > 0) {
+                cw = pw;
+                ch = ph;
+            }
+        }
+        *out_w = cw;
+        *out_h = ch;
+        return;
+    }
+    if (strcmp(c, "eq") == 0 && node->raw_bracket.len > 0u) {
+        char lbuf[256];
+        ofui_sv_copy_to_buf(node->raw_bracket, lbuf, sizeof(lbuf));
+        int32_t ew = 80;
+        int32_t eh = 32;
+        (void)ofui_tex_measure(lbuf, &ew, &eh);
+        *out_w = ew > 40 ? ew : 40;
+        *out_h = eh > 24 ? eh : 24;
         return;
     }
     if (code_in_table(c, k_panel, sizeof(k_panel) / sizeof(k_panel[0]))) {
